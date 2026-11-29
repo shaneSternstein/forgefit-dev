@@ -9,6 +9,7 @@ import { DayEditorModal } from '../components/DayEditorModal.jsx';
 import { WeekDayPickerModal } from '../components/WeekDayPickerModal.jsx';
 import { FocusView } from '../components/FocusView.jsx';
 import { normalizeFocus } from '../focus.js';
+import { applyRecActions } from '../recommend.js';
 
 export function ProgramEditor({
   days: e,
@@ -484,7 +485,7 @@ export function ProgramEditor({
       color: theme.muted,
       marginTop: 6,
       lineHeight: 1.5
-    }}>{O === "template" ? "Changes here apply to all future unlogged sessions." : O === "weeks" ? "Create week-specific overrides for individual sessions." : "Compare your target focus with what your routine plans."}</div>}</div>}{O === "focus" && <FocusView settings={n} days={Ut} overrides={y} phases={lp} routine={a} focus={fz} onChange={nf => { setFz(nf); h(true); }} />}{O === "template" && <div style={{
+    }}>{O === "template" ? "Changes here apply to all future unlogged sessions." : O === "weeks" ? "Create week-specific overrides for individual sessions." : "Compare your target focus with what your routine plans."}</div>}</div>}{O === "focus" && <FocusView settings={n} days={Ut} overrides={y} phases={lp} routine={a} focus={fz} onChange={nf => { setFz(nf); h(true); }} onApplyRecs={acts => { const st = Date.now(); m(N => applyRecActions(N, lp, acts, st)); h(true); }} />}{O === "template" && <div style={{
       flex: 1,
       overflowY: "auto",
       padding: "12px 16px 40px"

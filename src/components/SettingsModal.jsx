@@ -2,6 +2,7 @@ import React from 'react';
 import { saveToStorage } from '../utils.js';
 import { theme } from '../theme.js';
 import { Divider, DurationInput, Icon, Label, PrimaryButton } from './ui.jsx';
+import { EQUIPMENT_TYPES } from '../constants.js';
 
 export function SettingsModal({
   settings: e,
@@ -16,6 +17,7 @@ export function SettingsModal({
     [b, p] = (0, React.useState)(false),
     [asT, setAsT] = (0, React.useState)(e.autoStartTimer !== false),
     [bpV, setBpV] = (0, React.useState)(e.beepVolume ?? 40),
+    [eqs, setEqs] = (0, React.useState)(Array.isArray(e.equipment) ? e.equipment : EQUIPMENT_TYPES),
     h = async () => {
       let d = {
         ...e,
@@ -25,7 +27,8 @@ export function SettingsModal({
         setRestTime: c,
         exRestTime: m,
         autoStartTimer: asT,
-        beepVolume: bpV
+        beepVolume: bpV,
+        equipment: EQUIPMENT_TYPES.filter(T => eqs.includes(T))
       };
       await saveToStorage("settings:user", d), t(d), l();
     },
@@ -116,7 +119,25 @@ export function SettingsModal({
       width: "100%",
       marginBottom: 20,
       accentColor: theme.push
-    }} />}{<PrimaryButton onClick={h} style={{
+    }} />}{<Label>{"Equipment (used by recommendations)"}</Label>}{<div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(2,1fr)",
+      gap: 6,
+      marginBottom: 20
+    }}>{EQUIPMENT_TYPES.map(T => {
+    let on = eqs.includes(T);
+    return <button key={T} onClick={() => setEqs(on ? (eqs.length > 1 ? eqs.filter(X => X !== T) : eqs) : [...eqs, T])} style={{
+        background: on ? "rgba(212,153,61,0.15)" : theme.steel,
+        border: `1.5px solid ${on ? theme.phase : theme.border}`,
+        borderRadius: 8,
+        padding: "9px 6px",
+        color: on ? theme.phase : theme.muted,
+        fontWeight: on ? 700 : 400,
+        fontSize: 12,
+        cursor: "pointer",
+        fontFamily: "inherit"
+      }}>{(on ? "\u2713 " : "") + T}</button>;
+  })}</div>}{<PrimaryButton onClick={h} style={{
       marginBottom: 12
     }}>{"Save Changes"}</PrimaryButton>}{<Divider />}{b ? <div style={{
       background: "rgba(233,69,96,0.08)",

@@ -4,6 +4,7 @@ import { ffBalance } from '../balance.js';
 import { FOCUS_GROUPS, FOCUS_PRESETS, DIAL_LABELS, applyPreset, setDial, dialOf, presetByName, compareFocus, compareWithin, focusShares } from '../focus.js';
 import { Card, Icon, Label } from './ui.jsx';
 import { Radar } from './Radar.jsx';
+import { RecommendPanel } from './RecommendPanel.jsx';
 import { theme } from '../theme.js';
 
 const gapTxt = d => (d > 0 ? '+' : '') + Math.round(d) + ' pts';
@@ -16,7 +17,7 @@ function Legend() {
 
 // Focus vs Plan. Plan comes from the editor's unsaved draft, so changes show before saving.
 // scope: 'all' (whole program, or one typical week in routine mode) or a phase index.
-export function FocusView({ settings, days, overrides, phases, routine, focus, onChange }) {
+export function FocusView({ settings, days, overrides, phases, routine, focus, onChange, onApplyRecs }) {
   const [scope, setScope] = React.useState('all'), [grp, setGrp] = React.useState(null), [dialsOpen, setDialsOpen] = React.useState(false);
   const sc = scope === 'all' || routine || scope >= phases.length ? 'all' : scope;
   const progStart = parseDateKey(settings.startDate);
@@ -89,6 +90,7 @@ export function FocusView({ settings, days, overrides, phases, routine, focus, o
           <span style={{ width: 52, textAlign: 'right', fontSize: 11, fontFamily: 'monospace', color: flag ? theme.push : theme.muted }}>{Math.round(x.gap) === 0 ? 'on focus' : gapTxt(x.gap)}</span>
         </div>; })}
     </Card>}
+    {data.planTot > 0 && <RecommendPanel settings={settings} days={days} overrides={overrides} phases={phases} focus={focus} range={{ start, end }} targets={routine ? [phases.length - 1] : sc === 'all' ? phases.map((p, i) => i) : [sc]} scopeLabel={routine ? 'your routine' : sc === 'all' ? 'all phases' : phases[sc].name} onApply={onApplyRecs} />}
     <div style={{ fontSize: 10, color: theme.muted, lineHeight: 1.5 }}>{'Plan counts weighted sets from the exercises in this editor, including changes you have not saved. Gaps are plan vs focus; 2 points or more are flagged. Your logged history is not affected.'}</div>
     {(data.unassigned.plan > 0 || data.approx.plan > 0) && <div style={{ fontSize: 10, color: theme.phase, marginTop: 4 }}>{data.unassigned.plan > 0 ? data.unassigned.plan + ' planned sets are not counted (no muscle mapping). ' : ''}{data.approx.plan > 0 ? data.approx.plan + ' use approximate weights (custom exercises).' : ''}</div>}
   </div>;

@@ -60,3 +60,24 @@ Claude rebuilds `index.html` from source and hands back both.
   automated browser testing across Home, Program, Sessions, and Progress
 
 No behavior changed. This was a structural cleanup only.
+
+## v10 additions (muscle balance)
+    src/balance.js                  plan/actual weighted-set math (ffBalance, ffPeriodRange)
+    src/muscleWeights.js            GENERATED from data/forgefit-muscle-weights.xlsx via tools/build-muscle-weights.py
+    src/components/Radar.jsx        reusable radar SVG
+    src/components/BalanceCard.jsx  Progress card (radar, group list, period chips)
+    src/components/BalanceDrill.jsx per-group drill-down
+    data/                           approved muscle weight table (xlsx)
+    tools/build-muscle-weights.py   xlsx -> src/muscleWeights.js
+    tests/                          balance.test.js (math) and progress.e2e.py (Playwright on built index.html)
+    docs/                           tappable wireframe of the full design (open in a browser)
+    import-draft/                   free-exercise-db importer, tested on a sample only (not wired in)
+    CONTINUE-v11.md                 handoff for the next iteration
+
+## v11 additions (focus)
+- `src/focus.js` (presets, dials, shares, comparisons), `src/components/FocusView.jsx` (Program editor Focus tab), `src/components/MusclesToday.jsx` (Sessions card), `ffDayMuscles` and the optional `range` argument in `src/balance.js`.
+- Tests: `tests/focus.test.js`, `tests/program-focus.e2e.py`.
+
+## v12 additions (recommendations)
+- `src/recommend.js` (ranking, day types, equipment, `applyRecActions`), `src/components/RecommendPanel.jsx`, Equipment section in `SettingsModal.jsx`.
+- Tests: `tests/recommend.test.js`, `tests/recommend.e2e.py`.
