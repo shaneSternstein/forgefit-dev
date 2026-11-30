@@ -2,6 +2,7 @@
 // Weights come from src/muscleWeights.js (generated from the approved weight table).
 import { MUSCLE_TIERS, MUSCLE_WEIGHTS } from './muscleWeights.js';
 import { EXERCISE_LIBRARY } from './constants.js';
+import { IMPORTED_BY_ID, IMPORTED_BY_NAME } from './library.js';
 import { addDays, dayAt, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
 import { ffRefDate } from './stats.js';
 
@@ -47,6 +48,7 @@ export function profileFor(exId, index, nameHint) {
   const direct = byId[exId]; if (direct) return { g: direct.g, w: direct.w, approx: false, name: direct.n };
   const name = nameHint || (index[exId] && index[exId].name) || '';
   const hit = byName[norm(name)]; if (hit) return { g: hit.g, w: hit.w, approx: false, name: hit.n };
+  const imp = IMPORTED_BY_ID[exId] || IMPORTED_BY_NAME[norm(name)]; if (imp) return { g: imp.group, w: imp.w, approx: false, name: imp.name, imported: true };
   const fb = fallbackProfile(name); return fb ? { ...fb, name } : null;
 }
 

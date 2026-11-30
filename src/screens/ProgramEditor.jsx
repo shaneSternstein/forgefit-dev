@@ -986,11 +986,18 @@ export function ProgramEditor({
       fontSize: 13,
       fontWeight: 600,
       marginTop: 4
-    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Add Week "}{ga + 1}</button>}</div>}{A && <ExercisePicker currentExercises={A.scope === "week" ? H(A.dateKey, A.dayIdx) : resolveExercises(Ut[A.dayIdx], phaseKey(lp[ap]))} onSelect={B => {
+    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Add Week "}{ga + 1}</button>}</div>}{A && <ExercisePicker settings={n} currentExercises={A.scope === "week" ? H(A.dateKey, A.dayIdx) : resolveExercises(Ut[A.dayIdx], phaseKey(lp[ap]))} onSelect={B => {
       T({
         ...A,
         exIdx: -1,
-        prefill: B
+        prefill: {
+          name: B.name,
+          equip: B.equip,
+          sets: B.sets,
+          reps: B.reps,
+          note: B.note || "",
+          muscle: B.muscle
+        }
       }), S(null);
     }} onCustom={() => {
       T({

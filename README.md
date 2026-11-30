@@ -81,3 +81,7 @@ No behavior changed. This was a structural cleanup only.
 ## v12 additions (recommendations)
 - `src/recommend.js` (ranking, day types, equipment, `applyRecActions`), `src/components/RecommendPanel.jsx`, Equipment section in `SettingsModal.jsx`.
 - Tests: `tests/recommend.test.js`, `tests/recommend.e2e.py`.
+
+## v13 additions (library import, target groups)
+- `src/library.js` (merged library, canonical names, equipment), `src/importedLibrary.js` (generated), `tools/` (importer, source data, review CSV).
+- Tests: `tests/library.test.js`, `tests/library.e2e.py`.

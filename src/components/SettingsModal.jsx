@@ -3,6 +3,7 @@ import { saveToStorage } from '../utils.js';
 import { theme } from '../theme.js';
 import { Divider, DurationInput, Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
+import { enabledEquipment } from '../library.js';
 
 export function SettingsModal({
   settings: e,
@@ -17,7 +18,7 @@ export function SettingsModal({
     [b, p] = (0, React.useState)(false),
     [asT, setAsT] = (0, React.useState)(e.autoStartTimer !== false),
     [bpV, setBpV] = (0, React.useState)(e.beepVolume ?? 40),
-    [eqs, setEqs] = (0, React.useState)(Array.isArray(e.equipment) ? e.equipment : EQUIPMENT_TYPES),
+    [eqs, setEqs] = (0, React.useState)(() => EQUIPMENT_TYPES.filter(T => enabledEquipment(e).has(T))),
     h = async () => {
       let d = {
         ...e,
@@ -28,7 +29,8 @@ export function SettingsModal({
         exRestTime: m,
         autoStartTimer: asT,
         beepVolume: bpV,
-        equipment: EQUIPMENT_TYPES.filter(T => eqs.includes(T))
+        equipmentOff: EQUIPMENT_TYPES.filter(T => !eqs.includes(T)),
+        equipment: void 0
       };
       await saveToStorage("settings:user", d), t(d), l();
     },

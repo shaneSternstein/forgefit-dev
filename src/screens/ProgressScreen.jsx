@@ -4,7 +4,8 @@ import { ffExMeta, ffTrainedExercises } from '../stats.js';
 import { ffBalance } from '../balance.js';
 import { BalanceCard } from '../components/BalanceCard.jsx';
 import { BalanceDrill } from '../components/BalanceDrill.jsx';
-import { EXERCISE_LIBRARY, MUSCLE_GROUPS } from '../constants.js';
+import { MUSCLE_GROUPS } from '../constants.js';
+import { FULL_LIBRARY } from '../library.js';
 import { Badge, Card, Icon, Label } from '../components/ui.jsx';
 import { CATEGORY_COLORS, theme } from '../theme.js';
 import { CalCard } from '../components/CalCard.jsx';
@@ -237,7 +238,7 @@ export function ProgressScreen({
       }}>{A.output}{" cal"}</div>}</Card>}</div>;
   }
   if (f === "exercise" && p) {
-    let g = ffExMeta(n)[p] || EXERCISE_LIBRARY.find(D => D.id === p),
+    let g = ffExMeta(n)[p] || FULL_LIBRARY.find(D => D.id === p),
       _ = Object.entries(t).filter(([, D]) => D.exercises?.[p]?.some(q => q.done)).sort(([D], [q]) => D.localeCompare(q)).map(([D, q]) => {
         let j = q.exercises[p].filter(K => K.done),
           H = Math.max(...j.map(K => parseFloat(K.weight) || 0));

@@ -1,5 +1,6 @@
 import { addDays, dayAt, formatShortDate, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
 import { CARDIO_ACTIVITIES, EXERCISE_LIBRARY } from './constants.js';
+import { FULL_LIBRARY } from './library.js';
 
 export function ffDayStatus(dt, e, n, ov, t, l, ph) {
   let dk = toDateKey(dt),
@@ -373,7 +374,7 @@ export function ffExMeta(n) {
 }
 
 export function ffMuscleOf(name) {
-  let hit = EXERCISE_LIBRARY.find(x => x.name === name);
+  let hit = FULL_LIBRARY.find(x => x.name === name);
   return hit ? hit.muscle : "Other";
 }
 

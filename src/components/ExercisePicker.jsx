@@ -1,7 +1,8 @@
 import React from 'react';
 import { theme } from '../theme.js';
 import { Badge, Divider, Icon, Label, PrimaryButton } from './ui.jsx';
-import { EXERCISE_LIBRARY, MUSCLE_GROUPS } from '../constants.js';
+import { MUSCLE_GROUPS } from '../constants.js';
+import { FULL_LIBRARY, enabledEquipment, canon } from '../library.js';
 
 export function ExerciseListItem({
   ex: e,
@@ -66,18 +67,25 @@ export function ExercisePicker({
   currentExercises: e,
   onSelect: t,
   onCustom: l,
-  onClose: n
+  onClose: n,
+  settings
 }) {
   let [i, a] = (0, React.useState)(""),
     [o, c] = (0, React.useState)("All"),
+    [myEq, setMyEq] = (0, React.useState)(false),
+    [lim, setLim] = (0, React.useState)(60),
     f = new Set((e || []).map(p => p.id)),
-    m = EXERCISE_LIBRARY.filter(p => {
+    fn = new Set((e || []).map(p => canon(p.name))),
+    eq = enabledEquipment(settings),
+    m = FULL_LIBRARY.filter(p => {
       let h = o === "All" || p.muscle === o,
         E = !i || p.name.toLowerCase().includes(i.toLowerCase()) || p.equip.toLowerCase().includes(i.toLowerCase());
-      return h && E;
+      return h && E && (!myEq || eq.has(p.equip));
     }),
-    y = m.filter(p => f.has(p.id)),
-    b = m.filter(p => !f.has(p.id));
+    inProg = p => f.has(p.id) || fn.has(canon(p.name)),
+    y = m.filter(inProg),
+    b = m.filter(p => !inProg(p)),
+    shown = b.slice(0, lim);
   return <div style={{
       position: "fixed",
       inset: 0,
@@ -161,7 +169,19 @@ export function ExercisePicker({
       fontSize: 11,
       fontWeight: o === p ? 700 : 400,
       fontFamily: "inherit"
-    }}>{p}</button>)}</div>}</div>}{<div style={{
+    }}>{p}</button>)}{<button onClick={() => { setMyEq(!myEq); setLim(60); }} style={{
+      flexShrink: 0,
+      padding: "5px 12px",
+      borderRadius: 20,
+      cursor: "pointer",
+      marginLeft: 6,
+      background: myEq ? "rgba(212,153,61,0.18)" : theme.steel,
+      border: `1.5px solid ${myEq ? theme.phase : theme.border}`,
+      color: myEq ? theme.phase : theme.sub,
+      fontSize: 11,
+      fontWeight: myEq ? 700 : 400,
+      fontFamily: "inherit"
+    }}>{"My equipment"}</button>}</div>}</div>}{<div style={{
       flex: 1,
       overflowY: "auto",
       padding: "10px 16px 40px"
@@ -172,7 +192,18 @@ export function ExercisePicker({
       margin: "10px 0"
     }} />}</>}{b.length > 0 && <>{<Label style={{
       marginBottom: 6
-    }}>{"Library · "}{b.length}{" exercise"}{b.length !== 1 ? "s" : ""}</Label>}{b.map(p => <ExerciseListItem key={p.id} ex={p} onSelect={t} />)}</>}{m.length === 0 && <div style={{
+    }}>{"Library · "}{b.length}{" exercise"}{b.length !== 1 ? "s" : ""}</Label>}{shown.map(p => <ExerciseListItem key={p.id} ex={p} onSelect={t} />)}{b.length > shown.length && <button onClick={() => setLim(lim + 100)} style={{
+      width: "100%",
+      background: "none",
+      border: `1px solid ${theme.border}`,
+      borderRadius: 10,
+      padding: "10px",
+      color: theme.sub,
+      fontSize: 12,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      marginBottom: 6
+    }}>{"Show more ("}{b.length - shown.length}{" left)"}</button>}</>}{m.length === 0 && <div style={{
       textAlign: "center",
       padding: "40px 0"
     }}>{<div style={{

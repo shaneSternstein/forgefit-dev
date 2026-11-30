@@ -374,7 +374,9 @@ export const DEFAULT_PROGRAM_DAYS = [{
     }]
   }];
 
-export const EQUIPMENT_TYPES = ["Levergym", "Dumbbells", "Bodyweight", "Barbell", "Cable", "Machine", "Other"];
+export const EQUIPMENT_TYPES = ["Levergym", "Dumbbells", "Bodyweight", "Barbell", "Cable", "Machine", "Kettlebells", "Bands", "Smith machine", "Pull-up bar", "Other"];
+// The list before v13; settings saved by v12 stored the enabled ones from this list.
+export const LEGACY_EQUIPMENT = ["Levergym", "Dumbbells", "Bodyweight", "Barbell", "Cable", "Machine", "Other"];
 
 export const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
