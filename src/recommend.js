@@ -123,7 +123,8 @@ export function recommend(opts) {
   };
 
   const state = { T: T0, slots, touched: new Set() };
-  const adds = diverse(best(state, 'add'), 2, 6).map(a => strip(a, state)), replaces = diverse(best(state, 'replace'), 2, 6).map(a => strip(a, state));
+  const perDay = opts.perDay || 2, limit = opts.limit || 6;
+  const adds = diverse(best(state, 'add'), perDay, limit).map(a => strip(a, state)), replaces = diverse(best(state, 'replace'), perDay, limit).map(a => strip(a, state));
 
   // Full routine: greedy, best Add-or-Replace each step on a working copy, at most FULL_PER_DAY changes per day.
   const work = { T: T0, slots: slots.map(s => ({ ...s, lists: s.lists.map(l => l.map(e => ({ ...e }))) })), touched: new Set() }, steps = [], before = l1a(T0);

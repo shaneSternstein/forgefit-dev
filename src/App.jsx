@@ -49,12 +49,17 @@ export function App() {
   const saveOverrides = async o => { setOverrides(o); await saveToStorage('program:overrides', o); };
   const savePhases = async p => { setPhases(p); await saveToStorage('program:phases', p); };
 
-  const beep = React.useCallback(() => {
+  // Sounds: 'tick' = one short beep (countdown), 'chime' = the three-tone finish, 'soft' = one low beep (upper edge of a hold). One shared audio context.
+  const audio = React.useRef(null);
+  const beep = React.useCallback((kind = 'chime') => {
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext, c = new Ctx(), vol = Math.max(0, Math.min(1, ((settings && settings.beepVolume) ?? 40) / 100));
-      [[880, 0, 0.12], [880, 0.15, 0.12], [1320, 0.3, 0.25]].forEach(([f, at, len]) => {
+      const vol = Math.max(0, Math.min(1, ((settings && settings.beepVolume) ?? 40) / 100)); if (vol <= 0) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      const c = audio.current || (audio.current = new Ctx()); if (c.state === 'suspended' && c.resume) c.resume();
+      const seq = kind === 'tick' ? [[1000, 0, 0.08, 0.9]] : kind === 'soft' ? [[660, 0, 0.14, 0.7]] : [[880, 0, 0.12, 1], [880, 0.15, 0.12, 1], [1320, 0.3, 0.35, 1]];
+      seq.forEach(([f, at, len, k]) => {
         const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = f; o.type = 'sine';
-        g.gain.setValueAtTime(vol, c.currentTime + at); g.gain.exponentialRampToValueAtTime(1e-3, c.currentTime + at + len); o.start(c.currentTime + at); o.stop(c.currentTime + at + len + 0.05);
+        g.gain.setValueAtTime(vol * k, c.currentTime + at); g.gain.exponentialRampToValueAtTime(1e-3, c.currentTime + at + len); o.start(c.currentTime + at); o.stop(c.currentTime + at + len + 0.05);
       });
     } catch (e) {}
   }, [settings]);
@@ -66,7 +71,14 @@ export function App() {
     document.addEventListener('visibilitychange', vis);
     return () => { clearInterval(h); document.removeEventListener('visibilitychange', vis); };
   }, [rest && rest.end, rest && rest.paused]);
-  React.useEffect(() => { if (rest && !rest.paused && remaining <= 0) { beep(); setRest(null); } });
+  // Countdown: a tick at 5, 4, 3, 2 and 1 seconds left, then the chime at 0. Each second ticks once; a late wake-up skips the missed ones.
+  const ticked = React.useRef({ end: 0, done: {} });
+  React.useEffect(() => {
+    if (!rest || rest.paused) return;
+    if (ticked.current.end !== rest.end) ticked.current = { end: rest.end, done: {} };
+    if (remaining <= 0) { beep('chime'); setRest(null); return; }
+    if (remaining <= 5 && !ticked.current.done[remaining]) { ticked.current.done[remaining] = 1; beep('tick'); }
+  });
   const startRest = (sec, next) => setRest({ end: Date.now() + sec * 1000, total: sec, paused: false, left: sec, next: next || null });
   const skipRest = () => setRest(null);
   const adjustRest = d => setRest(r => { if (!r) return r; const cur = r.paused ? r.left : Math.max(0, Math.ceil((r.end - Date.now()) / 1000)), nl = Math.max(0, cur + d); return { ...r, end: Date.now() + nl * 1000, left: nl, total: Math.max(r.total, nl) }; });

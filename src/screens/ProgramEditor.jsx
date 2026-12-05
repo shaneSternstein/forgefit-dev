@@ -7,9 +7,7 @@ import { ExercisePicker } from '../components/ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
 import { DayEditorModal } from '../components/DayEditorModal.jsx';
 import { WeekDayPickerModal } from '../components/WeekDayPickerModal.jsx';
-import { FocusView } from '../components/FocusView.jsx';
 import { normalizeFocus } from '../focus.js';
-import { applyRecActions } from '../recommend.js';
 
 export function ProgramEditor({
   days: e,
@@ -35,7 +33,7 @@ export function ProgramEditor({
     [M, d] = (0, React.useState)(null),
     [r, v] = (0, React.useState)(null),
     [g, _] = (0, React.useState)(/* @__PURE__ */new Set([i])),
-    [O, z] = (0, React.useState)(itab || "template"),
+    [O, z] = (0, React.useState)(itab === "weeks" ? "weeks" : "template"),
     [fz, setFz] = (0, React.useState)(() => normalizeFocus(n.focus)),
     [A, S] = (0, React.useState)(null),
     [Ow, Aw] = (0, React.useState)(null),
@@ -467,7 +465,7 @@ export function ProgramEditor({
       borderRadius: 10,
       padding: 3,
       border: `1px solid ${theme.border}`
-    }}>{(a ? [["template", "Routine"], ["focus", "Focus"]] : [["template", "Template"], ["weeks", "Week overrides"], ["focus", "Focus"]]).map(([B, U]) => <button key={B} onClick={() => z(B)} style={{
+    }}>{(a ? [["template", "Routine"]] : [["template", "Template"], ["weeks", "Week overrides"]]).map(([B, U]) => <button key={B} onClick={() => z(B)} style={{
       flex: 1,
       background: O === B ? theme.pull : "transparent",
       border: "none",
@@ -486,7 +484,7 @@ export function ProgramEditor({
       color: theme.muted,
       marginTop: 6,
       lineHeight: 1.5
-    }}>{O === "template" ? "Changes here apply to all future unlogged sessions." : O === "weeks" ? "Create week-specific overrides for individual sessions." : "Compare your target focus with what your routine plans."}</div>}</div>}{O === "focus" && <FocusView settings={n} days={Ut} overrides={y} phases={lp} routine={a} focus={fz} onChange={nf => { setFz(nf); h(true); }} onApplyRecs={acts => { const st = Date.now(); m(N => applyRecActions(N, lp, acts, st)); h(true); }} />}{O === "template" && <div style={{
+    }}>{O === "template" ? "Changes here apply to all future unlogged sessions." : O === "weeks" ? "Create week-specific overrides for individual sessions." : "Compare your target focus with what your routine plans."}</div>}</div>}{O === "template" && <div style={{
       flex: 1,
       overflowY: "auto",
       padding: "12px 16px 40px"

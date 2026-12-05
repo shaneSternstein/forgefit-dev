@@ -5,6 +5,10 @@ import { Icon, Label } from '../components/ui.jsx';
 import { theme } from '../theme.js';
 import { Sheet, MenuRow } from '../components/log/Sheet.jsx';
 import { DaySheet } from '../components/program/DaySheet.jsx';
+import { BalanceSheet } from '../components/program/BalanceSheet.jsx';
+import { FocusSheet } from '../components/program/FocusSheet.jsx';
+import { applyRecActions } from '../recommend.js';
+import { normalizeFocus } from '../focus.js';
 import { AllWeeks } from '../components/program/AllWeeks.jsx';
 import { dayCard, applyDayEdit, coachLine, balanceLine, phaseOfWeek, scopeLabels, weekStartOf, addWeek, removeLastWeek } from '../program.js';
 import { activityLabel } from '../utils.js';
@@ -27,6 +31,8 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const doneDay = edit => { const card = cards[dayIdx]; setDayIdx(null); commit({ days, overrides }, card, edit, 'phase'); };
   const rescope = scope => commit(toast.snap, toast.card, toast.edit, scope, Date.now());
   const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setToast(null); };
+  const applyRecs = (acts, label) => { const snap = { days, overrides }; onSaveDays(applyRecActions(days, phases, acts, Date.now())); setToast({ id: Date.now(), kind: 'rec', snap, label }); };
+  const saveFocus = f => onSaveSettings({ ...settings, focus: f });
 
   const toRoutine = async () => { const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
   const newProgram = async () => { const d = { ...settings, mode: 'program', startDate: toDateKey(startOfWeek(getToday())) }; await saveToStorage('settings:user', d); onSaveSettings(d); await saveToStorage('program:overrides', {}); onSaveOverrides({}); setWeek(1); setSheet(null); };
@@ -53,8 +59,8 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
 
     {coach && <div data-testid="coach-line" style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 10 }}>{coach}</div>}
     <div data-testid="balance-strip" style={{ display: 'flex', alignItems: 'center', gap: 8, background: theme.steel, border: `1px solid ${balance.light.length ? theme.phase + '66' : theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
-      <span style={{ flex: 1, fontSize: 12, color: theme.text, lineHeight: 1.4 }}>{balance.line}</span>
-      {balance.light.length > 0 && <button aria-label="Fix balance" onClick={() => setEditor('focus')} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Fix'}</button>}
+      <button aria-label="Balance details" onClick={() => setSheet('balance')} style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, fontSize: 12, color: theme.text, lineHeight: 1.4, cursor: 'pointer', fontFamily: 'inherit' }}>{balance.line}{' ›'}</button>
+      {balance.light.length > 0 && <button aria-label="Fix balance" onClick={() => setSheet('balance')} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Fix'}</button>}
     </div>
 
     {cards.map(c => <button key={c.i} aria-label={'Open ' + c.name} onClick={() => setDayIdx(c.i)} style={{ width: '100%', textAlign: 'left', display: 'block', marginBottom: 8, background: c.logged ? 'rgba(16,185,129,0.05)' : c.today ? 'rgba(255,255,255,0.04)' : theme.steel, border: `1px solid ${c.logged ? theme.legs + '44' : c.today ? theme.white + '33' : theme.border}`, borderRadius: 12, padding: '10px 12px', cursor: 'pointer', fontFamily: 'inherit', opacity: c.rest && !c.cardio ? 0.7 : 1 }}>
@@ -69,11 +75,14 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <div style={{ fontSize: 11, color: theme.pelo, lineHeight: 1.6, paddingLeft: 16 }}>{c.cardio ? activityLabel(c.cardio.activity) + (c.cardio.label ? ' · ' + c.cardio.label : '') : (c.rest ? 'Rest' : 'No cardio')}</div>
     </button>)}
 
-    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setEditor('focus'); }} />}
+    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setSheet('balance'); }} />}
+    {(sheet === 'balance' || sheet === 'balance+focus') && <BalanceSheet settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} onApply={applyRecs} onFocus={() => setSheet('balance+focus')} onClose={() => setSheet(null)} />}
+    {(sheet === 'focus' || sheet === 'balance+focus') && <FocusSheet settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} focus={normalizeFocus(settings.focus)} onChange={saveFocus} onClose={() => setSheet(sheet === 'focus' ? null : 'balance')} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setEditor('template'); }} />
-      <MenuRow title="Focus" sub="Target muscle balance, presets and suggestions" onClick={() => { setSheet(null); setEditor('focus'); }} />
+      <MenuRow title="Balance" sub="Light, on or heavy by group, with suggestions" onClick={() => setSheet('balance')} />
+      <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => setSheet('focus')} />
       <MenuRow title="Equipment" sub="What you have available, in Settings" onClick={() => { setSheet(null); onOpenSettings && onOpenSettings(); }} />
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}
       <MenuRow title="New program" sub="Restart the week count at Week 1" danger onClick={() => setSheet('newprogram')} />
@@ -86,12 +95,12 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       </div>
     </Sheet>}
 
-    {toast && <div data-testid="scope-toast" role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: dockBottom + (restActive ? 200 : 10), zIndex: 60, background: '#1C1C22', border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px', boxShadow: '0 8px 28px rgba(0,0,0,0.6)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, fontSize: 13, color: theme.text }}>
-        <span>{'Saved for '}<b>{sl[toast.scope].toLowerCase()}</b></span>
+    {toast && <div data-testid="scope-toast" role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: dockBottom + (restActive ? 200 : 10), zIndex: 600, background: '#1C1C22', border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px', boxShadow: '0 8px 28px rgba(0,0,0,0.6)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: toast.kind === 'rec' ? 0 : 8, fontSize: 13, color: theme.text }}>
+        {toast.kind === 'rec' ? <span>{toast.label}</span> : <span>{'Saved for '}<b>{sl[toast.scope].toLowerCase()}</b></span>}
         <button aria-label="Undo" onClick={undo} style={{ background: 'none', border: 'none', color: theme.phase, fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{'Undo'}</button>
       </div>
-      <div style={{ display: 'flex', gap: 6 }}>{Object.entries(sl).map(([k, label]) => <button key={k} aria-pressed={toast.scope === k} onClick={() => k !== toast.scope && rescope(k)} style={{ flex: 1, background: toast.scope === k ? theme.phase : 'transparent', border: `1px solid ${toast.scope === k ? theme.phase : theme.border}`, borderRadius: 9, padding: '8px 2px', color: toast.scope === k ? theme.black : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{label}</button>)}</div>
+      {toast.kind !== 'rec' && <div style={{ display: 'flex', gap: 6 }}>{Object.entries(sl).map(([k, label]) => <button key={k} aria-pressed={toast.scope === k} onClick={() => k !== toast.scope && rescope(k)} style={{ flex: 1, background: toast.scope === k ? theme.phase : 'transparent', border: `1px solid ${toast.scope === k ? theme.phase : theme.border}`, borderRadius: 9, padding: '8px 2px', color: toast.scope === k ? theme.black : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{label}</button>)}</div>}
     </div>}
   </div>;
 }

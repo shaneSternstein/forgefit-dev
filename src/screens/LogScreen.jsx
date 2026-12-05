@@ -88,7 +88,13 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     const h = setInterval(() => {
       setTick(t => t + 1);
       const ex = list.find(e => e.id === hold.id), b = ex && parseBand(ex.reps), el = (Date.now() - hold.start) / 1000;
-      if (b && (settings.beepVolume ?? 40) > 0) { if (!fired.current.lo && el >= b.lo) { fired.current.lo = 1; beep(); } if (!fired.current.hi && b.hi > b.lo && el >= b.hi) { fired.current.hi = 1; beep(); } }
+      if (b && b.lo > 0 && (settings.beepVolume ?? 40) > 0) {
+        // Countdown ticks over the last 5 seconds before the goal, a chime at the goal, one soft beep at the top of the range.
+        const left = Math.ceil(b.lo - el);
+        if (left >= 1 && left <= 5 && !fired.current['t' + left]) { fired.current['t' + left] = 1; beep('tick'); }
+        if (!fired.current.lo && el >= b.lo) { fired.current.lo = 1; beep('chime'); }
+        if (!fired.current.hi && b.hi > b.lo && el >= b.hi) { fired.current.hi = 1; beep('soft'); }
+      }
     }, 250);
     return () => clearInterval(h);
   }, [hold && hold.id, hold && hold.i, hold && hold.start]);
