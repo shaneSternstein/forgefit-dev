@@ -1,5 +1,5 @@
 import React from 'react';
-import { dayAt, formatWeekdayShort, getToday, getWeekAndDay, parseDateKey, phaseForWeek, phaseKey, resolveExercises } from '../utils.js';
+import { isWorkSet, dayAt, formatWeekdayShort, getToday, getWeekAndDay, parseDateKey, phaseForWeek, phaseKey, resolveExercises } from '../utils.js';
 import { ffExMeta, ffTrainedExercises } from '../stats.js';
 import { ffBalance } from '../balance.js';
 import { BalanceCard } from '../components/BalanceCard.jsx';
@@ -140,7 +140,7 @@ export function ProgressScreen({
       label: "Exercises",
       color: theme.text
     }, {
-      val: Object.values(g.exercises || {}).flat().filter(S => S.done).length,
+      val: Object.values(g.exercises || {}).flat().filter(isWorkSet).length,
       label: "Sets",
       color: theme.legs
     }, {
@@ -168,7 +168,7 @@ export function ProgressScreen({
         padding: 0,
         overflow: "hidden"
       }}>{Ex.map((S, D) => {
-      let j = (g.exercises?.[S.id] || []).filter(ze => ze.done),
+      let j = (g.exercises?.[S.id] || []).filter(isWorkSet),
         H = Math.max(...j.map(ze => parseFloat(ze.weight) || 0), 0),
         K = (g.prs || []).some(ze => ze.exId === S.id);
       return <div key={S.id} onClick={() => {
@@ -239,8 +239,8 @@ export function ProgressScreen({
   }
   if (f === "exercise" && p) {
     let g = ffExMeta(n)[p] || FULL_LIBRARY.find(D => D.id === p),
-      _ = Object.entries(t).filter(([, D]) => D.exercises?.[p]?.some(q => q.done)).sort(([D], [q]) => D.localeCompare(q)).map(([D, q]) => {
-        let j = q.exercises[p].filter(K => K.done),
+      _ = Object.entries(t).filter(([, D]) => D.exercises?.[p]?.some(isWorkSet)).sort(([D], [q]) => D.localeCompare(q)).map(([D, q]) => {
+        let j = q.exercises[p].filter(isWorkSet),
           H = Math.max(...j.map(K => parseFloat(K.weight) || 0));
         return {
           key: D,

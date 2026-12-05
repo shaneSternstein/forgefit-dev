@@ -3,6 +3,7 @@ import { saveToStorage } from '../utils.js';
 import { theme } from '../theme.js';
 import { Divider, DurationInput, Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
+import { JUMP_CHOICES, defaultJump, fmtNum } from '../log.js';
 import { enabledEquipment } from '../library.js';
 
 export function SettingsModal({
@@ -18,6 +19,8 @@ export function SettingsModal({
     [b, p] = (0, React.useState)(false),
     [asT, setAsT] = (0, React.useState)(e.autoStartTimer !== false),
     [bpV, setBpV] = (0, React.useState)(e.beepVolume ?? 40),
+    [wj, setWj] = (0, React.useState)(e.weightJump > 0 ? String(e.weightJump) : ""),
+    [ka, setKa] = (0, React.useState)(!!e.keepAwake),
     [eqs, setEqs] = (0, React.useState)(() => EQUIPMENT_TYPES.filter(T => enabledEquipment(e).has(T))),
     h = async () => {
       let d = {
@@ -29,6 +32,8 @@ export function SettingsModal({
         exRestTime: m,
         autoStartTimer: asT,
         beepVolume: bpV,
+        weightJump: parseFloat(wj) > 0 ? parseFloat(wj) : undefined,
+        keepAwake: ka,
         equipmentOff: EQUIPMENT_TYPES.filter(T => !eqs.includes(T)),
         equipment: void 0
       };
@@ -82,7 +87,7 @@ export function SettingsModal({
       gridTemplateColumns: "1fr 1fr",
       gap: 8,
       marginBottom: 20
-    }}>{["lbs", "kg"].map(T => <button key={T} onClick={() => o(T)} style={{
+    }}>{["lbs", "kg"].map(T => <button key={T} onClick={() => { o(T); T !== a && setWj(""); }} style={{
       background: a === T ? "rgba(233,69,96,0.15)" : theme.steel,
       border: `1.5px solid ${a === T ? theme.push : theme.border}`,
       borderRadius: 8,
@@ -121,7 +126,7 @@ export function SettingsModal({
       width: "100%",
       marginBottom: 20,
       accentColor: theme.push
-    }} />}{<Label>{"Equipment (used by recommendations)"}</Label>}{<div style={{
+    }} />}{<Label>{"Weight jump (progression hint)"}</Label>}{<div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>{[...JUMP_CHOICES[a === "kg" ? "kg" : "lbs"], "custom"].map(c => { const cur = parseFloat(wj) > 0 ? parseFloat(wj) : defaultJump(a), isC = c === "custom", choices = JUMP_CHOICES[a === "kg" ? "kg" : "lbs"], on = isC ? !choices.includes(cur) : cur === c; return <button key={String(c)} onClick={() => isC ? setWj(String(cur)) : setWj(String(c))} style={{ background: on ? "rgba(212,153,61,0.15)" : theme.steel, border: `1.5px solid ${on ? theme.phase : theme.border}`, borderRadius: 8, padding: "9px 14px", color: on ? theme.phase : theme.sub, fontWeight: on ? 700 : 400, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>{isC ? "Custom" : fmtNum(c)}</button>; })}</div>}{!JUMP_CHOICES[a === "kg" ? "kg" : "lbs"].includes(parseFloat(wj) > 0 ? parseFloat(wj) : defaultJump(a)) && <input aria-label="Custom weight jump" type={"text"} inputMode={"decimal"} value={wj} onChange={C => setWj(C.target.value.replace(/[^0-9.]/g, ""))} style={{ width: "100%", background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: "10px 14px", fontSize: 15, color: theme.text, marginBottom: 6, boxSizing: "border-box", fontFamily: "monospace" }} />}{<div style={{ fontSize: 10, color: theme.muted, marginBottom: 20, lineHeight: 1.5 }}>{"How much \u201CTry\u2026\u201D adds to last time\u2019s weight. You can override it per exercise from the exercise menu."}</div>}{typeof navigator !== "undefined" && "wakeLock" in navigator && <><Label>{"Keep screen on during a workout"}</Label><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 20 }}>{["On", "Off"].map(T => <button key={T} onClick={() => setKa(T === "On")} style={{ background: (ka ? "On" : "Off") === T ? "rgba(233,69,96,0.15)" : theme.steel, border: `1.5px solid ${(ka ? "On" : "Off") === T ? theme.push : theme.border}`, borderRadius: 8, padding: "10px", color: (ka ? "On" : "Off") === T ? theme.push : theme.sub, fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>{T}</button>)}</div></>}{<Label>{"Equipment (used by recommendations)"}</Label>}{<div style={{
       display: "grid",
       gridTemplateColumns: "repeat(2,1fr)",
       gap: 6,

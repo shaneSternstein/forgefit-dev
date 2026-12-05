@@ -1,4 +1,4 @@
-import { addDays, dayAt, formatShortDate, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
+import { isWorkSet, addDays, dayAt, formatShortDate, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
 import { CARDIO_ACTIVITIES, EXERCISE_LIBRARY } from './constants.js';
 import { FULL_LIBRARY } from './library.js';
 
@@ -223,8 +223,8 @@ export function ffStrengthScores(t, e) {
       sets = [];
     Object.entries(sess?.exercises || {}).forEach(([exId, arr]) => {
       let kind = ffExerciseKind(exId);
-      (arr || []).filter(s => s.done).forEach(s => {
-        let lr = ffSetLoadReps(kind, s, bodyWeight);
+      (arr || []).filter(isWorkSet).forEach(s => {
+        let lr = ffSetLoadReps(s.hold ? { kind: "timed" } : kind, s, bodyWeight);
         if (!lr) {
           kind.kind === "bodyweight" && (needsBodyWeight = true);
           return;
@@ -380,7 +380,7 @@ export function ffMuscleOf(name) {
 
 export function ffTrainedExercises(n, t) {
   let exMeta = ffExMeta(n),
-    loggedIds = [...new Set(Object.values(t).flatMap(sess => Object.entries(sess.exercises || {}).filter(([, sets]) => sets.some(S => S.done)).map(([id]) => id)))];
+    loggedIds = [...new Set(Object.values(t).flatMap(sess => Object.entries(sess.exercises || {}).filter(([, sets]) => sets.some(isWorkSet)).map(([id]) => id)))];
   return loggedIds.map(id => {
     let meta = exMeta[id] || {
       id,
@@ -398,8 +398,8 @@ export function ffTrainedExercises(n, t) {
 }
 
 export function ffExLog(exId, t) {
-  return Object.entries(t).filter(([, D]) => D.exercises?.[exId]?.some(S => S.done)).map(([D, q]) => {
-    let sets = q.exercises[exId].filter(S => S.done),
+  return Object.entries(t).filter(([, D]) => D.exercises?.[exId]?.some(isWorkSet)).map(([D, q]) => {
+    let sets = q.exercises[exId].filter(isWorkSet),
       topW = Math.max(...sets.map(S => parseFloat(S.weight) || 0));
     return {
       key: D,

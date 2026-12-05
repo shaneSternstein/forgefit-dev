@@ -1,0 +1,256 @@
+import React from 'react';
+import { theme } from '../theme.js';
+import { Icon, PrimaryButton } from '../components/ui.jsx';
+import { activityLabel, addDays, formatWeekdayLong, getToday, parseDateKey, startOfWeek, toDateKey, phaseKey, isWorkSet } from '../utils.js';
+import { ffDayMuscles } from '../balance.js';
+import { ExercisePicker } from '../components/ExercisePicker.jsx';
+import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
+import { SetRow } from '../components/log/SetRow.jsx';
+import { HoldDock } from '../components/log/Docks.jsx';
+import { ExerciseMenu, SwapSheet, JumpSheet, HistorySheet, NoteSheet, SetMenu } from '../components/log/Sheets.jsx';
+import { CardioSheet } from '../components/log/CardioSheet.jsx';
+import { RecapSheet, WorkoutPage, coveredLine } from '../components/log/Recap.jsx';
+import { RestDay } from '../components/log/RestDay.jsx';
+import { Sheet } from '../components/log/Sheet.jsx';
+import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, parseBand, progressionHint, recapStats, replaceInTemplate, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
+
+export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
+const NONE = '__none';
+const navBtn = disabled => ({ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 8, padding: 8, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
+const mono = { fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted };
+
+export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, notes, onSaveNotes, startRest, skipRest, restActive, beep }) {
+  const [r, setR] = React.useState(0), [open, setOpen] = React.useState(null);
+  const [menu, setMenu] = React.useState(null), [sheet, setSheet] = React.useState(null), [setMenuFor, setSetMenuFor] = React.useState(null);
+  const [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [cardio, setCardio] = React.useState(false);
+  const [recap, setRecap] = React.useState(false), [page, setPage] = React.useState(null);
+  const [hold, setHold] = React.useState(null), [, setTick] = React.useState(0), fired = React.useRef({});
+  const unit = settings.unit === 'kg' ? 'kg' : 'lbs';
+  const today = getToday(), date = addDays(today, r), key = toDateKey(date), isToday = r === 0;
+  const ctx = { settings, days, overrides, phases, sessions };
+  const plan = dayPlan(date, ctx), dr = draft[key] || {}, saved = sessions[key];
+  const finished = !!(dr.finished || (saved && saved.finished)), locked = finished && !dr.editing;
+  // A saved workout keeps the exercise list it was logged with (later program edits do not rewrite history), unless today's list was changed on purpose.
+  const hasTodayList = !!(overrides[key] && overrides[key].exercises);
+  const list = finished && saved && saved.list && !hasTodayList ? saved.list : plan.exercises;
+  const sig = listSig(list), exSets = dr.exSets || {}, skipped = dr.skipped || {};
+  const startBound = toDateKey(startOfWeek(parseDateKey(settings.startDate)));
+
+  const patch = fn => setDraft(prev => { const cur = prev[key] || {}, nx = fn(cur); return nx === cur ? prev : { ...prev, [key]: nx }; });
+  // Make sure every exercise on the list has sets (built from last time's warm-ups and the plan; numbers stay empty, ghosts show them).
+  React.useEffect(() => {
+    if (!plan.day || !list.length) return;
+    patch(d => {
+      const cur = d.exSets || {}; let changed = false; const nx = { ...cur };
+      list.forEach(x => { if (!nx[x.id]) { nx[x.id] = saved && saved.exercises && saved.exercises[x.id] ? saved.exercises[x.id] : buildSets(x, lastPerformance(sessions, x.id, key)); changed = true; } });
+      return changed ? { ...d, exSets: nx } : d;
+    });
+  }, [key, sig, !!plan.day]);
+  React.useEffect(() => { setOpen(null); setHold(null); }, [key]);
+
+  const lastOf = {}, ghosts = {};
+  list.forEach(x => { const l = lastPerformance(sessions, x.id, key); lastOf[x.id] = l; ghosts[x.id] = (exSets[x.id] || []).map((s, i, arr) => ghostFor(x, l, arr, i)); });
+  const jumpOf = id => jumpFor(settings, settings.exJump, id);
+  const workDone = x => { const w = (exSets[x.id] || []).filter(s => !s.warm); return w.length > 0 && w.every(s => s.done); };
+  const isFinishedEx = x => skipped[x.id] || workDone(x);
+  const firstOpen = list.find(x => !isFinishedEx(x)) || list[0];
+  const openId = open === NONE ? NONE : open && list.some(x => x.id === open) ? open : firstOpen && firstOpen.id;
+  const anyDone = list.some(x => workSets(exSets[x.id]).length > 0);
+
+  // ---- set edits ----
+  const setSets = (id, fn) => patch(d => ({ ...d, exSets: { ...d.exSets, [id]: fn([...(d.exSets && d.exSets[id] || [])]) } }));
+  const editSet = (id, i, p) => setSets(id, a => { a[i] = { ...a[i], ...p }; return a; });
+  const rest = (x, sets, i) => {
+    if (settings.autoStartTimer === false) return;
+    const allDone = sets.filter(s => !s.warm).every(s => s.done), sec = allDone ? (settings.exRestTime || 120) : (settings.setRestTime || 60);
+    const after = { ...exSets, [x.id]: sets }, nx = nextSetInfo(list.filter(e => !skipped[e.id]), after, x.id, ghosts);
+    if (!nx && allDone) return;
+    startRest(sec, nx);
+  };
+  const check = (x, i) => {
+    if (locked) return;
+    const sets = exSets[x.id] || [], s = sets[i]; if (!s) return;
+    if (s.done) { editSet(x.id, i, { done: false }); return; }
+    const v = checkValues(x, s, ghosts[x.id][i]); if (!v) return;
+    const nsets = sets.map((t, j) => j === i ? { ...t, ...v, done: true } : t);
+    patch(d => ({ ...d, startedAt: d.startedAt || Date.now(), exSets: { ...d.exSets, [x.id]: nsets } }));
+    rest(x, nsets, i);
+    if (nsets.filter(t => !t.warm).every(t => t.done)) { const nxt = list.find(e => e.id !== x.id && !skipped[e.id] && !workDone(e)); setOpen(nxt ? nxt.id : NONE); }
+  };
+  const addSet = x => setSets(x.id, a => [...a, newSet()]);
+  const addWarm = x => setSets(x.id, a => { let n = 0; while (a[n] && a[n].warm) n++; a.splice(n, 0, newSet({ warm: true })); return a; });
+  const delSet = (x, i) => setSets(x.id, a => { a.splice(i, 1); return a; });
+  const useHint = (x, w) => setSets(x.id, a => a.map(s => s.warm || s.done ? s : { ...s, weight: fmtNum(w) }));
+
+  // ---- holds (timed exercises) ----
+  React.useEffect(() => {
+    if (!hold) return; fired.current = {};
+    const h = setInterval(() => {
+      setTick(t => t + 1);
+      const ex = list.find(e => e.id === hold.id), b = ex && parseBand(ex.reps), el = (Date.now() - hold.start) / 1000;
+      if (b && (settings.beepVolume ?? 40) > 0) { if (!fired.current.lo && el >= b.lo) { fired.current.lo = 1; beep(); } if (!fired.current.hi && b.hi > b.lo && el >= b.hi) { fired.current.hi = 1; beep(); } }
+    }, 250);
+    return () => clearInterval(h);
+  }, [hold && hold.id, hold && hold.i, hold && hold.start]);
+  const startHold = (x, i) => { skipRest(); setHold({ id: x.id, i, start: Date.now() }); };
+  const stopHold = () => {
+    if (!hold) return; const x = list.find(e => e.id === hold.id); if (!x) return setHold(null);
+    const secs = Math.max(1, Math.round((Date.now() - hold.start) / 1000)), sets = exSets[x.id] || [];
+    const nsets = sets.map((t, j) => j === hold.i ? { ...t, weight: String(secs), reps: '', done: true, hold: true } : t);
+    patch(d => ({ ...d, startedAt: d.startedAt || Date.now(), exSets: { ...d.exSets, [x.id]: nsets } }));
+    setHold(null); rest(x, nsets, hold.i);
+  };
+  const holdEx = hold && list.find(e => e.id === hold.id);
+
+  // ---- list changes for today only (swap, add, move) are saved as this date's override ----
+  const saveTodayList = nl => onSaveOverrides({ ...overrides, [key]: { ...(overrides[key] || {}), exercises: nl } });
+  const doSwap = (x, c, mode) => {
+    const nx = { id: c.id, name: c.name, equip: c.equip, sets: x.sets, reps: c.reps, note: c.note || '', muscle: c.muscle };
+    const logged = workSets(exSets[x.id]).length > 0, idx = list.findIndex(e => e.id === x.id);
+    const nl = list.slice(); if (logged) nl.splice(idx + 1, 0, nx); else nl[idx] = nx;
+    if (mode === 'program') {
+      onSaveDays(replaceInTemplate(days, plan.dayIndex, phases.map(phaseKey), phaseKey(plan.phase), x.id, nx));
+      if (overrides[key] && overrides[key].exercises) saveTodayList(nl);
+    } else saveTodayList(nl);
+    setSheet(null); setOpen(nx.id);
+  };
+  const doMove = (x, d) => { const nl = list.slice(), i = nl.findIndex(e => e.id === x.id), j = i + d; if (j < 0 || j >= nl.length) return; [nl[i], nl[j]] = [nl[j], nl[i]]; saveTodayList(nl); };
+  const doAdd = ex => { setPicker(false); setCustom(false); if (list.some(e => e.id === ex.id)) return setOpen(ex.id); saveTodayList([...list, ex]); setOpen(ex.id); };
+  const pickLibrary = b => doAdd({ id: b.id, name: b.name, equip: b.equip, sets: b.sets, reps: b.reps, note: b.note || '', muscle: b.muscle });
+  const saveNote = (id, t) => { const n = { ...notes }; t ? n[id] = t : delete n[id]; onSaveNotes(n); setSheet(null); };
+  const saveJump = (x, n, scope) => {
+    const ex = { ...(settings.exJump || {}) };
+    if (scope === 'one') { ex[x.id] = n; onSaveSettings({ ...settings, exJump: ex }); } else { delete ex[x.id]; onSaveSettings({ ...settings, weightJump: n, exJump: ex }); }
+    setSheet(null);
+  };
+
+  // ---- finish, recap ----
+  const doneCounts = () => { const o = {}; list.forEach(x => { o[x.id] = workSets(exSets[x.id]).length; }); return o; };
+  const coveredFor = (l, ex) => { const m = ffDayMuscles(l, Object.fromEntries(l.map(x => [x.id, workSets(ex[x.id]).length])), days, overrides); return coveredLine(m.groups.filter(g => g.done > 0).slice(0, 4).map(g => g.name.toLowerCase())); };
+  const finish = async () => {
+    if (!plan.day || !anyDone) return;
+    const prs = findPRs(list, exSets, sessions, key), dur = dr.startedAt ? Math.max(1, Math.round((Date.now() - dr.startedAt) / 60000)) : undefined;
+    const sess = { dayId: plan.day.id, label: plan.day.label, type: plan.day.type, color: plan.color, exercises: Object.fromEntries(list.map(x => [x.id, exSets[x.id] || []])), list: list.map(x => ({ id: x.id, name: x.name, equip: x.equip, sets: x.sets, reps: x.reps })), skipped, prs, finished: true, backfill: !isToday, savedAt: Date.now(), dur };
+    await onSaveSession(key, sess); patch(d => ({ ...d, finished: true, editing: false })); setRecap(true);
+  };
+  const pageSess = page && sessions[page];
+  const pageList = pageSess ? (pageSess.list || dayPlan(parseDateKey(page), ctx).exercises) : [];
+
+  const ride = rides[key];
+  const stripMonday = startOfWeek(date), color = plan.color || theme.sub;
+  const muscles = plan.day ? ffDayMuscles(list, {}, days, overrides).groups.slice(0, 3).map(g => g.name) : [];
+  const dockPad = restActive || hold ? 210 : 24;
+
+  const lastWorkout = (() => { const ks = Object.keys(sessions).filter(k => k < key && sessions[k] && sessions[k].finished).sort(); const k = ks[ks.length - 1]; return k ? { key: k, session: sessions[k], sets: Object.values(sessions[k].exercises || {}).reduce((a, arr) => a + (arr || []).filter(isWorkSet).length, 0) } : null; })();
+
+  return <div style={{ fontFamily: 'system-ui,sans-serif', paddingTop: 8, paddingBottom: dockPad }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px 0', gap: 8 }}>
+      <button aria-label="Previous day" disabled={key <= startBound} onClick={() => { setR(v => v - 1); }} style={navBtn(key <= startBound)}><Icon name="chevron-left" size={18} color={theme.sub} /></button>
+      <div style={{ textAlign: 'center', flex: 1 }}>
+        <div data-testid="log-title" style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
+        <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest'}</div>
+      </div>
+      <button aria-label="Next day" onClick={() => setR(v => v + 1)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.sub} /></button>
+    </div>
+
+    <div data-testid="week-strip" style={{ display: 'flex', gap: 4, padding: '10px 16px 4px' }}>
+      {WEEK_LETTERS.map((L, i) => {
+        const d = addDays(stripMonday, i), k = toDateKey(d), s = sessions[k], sel = k === key, isT = k === toDateKey(today), rd = rides[k];
+        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 38, borderRadius: 7, background: sel ? theme.steel : 'transparent', border: `1px solid ${isT ? theme.phase : sel ? theme.border : 'transparent'}`, color: sel ? theme.text : theme.sub, fontSize: 10, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0 }}>
+          <span style={{ display: 'block', marginTop: 5 }}>{L}</span>
+          {s && s.finished && <i style={{ position: 'absolute', left: 6, right: 6, bottom: 5, height: 3, borderRadius: 2, background: s.color || theme.sub }} />}
+          {rd && <i style={{ position: 'absolute', right: 3, top: 3, width: 5, height: 5, borderRadius: 1, background: theme.pelo }} />}
+        </button>;
+      })}
+    </div>
+
+    <div style={{ padding: '6px 16px 0' }}>
+      {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
+
+      {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 12, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ flex: 1, fontSize: 13, color: theme.legs, fontWeight: 700 }}>{'Workout saved'}</span>
+        <button onClick={() => setRecap(true)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Recap'}</button>
+        <button onClick={() => patch(d => ({ ...d, editing: true }))} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button>
+      </div>}
+
+      {plan.day && list.length === 0 && <div data-testid="empty-day" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '20px 16px', textAlign: 'center', marginBottom: 10 }}>
+        <div style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{'Nothing planned for ' + plan.day.label}</div>
+        <div style={{ fontSize: 12, color: theme.sub, margin: '6px 0 14px', lineHeight: 1.5 }}>{'Add an exercise for today, or build the whole routine in the Program tab.'}</div>
+        <PrimaryButton color={theme.phase} onClick={() => setPicker(true)}>{'Add exercise'}</PrimaryButton>
+      </div>}
+
+      {plan.day && list.map((x, idx) => {
+        const sets = exSets[x.id] || [], kind = exerciseKind(x), isOpen = openId === x.id, sk = !!skipped[x.id], done = workDone(x), g = ghosts[x.id] || [];
+        const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
+        const last = lastOf[x.id], jump = jumpOf(x.id), hint = !locked && !sk && !wdone.length ? progressionHint(x, last, jump) : null;
+        if (!isOpen) return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : done ? 0.8 : 1, textAlign: 'left' }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: done ? theme.legs : theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{(done ? '✓ ' : '') + x.name}</span>
+          <span style={{ fontSize: 11, color: theme.sub, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
+        </button>;
+        let n = 0;
+        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: `1px solid ${color}66`, borderRadius: 14, padding: '12px 12px 10px', marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <div role="button" onClick={() => setOpen(NONE)} style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: theme.text }}>{x.name}</div>
+              <div style={{ fontSize: 11, color: theme.sub, marginTop: 3 }}>{x.equip + ' · ' + x.sets + ' × ' + x.reps}</div>
+            </div>
+            <span style={{ fontSize: 11, color: theme.sub, fontFamily: 'monospace', paddingTop: 3 }}>{(idx + 1) + '/' + list.length}</span>
+            {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer' }}>{'⋯'}</button>}
+          </div>
+          {notes[x.id] && <div style={{ fontSize: 11, color: theme.sub, fontStyle: 'italic', margin: '6px 0 0' }}>{notes[x.id]}</div>}
+          {sk && <div style={{ fontSize: 12, color: theme.phase, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
+          {hint && <div data-testid="hint" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10, padding: '8px 10px', margin: '10px 0 2px' }}>
+            <span style={{ color: theme.legs, fontWeight: 800 }}>{hint.kind === 'up' ? '↑' : '→'}</span>
+            <span style={{ flex: 1, fontSize: 12, color: theme.text }}>{'Last time ' + hint.summary + '. ' + (hint.kind === 'up' ? 'Try ' : 'Repeat ')}<b>{fmtNum(hint.weight) + ' ' + unit}</b></span>
+            <button onClick={() => useHint(x, hint.weight)} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Use ' + fmtNum(hint.weight)}</button>
+          </div>}
+          {kind === 'loaded' && !sk && (last || hint) && !locked && <div style={{ textAlign: 'right', margin: '2px 0 4px' }}><button aria-label="Change weight jump" onClick={() => setSheet({ t: 'jump', id: x.id })} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', padding: '2px 0' }}>{'jump ' + fmtNum(jump) + ' ▾'}</button></div>}
+          {!sk && <>
+            <div style={{ display: 'grid', gridTemplateColumns: '30px 46px 1fr 1fr 44px', gap: 6, margin: '8px 0 4px', ...mono }}>
+              <span>{'Set'}</span><span style={{ textAlign: 'center' }}>{'Last'}</span><span style={{ textAlign: 'center', gridColumn: kind === 'timed' ? '3 / span 2' : undefined }}>{kind === 'timed' ? 'Time' : kind === 'bodyweight' ? '+' + unit : unit}</span>{kind !== 'timed' && <span style={{ textAlign: 'center' }}>{'Reps'}</span>}<span style={{ textAlign: 'center' }}>{'✓'}</span>
+            </div>
+            {sets.map((s, i) => { if (!s.warm) n++; const gh = g[i] || {}, lt = gh.weight ? (kind === 'timed' ? gh.weight + 's' : fmtNum(parseFloat(gh.weight) || 0) + '×' + (gh.reps || '?')) : '';
+              return <SetRow key={s.k || 'i' + i} kind={kind} set={s} num={n} ghost={gh} lastText={last ? lt : ''} readOnly={locked} holdOn={!!hold && hold.id === x.id && hold.i === i} holdElapsed={hold ? Math.floor((Date.now() - hold.start) / 1000) : 0}
+                onChange={(f, v) => editSet(x.id, i, { [f]: v })} onCheck={() => check(x, i)} onDelete={() => delSet(x, i)} onLabel={() => setSetMenuFor({ id: x.id, i })} onHoldStart={() => startHold(x, i)} />; })}
+            {!locked && <div style={{ display: 'flex', justifyContent: 'space-between', margin: '6px 2px 0' }}>
+              <button onClick={() => addSet(x)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: '6px 0' }}>{'+ Set'}</button>
+              {kind === 'loaded' && <button onClick={() => addWarm(x)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: '6px 0' }}>{'+ Warm-up'}</button>}
+            </div>}
+          </>}
+        </div>;
+      })}
+
+      {plan.day && list.length > 0 && !locked && <div style={{ marginTop: 6 }}>
+        <PrimaryButton disabled={!anyDone} color={color} onClick={finish}>{finished ? 'Save changes' : 'Finish workout'}</PrimaryButton>
+        {!anyDone && <div style={{ fontSize: 10, color: theme.muted, textAlign: 'center', marginTop: 6 }}>{'Check at least one set to finish.'}</div>}
+      </div>}
+
+      {plan.day && <div style={{ marginTop: 14 }}>
+        {ride ? <div style={{ background: 'rgba(168,85,247,0.06)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Icon name="bike" size={14} color={theme.pelo} /><span style={{ flex: 1, fontSize: 13, color: theme.pelo, fontWeight: 700 }}>{'Cardio · ' + activityLabel(ride.type) + (ride.duration ? ' ' + ride.duration + ' min' : '')}</span>
+          <button onClick={() => setCardio(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button></div>
+          : <div style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 14px' }}>
+            <div style={{ fontSize: 12, color: plan.cardio ? theme.pelo : theme.sub, marginBottom: 8 }}>{plan.cardio ? activityLabel(plan.cardio.activity) + (plan.cardio.label ? ' · ' + plan.cardio.label : '') : 'Optional cardio, not required today.'}</div>
+            <PrimaryButton outline color={theme.pelo} small onClick={() => setCardio(true)}>{'Log cardio'}</PrimaryButton></div>}
+      </div>}
+    </div>
+
+    {hold && holdEx && <HoldDock bottom={DOCK_BOTTOM} elapsed={Math.floor((Date.now() - hold.start) / 1000)} band={parseBand(holdEx.reps)} setNum={(exSets[hold.id] || []).slice(0, hold.i + 1).filter(s => !s.warm).length} onStop={stopHold} onCancel={() => setHold(null)} />}
+
+    {menu && (() => { const x = list.find(e => e.id === menu), i = list.findIndex(e => e.id === menu); return x && <ExerciseMenu ex={x} skipped={!!skipped[x.id]} jump={jumpOf(x.id)} unit={unit} canMoveUp={i > 0} canMoveDown={i < list.length - 1} onClose={() => setMenu(null)}
+      onSwap={() => setSheet({ t: 'swap', id: x.id })} onSkip={() => { const on = !skipped[x.id]; patch(d => ({ ...d, skipped: { ...(d.skipped || {}), [x.id]: on } })); if (on) { const nxt = list.find(e => e.id !== x.id && !skipped[e.id] && !workDone(e)); setOpen(nxt ? nxt.id : NONE); } }} onHistory={() => setSheet({ t: 'history', id: x.id })} onJump={() => setSheet({ t: 'jump', id: x.id })} onMove={d => doMove(x, d)} onAdd={() => setPicker(true)} onNote={() => setSheet({ t: 'note', id: x.id })} />; })()}
+    {sheet && (() => { const x = list.find(e => e.id === sheet.id); if (!x) return null;
+      if (sheet.t === 'swap') return <SwapSheet ex={x} ctx={{ settings, days, overrides, sessions, list, todayKey: key }} canReplace={!!plan.base} onClose={() => setSheet(null)} onSwap={(c, mode) => doSwap(x, c, mode)} />;
+      if (sheet.t === 'history') return <HistorySheet ex={x} sessions={sessions} dateKey={key} onClose={() => setSheet(null)} />;
+      if (sheet.t === 'jump') { const l = lastOf[x.id], lw = l ? Math.max(...l.sets.map(s => parseFloat(s.weight) || 0)) : 0; return <JumpSheet ex={x} unit={unit} current={jumpOf(x.id)} isOverride={!!(settings.exJump && settings.exJump[x.id])} defaultJump={defaultJump(unit)} last={lw} onClose={() => setSheet(null)} onSave={(n, scope) => saveJump(x, n, scope)} />; }
+      if (sheet.t === 'note') return <NoteSheet ex={x} value={notes[x.id]} onClose={() => setSheet(null)} onSave={t => saveNote(x.id, t)} />;
+      return null; })()}
+    {setMenuFor && (() => { const x = list.find(e => e.id === setMenuFor.id), s = x && (exSets[x.id] || [])[setMenuFor.i]; if (!s) return null; const lbl = s.warm ? 'W' : String((exSets[x.id] || []).slice(0, setMenuFor.i + 1).filter(t => !t.warm).length);
+      return <SetMenu label={lbl} warm={!!s.warm} canWarm={exerciseKind(x) === 'loaded'} onClose={() => setSetMenuFor(null)} onToggleWarm={() => editSet(x.id, setMenuFor.i, { warm: !s.warm })} onDelete={() => delSet(x, setMenuFor.i)} />; })()}
+    {picker && <ExercisePicker settings={settings} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
+    {custom && <ExerciseEditorModal exercise={null} onSave={e => doAdd({ ...e, id: 'custom_' + Date.now() })} onClose={() => setCustom(false)} />}
+    {cardio && <CardioSheet unit={unit} planned={plan.cardio} existing={ride} onClose={() => setCardio(false)} onSave={v => { onSaveRide(key, v); setCardio(false); }} />}
+    {recap && saved !== undefined && (() => { const s = sessions[key] || { label: plan.day ? plan.day.label : '' }, l = s.list || list, ex = s.exercises || exSets; return <RecapSheet session={s} stats={recapStats(l, ex, sessions, key, s)} next={nextTime(l, ex, jumpOf)} covered={coveredFor(l, ex)} unit={unit} onView={() => { setRecap(false); setPage(key); }} onDone={() => setRecap(false)} />; })()}
+    {pageSess && <WorkoutPage dateKey={page} session={pageSess} list={pageList} stats={recapStats(pageList, pageSess.exercises || {}, sessions, page, pageSess)} next={nextTime(pageList, pageSess.exercises || {}, jumpOf)} covered={coveredFor(pageList, pageSess.exercises || {})} unit={unit} notes={notes} onBack={() => setPage(null)} />}
+  </div>;
+}

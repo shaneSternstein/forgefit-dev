@@ -1,235 +1,100 @@
 import React from 'react';
-import { DEFAULT_PROGRAM_DAYS, PHASE_SUMMARIES, STORAGE_PREFIX } from './constants.js';
+import { DEFAULT_PROGRAM_DAYS, PHASE_SUMMARIES } from './constants.js';
 import { loadFromStorage, saveToStorage } from './utils.js';
 import { theme } from './theme.js';
 import { Onboarding } from './components/Onboarding.jsx';
 import { Icon } from './components/ui.jsx';
-import { HomeScreen } from './screens/HomeScreen.jsx';
 import { ProgramScreen } from './screens/ProgramScreen.jsx';
-import { SessionsScreen } from './screens/SessionsScreen.jsx';
+import { LogScreen, DOCK_BOTTOM } from './screens/LogScreen.jsx';
 import { ProgressScreen } from './screens/ProgressScreen.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
+import { RestDock } from './components/log/Docks.jsx';
+
+const TABS = [{ id: 'log', label: 'Log', icon: 'sessions' }, { id: 'program', label: 'Program', icon: 'program' }, { id: 'progress', label: 'Progress', icon: 'progress' }];
 
 export function App() {
-  let [e, t] = (0, React.useState)(false),
-    [l, n] = (0, React.useState)(null),
-    [i, a] = (0, React.useState)({}),
-    [o, c] = (0, React.useState)({}),
-    [f, m] = (0, React.useState)(DEFAULT_PROGRAM_DAYS),
-    [y, b] = (0, React.useState)({}),
-    [p, h] = (0, React.useState)(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "ui:tab"));
-        return ["home", "program", "sessions", "progress"].includes(saved) ? saved : "home";
-      } catch {
-        return "home";
-      }
-    }),
-    [E, T] = (0, React.useState)(false),
-    [M, d] = (0, React.useState)({}),
-    [r, v] = (0, React.useState)(false),
-    [g, _] = (0, React.useState)(false),
-    [O, z] = (0, React.useState)(90),
-    [Pp, zp] = (0, React.useState)(PHASE_SUMMARIES),
-    [XN, setXN] = (0, React.useState)({}),
-    [Tg, setTg] = (0, React.useState)(0),
-    A = (0, React.useRef)(null);
-  (0, React.useEffect)(() => {
+  const [ready, setReady] = React.useState(false), [settings, setSettings] = React.useState(null), [sessions, setSessions] = React.useState({}), [rides, setRides] = React.useState({});
+  const [days, setDays] = React.useState(DEFAULT_PROGRAM_DAYS), [overrides, setOverrides] = React.useState({}), [phases, setPhases] = React.useState(PHASE_SUMMARIES);
+  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({});
+  // The app opens on Log (there is no Home tab any more).
+  const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
+  // Rest timer: an end-time clock, so the display is right even after the phone slept.
+  const [rest, setRest] = React.useState(null), [, setNow] = React.useState(0);
+
+  React.useEffect(() => {
     (async () => {
-      let Q = await loadFromStorage("settings:user"),
-        Me = (await loadFromStorage("data:sessions")) || {},
-        Le = (await loadFromStorage("data:rides")) || {},
-        Zt = (await loadFromStorage("program:days")) || DEFAULT_PROGRAM_DAYS,
-        Ve = (await loadFromStorage("program:overrides")) || {},
-        pp = (await loadFromStorage("program:phases")) || PHASE_SUMMARIES,
-        SDft = (await loadFromStorage("session:draft")) || {},
-        ExNo = (await loadFromStorage("data:exerciseNotes")) || {};
-      n(Q), a(Me), c(Le), m(Zt), b(Ve), zp(pp), d(SDft), setXN(ExNo), t(true);
+      const s = await loadFromStorage('settings:user'), ses = (await loadFromStorage('data:sessions')) || {}, rid = (await loadFromStorage('data:rides')) || {};
+      const d = (await loadFromStorage('program:days')) || DEFAULT_PROGRAM_DAYS, ov = (await loadFromStorage('program:overrides')) || {}, ph = (await loadFromStorage('program:phases')) || PHASE_SUMMARIES;
+      const dft = (await loadFromStorage('session:draft')) || {}, nt = (await loadFromStorage('data:exerciseNotes')) || {};
+      setSettings(s); setSessions(ses); setRides(rid); setDays(d); setOverrides(ov); setPhases(ph); setDraft(dft); setNotes(nt); setReady(true);
     })();
   }, []);
-  (0, React.useEffect)(() => {
-    saveToStorage("ui:tab", p);
-  }, [p]);
-  (0, React.useEffect)(() => {
-    e && saveToStorage("session:draft", M);
-  }, [M, e]);
-  let XNSet = async Q => {
-    setXN(Q), await saveToStorage("data:exerciseNotes", Q);
-  };
-  let S = async (Q, Me) => {
-      let Le = {
-        ...i,
-        [Q]: Me
-      };
-      a(Le), await saveToStorage("data:sessions", Le);
-    },
-    D = async (Q, Me) => {
-      let Le = {
-        ...o,
-        [Q]: Me
-      };
-      c(Le), await saveToStorage("data:rides", Le);
-    },
-    q = async Q => {
-      n(Q), await saveToStorage("settings:user", Q);
-    },
-    j = async Q => {
-      m(Q), await saveToStorage("program:days", Q);
-    },
-    H = async Q => {
-      b(Q), await saveToStorage("program:overrides", Q);
-    },
-    Kp = async Q => {
-      zp(Q), await saveToStorage("program:phases", Q);
-    },
-    K = (0, React.useCallback)(() => {
-      try {
-        let Q = new (window.AudioContext || window.webkitAudioContext)(),
-          BpG = Math.max(0, Math.min(1, (l?.beepVolume ?? 40) / 100));
-        [[880, 0, 0.12], [880, 0.15, 0.12], [1320, 0.3, 0.25]].forEach(([Me, Le, Zt]) => {
-          let Ve = Q.createOscillator(),
-            Bt = Q.createGain();
-          Ve.connect(Bt), Bt.connect(Q.destination), Ve.frequency.value = Me, Ve.type = "sine", Bt.gain.setValueAtTime(BpG, Q.currentTime + Le), Bt.gain.exponentialRampToValueAtTime(1e-3, Q.currentTime + Le + Zt), Ve.start(Q.currentTime + Le), Ve.stop(Q.currentTime + Le + Zt + 0.05);
-        });
-      } catch {}
-    }, [l]);
-  if ((0, React.useEffect)(() => {
-    if (!r || g) {
-      clearInterval(A.current);
-      return;
-    }
-    return A.current = setInterval(() => {
-      z(Q => Q <= 1 ? (clearInterval(A.current), v(false), K(), 0) : Q - 1);
-    }, 1e3), () => clearInterval(A.current);
-  }, [r, g, Tg]), !e) return <div style={{
-      minHeight: "100vh",
-      background: theme.black,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontFamily: "system-ui,sans-serif"
-    }}>{<div style={{
-      fontSize: 11,
-      fontFamily: "monospace",
-      letterSpacing: "0.2em",
-      color: theme.muted,
-      textTransform: "uppercase"
-    }}>{"Loading"}</div>}</div>;
-  if (!l) return <Onboarding onComplete={n} />;
-  let ze = [{
-    id: "home",
-    label: "Home",
-    icon: "home"
-  }, {
-    id: "program",
-    label: "Program",
-    icon: "program"
-  }, {
-    id: "sessions",
-    label: "Sessions",
-    icon: "sessions"
-  }, {
-    id: "progress",
-    label: "Progress",
-    icon: "progress"
-  }];
-  return <div style={{
-      minHeight: "100vh",
-      background: theme.black,
-      fontFamily: "system-ui,sans-serif",
-      width: "100%",
-      position: "relative",
-      display: "flex",
-      flexDirection: "column"
-    }}>{<div style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      zIndex: 40,
-      background: "rgba(13,13,15,0.95)",
-      borderBottom: `1px solid ${theme.border}`,
-      backdropFilter: "blur(8px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      padding: "10px 16px",
-      height: 56
-    }}>{<div style={{
-      fontSize: 11,
-      fontFamily: "monospace",
-      letterSpacing: "0.18em",
-      color: theme.push,
-      textTransform: "uppercase",
-      fontWeight: 700
-    }}>{"ForgeFit"}</div>}{<div style={{
-      display: "flex",
-      alignItems: "center",
-      gap: 8
-    }}>{r && p !== "sessions" && <button onClick={() => h("sessions")} style={{
-      background: "rgba(168,85,247,0.15)",
-      border: `1px solid ${theme.pelo}`,
-      borderRadius: 20,
-      padding: "3px 10px",
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      gap: 5
-    }}>{<Icon name={"timer"} size={12} color={theme.pelo} />}{<span style={{
-      fontSize: 11,
-      fontFamily: "monospace",
-      fontWeight: 800,
-      color: theme.pelo
-    }}>{String(Math.floor(O / 60)).padStart(2, "0")}{":"}{String(O % 60).padStart(2, "0")}</span>}</button>}{<button onClick={() => T(true)} style={{
-      background: theme.steel,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 10,
-      padding: 7,
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    }}>{<Icon name={"gear"} size={18} color={theme.sub} />}</button>}</div>}</div>}{<div style={{
-      flex: 1,
-      overflowY: "auto",
-      paddingBottom: 80,
-      paddingTop: 56
-    }}>{p === "home" && <HomeScreen settings={l} sessions={i} rides={o} days={f} navigate={h} phases={Pp} />}{p === "program" && <ProgramScreen settings={l} sessions={i} rides={o} days={f} overrides={y} onSaveDays={j} onSaveOverrides={H} phases={Pp} onSavePhases={Kp} onSaveSettings={q} />}{p === "sessions" && <SessionsScreen settings={l} sessions={i} rides={o} days={f} overrides={y} sessionDraft={M} setSessionDraft={d} onSaveSession={S} onSaveRide={D} timerRunning={r} setTimerRunning={v} timerPaused={g} setTimerPaused={_} timerVal={O} setTimerVal={z} timerRef={A} phases={Pp} exerciseNotes={XN} onSaveExerciseNotes={XNSet} bumpTimer={setTg} />}{p === "progress" && <ProgressScreen settings={l} sessions={i} rides={o} days={f} overrides={y} phases={Pp} />}</div>}{<div style={{
-      position: "fixed",
-      bottom: 0,
-      left: 0,
-      right: 0,
-      zIndex: 40,
-      background: theme.carbon,
-      borderTop: `1px solid ${theme.border}`,
-      display: "flex",
-      paddingBottom: "env(safe-area-inset-bottom,8px)"
-    }}>{ze.map(Q => {
-    let Me = p === Q.id;
-    return <button key={Q.id} onClick={() => h(Q.id)} style={{
-        flex: 1,
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        padding: "10px 4px 4px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 3,
-        position: "relative"
-      }}>{<Icon name={Q.icon} size={22} color={Me ? theme.push : theme.muted} strokeWidth={Me ? 2 : 1.5} />}{<span style={{
-        fontSize: 9,
-        fontFamily: "monospace",
-        letterSpacing: "0.06em",
-        textTransform: "uppercase",
-        color: Me ? theme.push : theme.muted
-      }}>{Q.label}</span>}{<div style={{
-        width: Me ? 20 : 0,
-        height: 2,
-        background: theme.push,
-        borderRadius: 1,
-        transition: "width 0.2s"
-      }} />}</button>;
-  })}</div>}{E && <SettingsModal settings={l} onSave={q} onClose={() => T(false)} />}</div>;
-}
+  React.useEffect(() => { ready && saveToStorage('session:draft', draft); }, [draft, ready]);
 
+  const saveNotes = async n => { setNotes(n); await saveToStorage('data:exerciseNotes', n); };
+  const saveSession = async (k, v) => { const n = { ...sessions, [k]: v }; setSessions(n); await saveToStorage('data:sessions', n); };
+  const saveRide = async (k, v) => { const n = { ...rides, [k]: v }; setRides(n); await saveToStorage('data:rides', n); };
+  const saveSettings = async s => { setSettings(s); await saveToStorage('settings:user', s); };
+  const saveDays = async d => { setDays(d); await saveToStorage('program:days', d); };
+  const saveOverrides = async o => { setOverrides(o); await saveToStorage('program:overrides', o); };
+  const savePhases = async p => { setPhases(p); await saveToStorage('program:phases', p); };
+
+  const beep = React.useCallback(() => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext, c = new Ctx(), vol = Math.max(0, Math.min(1, ((settings && settings.beepVolume) ?? 40) / 100));
+      [[880, 0, 0.12], [880, 0.15, 0.12], [1320, 0.3, 0.25]].forEach(([f, at, len]) => {
+        const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(vol, c.currentTime + at); g.gain.exponentialRampToValueAtTime(1e-3, c.currentTime + at + len); o.start(c.currentTime + at); o.stop(c.currentTime + at + len + 0.05);
+      });
+    } catch (e) {}
+  }, [settings]);
+
+  const remaining = rest ? (rest.paused ? rest.left : Math.max(0, Math.ceil((rest.end - Date.now()) / 1000))) : 0;
+  React.useEffect(() => {
+    if (!rest || rest.paused) return;
+    const h = setInterval(() => setNow(n => n + 1), 250), vis = () => setNow(n => n + 1);
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(h); document.removeEventListener('visibilitychange', vis); };
+  }, [rest && rest.end, rest && rest.paused]);
+  React.useEffect(() => { if (rest && !rest.paused && remaining <= 0) { beep(); setRest(null); } });
+  const startRest = (sec, next) => setRest({ end: Date.now() + sec * 1000, total: sec, paused: false, left: sec, next: next || null });
+  const skipRest = () => setRest(null);
+  const adjustRest = d => setRest(r => { if (!r) return r; const cur = r.paused ? r.left : Math.max(0, Math.ceil((r.end - Date.now()) / 1000)), nl = Math.max(0, cur + d); return { ...r, end: Date.now() + nl * 1000, left: nl, total: Math.max(r.total, nl) }; });
+  const pauseRest = () => setRest(r => { if (!r) return r; if (r.paused) return { ...r, paused: false, end: Date.now() + r.left * 1000 }; return { ...r, paused: true, left: Math.max(0, Math.ceil((r.end - Date.now()) / 1000)) }; });
+
+  // Optional: keep the screen on during a workout (Screen Wake Lock, where the browser supports it).
+  const keepAwake = !!(settings && settings.keepAwake) && tab === 'log';
+  React.useEffect(() => {
+    if (!keepAwake || !('wakeLock' in navigator)) return;
+    let lock = null, dead = false;
+    const get = async () => { try { lock = await navigator.wakeLock.request('screen'); if (dead) lock.release(); } catch (e) {} };
+    const vis = () => { if (document.visibilityState === 'visible') get(); };
+    get(); document.addEventListener('visibilitychange', vis);
+    return () => { dead = true; document.removeEventListener('visibilitychange', vis); try { lock && lock.release(); } catch (e) {} };
+  }, [keepAwake]);
+
+  if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui,sans-serif' }}><div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
+  if (!settings) return <Onboarding onComplete={setSettings} />;
+
+  return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: 'system-ui,sans-serif', width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(13,13,15,0.95)', borderBottom: `1px solid ${theme.border}`, backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56 }}>
+      <div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.18em', color: theme.push, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
+      <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={18} color={theme.sub} /></button>
+    </div>
+    <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
+      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} />}
+      {tab === 'program' && <ProgramScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} />}
+      {tab === 'progress' && <ProgressScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} />}
+      {rest && tab !== 'log' && <div style={{ height: 190 }} />}
+    </div>
+    {rest && <RestDock bottom={DOCK_BOTTOM} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
+    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.carbon, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
+      {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
+        <Icon name={t.icon} size={22} color={on ? theme.push : theme.muted} strokeWidth={on ? 2 : 1.5} />
+        <span style={{ fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.06em', textTransform: 'uppercase', color: on ? theme.push : theme.muted }}>{t.label}</span>
+        <div style={{ width: on ? 20 : 0, height: 2, background: theme.push, borderRadius: 1, transition: 'width 0.2s' }} />
+      </button>; })}
+    </div>
+    {showSettings && <SettingsModal settings={settings} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
+  </div>;
+}

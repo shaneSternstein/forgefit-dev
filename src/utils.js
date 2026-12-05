@@ -107,3 +107,6 @@ export const saveToStorage = async (e, t) => {
     } catch {}
   };
 
+
+// A set that counts toward PRs, volume, strength and muscle math: done and not a warm-up.
+export const isWorkSet = s => !!s && !!s.done && !s.warm;

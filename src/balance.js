@@ -3,7 +3,7 @@
 import { MUSCLE_TIERS, MUSCLE_WEIGHTS } from './muscleWeights.js';
 import { EXERCISE_LIBRARY } from './constants.js';
 import { IMPORTED_BY_ID, IMPORTED_BY_NAME } from './library.js';
-import { addDays, dayAt, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
+import { isWorkSet, addDays, dayAt, getToday, getWeekAndDay, isRoutineMode, makeRoutinePhase, parseDateKey, phaseForWeek, phaseKey, resolveExercises, startOfWeek, toDateKey } from './utils.js';
 import { ffRefDate } from './stats.js';
 
 export const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -92,7 +92,7 @@ export function ffBalance(period, off, settings, days, overrides, phases, sessio
   Object.entries(sessions || {}).forEach(([dk, sess]) => {
     if (dk < sk || dk > ek) return;
     Object.entries((sess && sess.exercises) || {}).forEach(([id, arr]) => {
-      const sets = (arr || []).filter(s => s.done).length; if (!sets) return;
+      const sets = (arr || []).filter(isWorkSet).length; if (!sets) return;
       const prof = profileFor(id, index);
       if (!prof) { unAct += sets; return; }
       prof.approx && (approxAct += sets);
