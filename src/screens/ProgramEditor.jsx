@@ -20,7 +20,8 @@ export function ProgramEditor({
   routine: a,
   onSave: o,
   onClose: c,
-  phases: ph
+  phases: ph,
+  initialTab: itab
 }) {
   let [f, m] = (0, React.useState)(e.map(B => ({
       ...B,
@@ -34,7 +35,7 @@ export function ProgramEditor({
     [M, d] = (0, React.useState)(null),
     [r, v] = (0, React.useState)(null),
     [g, _] = (0, React.useState)(/* @__PURE__ */new Set([i])),
-    [O, z] = (0, React.useState)("template"),
+    [O, z] = (0, React.useState)(itab || "template"),
     [fz, setFz] = (0, React.useState)(() => normalizeFocus(n.focus)),
     [A, S] = (0, React.useState)(null),
     [Ow, Aw] = (0, React.useState)(null),
