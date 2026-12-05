@@ -9,7 +9,7 @@ const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'non
 const chip = on => ({ padding: '8px 16px', borderRadius: 999, border: `1px solid ${on ? theme.phase : theme.border}`, background: on ? theme.phase : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const segWrap = { display: 'flex', gap: 4, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: 4, marginBottom: 12 };
 
-export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, onClose, onSwap, onSkip, onHistory, onJump, onMove, onAdd, onNote }) {
+export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, onNote }) {
   const wrap = f => () => { onClose(); f(); };
   return <Sheet title={ex.name} onClose={onClose}>
     <MenuRow title="Swap exercise" sub="Same muscles, your equipment" onClick={wrap(onSwap)} />
@@ -18,8 +18,10 @@ export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, 
     {exerciseKind(ex) === 'loaded' && <MenuRow title="Weight jump" sub={'Currently ' + fmtNum(jump) + ' ' + unit} onClick={wrap(onJump)} />}
     {canMoveUp && <MenuRow title="Move up" right={<span />} onClick={wrap(() => onMove(-1))} />}
     {canMoveDown && <MenuRow title="Move down" right={<span />} onClick={wrap(() => onMove(1))} />}
-    <MenuRow title="Add exercise" sub="Added to today only" right={<span />} onClick={wrap(onAdd)} />
+    {canSetAll && <MenuRow title="Set all weights" sub="One weight for every set not yet checked" right={<span />} onClick={wrap(onSetAll)} />}
     <MenuRow title="Add note" right={<span />} onClick={wrap(onNote)} />
+    <MenuRow title={inProgram ? 'Remove from today' : 'Remove exercise'} sub={inProgram ? 'Only this day. The program keeps it.' : 'It was added for today only'} danger right={<span />} onClick={wrap(onRemoveToday)} />
+    {inProgram && <MenuRow title="Remove from program" sub="Every week of this phase, on this day" danger right={<span />} onClick={wrap(onRemoveProgram)} />}
   </Sheet>;
 }
 
@@ -90,5 +92,43 @@ export function SetMenu({ label, warm, canWarm, onClose, onToggleWarm, onDelete 
   return <Sheet title={'Set ' + label} onClose={onClose}>
     {canWarm && <MenuRow title={warm ? 'Make it a working set' : 'Make it a warm-up'} sub={warm ? 'Counts toward PRs, volume and muscle balance' : 'Left out of PRs, volume and muscle balance'} right={<span />} onClick={() => { onClose(); onToggleWarm(); }} />}
     <MenuRow title="Delete set" danger right={<span />} onClick={() => { onClose(); onDelete(); }} />
+  </Sheet>;
+}
+
+export function RestSheet({ presets, onClose, onStart }) {
+  const [c, setC] = React.useState('');
+  const go = n => { if (n > 0) onStart(Math.round(n)); };
+  const fmt = n => n % 60 === 0 ? (n / 60) + ' min' : n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : n + ' s';
+  return <Sheet eyebrow="Rest timer" title="Start a rest" onClose={onClose}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+      {presets.map(n => <button key={n} aria-label={'Start rest ' + n + ' seconds'} onClick={() => go(n)} style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '14px 4px', color: theme.text, fontSize: 16, fontWeight: 800, fontFamily: 'monospace', cursor: 'pointer' }}>{fmt(n)}</button>)}
+    </div>
+    <div style={{ display: 'flex', gap: 8 }}>
+      <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 }} />
+      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)}>{'Start'}</PrimaryButton>
+    </div>
+  </Sheet>;
+}
+
+export function SetAllSheet({ ex, unit, count, initial, onClose, onApply }) {
+  const [w, setW] = React.useState(initial || '');
+  return <Sheet eyebrow="Set all weights" title={ex.name} onClose={onClose}>
+    <div style={{ fontSize: 12, color: theme.sub, marginBottom: 10, lineHeight: 1.5 }}>{count ? 'Fills ' + count + ' set' + (count === 1 ? '' : 's') + ' that are not checked yet. Warm-ups and checked sets stay as they are.' : 'Every working set is already checked.'}</div>
+    <input aria-label="Weight for all sets" type="text" inputMode="decimal" autoFocus placeholder={unit} value={w} onChange={e => setW(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '12px', color: theme.text, fontSize: 20, fontFamily: 'monospace', fontWeight: 700, textAlign: 'center', marginBottom: 12, boxSizing: 'border-box' }} />
+    <PrimaryButton disabled={!count || !(Number(w) >= 0) || w === ''} onClick={() => onApply(w)} color={theme.phase} style={{ width: '100%' }}>{'Apply to ' + count + ' set' + (count === 1 ? '' : 's')}</PrimaryButton>
+  </Sheet>;
+}
+
+export function RemoveSheet({ ex, mode, logged, onClose, onConfirm }) {
+  const prog = mode === 'program';
+  return <Sheet eyebrow={prog ? 'Remove from program' : 'Remove'} title={ex.name} onClose={onClose}>
+    <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.6, marginBottom: 12 }}>
+      {prog ? 'This takes it off this day for every week of the current phase. Other days and phases are not touched.' : 'This takes it off today’s workout only. Your program keeps it for next week.'}
+      {logged > 0 ? ' The ' + logged + ' set' + (logged === 1 ? '' : 's') + ' you logged for it today will be dropped.' : ''}
+    </div>
+    <div style={{ display: 'flex', gap: 8 }}>
+      <button onClick={onClose} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: '13px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Cancel'}</button>
+      <button aria-label="Confirm remove" onClick={onConfirm} style={{ flex: 1, background: theme.push, border: 'none', borderRadius: 12, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Remove'}</button>
+    </div>
   </Sheet>;
 }

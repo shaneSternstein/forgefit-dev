@@ -5,7 +5,7 @@ import { theme } from './theme.js';
 import { Onboarding } from './components/Onboarding.jsx';
 import { Icon } from './components/ui.jsx';
 import { ProgramScreen } from './screens/ProgramScreen.jsx';
-import { LogScreen, DOCK_BOTTOM } from './screens/LogScreen.jsx';
+import { LogScreen } from './screens/LogScreen.jsx';
 import { ProgressScreen } from './screens/ProgressScreen.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { RestDock } from './components/log/Docks.jsx';
@@ -20,6 +20,16 @@ export function App() {
   const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
   // Rest timer: an end-time clock, so the display is right even after the phone slept.
   const [rest, setRest] = React.useState(null), [, setNow] = React.useState(0);
+  // The docks sit exactly on top of the tab bar: measure the bar instead of guessing its height (it differs by phone and safe area).
+  const tabRef = React.useRef(null), [tabH, setTabH] = React.useState(56);
+  React.useLayoutEffect(() => {
+    const el = tabRef.current; if (!el) return;
+    const m = () => { const h = Math.round(el.getBoundingClientRect().height); if (h > 0) setTabH(h); };
+    m(); let ro = null; if (window.ResizeObserver) { ro = new ResizeObserver(m); ro.observe(el); }
+    window.addEventListener('resize', m);
+    return () => { window.removeEventListener('resize', m); ro && ro.disconnect(); };
+  }, [ready, !!settings]);
+  const dockBottom = Math.max(0, tabH - 1);
 
   React.useEffect(() => {
     (async () => {
@@ -82,13 +92,13 @@ export function App() {
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={18} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
-      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} />}
+      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} />}
       {tab === 'program' && <ProgramScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} />}
       {tab === 'progress' && <ProgressScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
-    {rest && <RestDock bottom={DOCK_BOTTOM} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
-    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.carbon, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
+    {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
+    <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.carbon, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
       {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
         <Icon name={t.icon} size={22} color={on ? theme.push : theme.muted} strokeWidth={on ? 2 : 1.5} />
         <span style={{ fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.06em', textTransform: 'uppercase', color: on ? theme.push : theme.muted }}>{t.label}</span>

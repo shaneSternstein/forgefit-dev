@@ -68,8 +68,9 @@ export function progressionHint(ex, last, jump) {
   if (!(w > 0)) return null;
   const allTop = sets.length >= planned && sets.every(s => num(s.reps) >= top);
   const summary = sets.length + '×' + fmtNum(Math.round(sets.reduce((a, s) => a + num(s.reps), 0) / sets.length)) + ' at ' + fmtNum(w);
-  if (allTop && jump > 0) return { kind: 'up', weight: Math.round((w + jump) * 100) / 100, from: w, summary };
-  return { kind: 'repeat', weight: w, from: w, summary };
+  const info = { from: w, summary, top, n: sets.length, planned, hit: sets.filter(s => num(s.reps) >= top).length, jump };
+  if (allTop && jump > 0) return { kind: 'up', weight: Math.round((w + jump) * 100) / 100, ...info };
+  return { kind: 'repeat', weight: w, ...info };
 }
 
 // ---- ghost (prefill) values: grey placeholders, never stored until the set is checked ----
@@ -184,6 +185,24 @@ export function replaceInTemplate(days, dayIdx, phaseKeys, curKey, oldId, newEx)
   const arr = lists[curKey] || (lists[curKey] = []), i = arr.findIndex(x => x.id === oldId);
   if (i >= 0) arr[i] = newEx; else return days;
   d.exercises = lists; out[dayIdx] = d; return out;
+}
+
+// Does the program template (current phase) hold this exercise on that day? Removing it from the program is only offered then.
+export function templateHas(base, curKey, id) { return !!base && resolveExercises(base, curKey).some(x => x.id === id); }
+export function removeFromTemplate(days, dayIdx, phaseKeys, curKey, id) {
+  const out = days.slice(), d = { ...out[dayIdx] };
+  const lists = Array.isArray(d.exercises) ? Object.fromEntries(phaseKeys.map(k => [k, d.exercises.slice()])) : Object.fromEntries(Object.entries(d.exercises || {}).map(([k, v]) => [k, (v || []).slice()]));
+  const arr = lists[curKey] || (lists[curKey] = []), i = arr.findIndex(x => x.id === id);
+  if (i < 0) return days;
+  arr.splice(i, 1); d.exercises = lists; out[dayIdx] = d; return out;
+}
+// Heavier / same / lighter than last time, for a checked set (null when there is nothing to compare).
+export function trendOf(set, ghost) {
+  if (!set || !set.done || set.warm || !ghost) return null;
+  const a = num(set.weight), b = num(ghost.weight);
+  if (!(b > 0) && !(a > 0)) return null;
+  if (!(b > 0)) return null;
+  return a > b ? 'up' : a < b ? 'down' : 'same';
 }
 
 export const estMinutes = (list, setRest) => Math.round(list.reduce((a, x) => a + (Number(x.sets) || 0), 0) * (40 + (setRest || 60)) / 60);

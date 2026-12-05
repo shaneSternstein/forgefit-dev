@@ -7,7 +7,7 @@ const box = (done, typed, color) => ({ background: done ? 'rgba(16,185,129,0.12)
 const OPEN = 84;
 
 // One set. Swipe left reveals Delete; tap the set label for warm-up / delete; the check logs the set.
-export function SetRow({ kind, set, num, lastText, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart }) {
+export function SetRow({ kind, set, num, lastText, trend, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart }) {
   const [x, setX] = React.useState(0), drag = React.useRef(null), moved = React.useRef(false);
   const warm = !!set.warm, done = !!set.done, timed = kind === 'timed';
   const down = e => { if (readOnly) return; drag.current = { sx: e.clientX, sy: e.clientY, base: x, on: false }; moved.current = false; };
@@ -24,7 +24,7 @@ export function SetRow({ kind, set, num, lastText, ghost, readOnly, holdOn, hold
     <div data-testid={'set-row-' + labelText} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={e => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } else if (x < 0) { setX(0); e.stopPropagation(); e.preventDefault(); } }}
       style={{ display: 'grid', gridTemplateColumns: '30px 46px 1fr 1fr 44px', gap: 6, alignItems: 'center', background: theme.carbon, transform: `translateX(${x}px)`, transition: drag.current && drag.current.on ? 'none' : 'transform 0.18s', touchAction: 'pan-y' }}>
       <button aria-label={'Set ' + labelText + ' options'} disabled={readOnly} onClick={onLabel} style={{ background: 'none', border: 'none', fontFamily: 'monospace', fontWeight: 800, fontSize: 13, color: warm ? theme.phase : done ? theme.legs : theme.sub, cursor: readOnly ? 'default' : 'pointer', padding: '10px 0' }}>{labelText}</button>
-      <span style={{ fontSize: 10, fontFamily: 'monospace', color: theme.muted, textAlign: 'center' }}>{lastText || '–'}</span>
+      <span style={{ fontSize: 10, fontFamily: 'monospace', color: theme.muted, textAlign: 'center', lineHeight: 1.25 }}>{lastText || '–'}{trend && <b data-testid="trend" aria-label={trend === 'up' ? 'Heavier than last time' : trend === 'down' ? 'Lighter than last time' : 'Same as last time'} style={{ display: 'block', fontSize: 11, color: trend === 'up' ? theme.legs : trend === 'down' ? theme.phase : theme.sub }}>{trend === 'up' ? '▲' : trend === 'down' ? '▼' : '='}</b>}</span>
       {timed ? <button aria-label={'Hold set ' + labelText} disabled={readOnly || done || holdOn} onClick={onHoldStart} style={{ ...box(done, false, theme.legs), gridColumn: '3 / span 2', cursor: done || readOnly ? 'default' : 'pointer', color: done ? theme.legs : holdOn ? theme.legs : theme.sub, borderColor: holdOn ? theme.legs : undefined }}>
         {done ? set.weight + ' s' : holdOn ? '● ' + fmtClock(holdElapsed) : '▶ Start'}
       </button> : <>
