@@ -17,7 +17,8 @@ const isBackupKey = short => short.startsWith('backup:');
 
 // ---- platform ----
 export const isIOS = () => { try { const u = navigator.userAgent || ''; return /iPad|iPhone|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } };
-export const canPickFolder = () => { try { return typeof window.showDirectoryPicker === 'function' && !isIOS(); } catch (e) { return false; } };
+// The folder picker is off unless meta.folderBeta is set: on a Samsung phone (Chrome 158, Android 10) calling showDirectoryPicker kills the page, so Android uses Downloads or the share sheet.
+export const canPickFolder = () => { try { return typeof window.showDirectoryPicker === 'function' && !isIOS() && getMeta().folderBeta === true; } catch (e) { return false; } };
 const canShareFiles = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] })); } catch (e) { return false; } };
 
 // ---- meta (small, in localStorage, never part of a backup) ----
