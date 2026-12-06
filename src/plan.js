@@ -4,7 +4,7 @@ import { FULL_LIBRARY, canon } from './library.js';
 import { EQUIPMENT_TYPES } from './constants.js';
 import { profileFor, primaryGroup } from './balance.js';
 import { dayTypeFor, suggestable, applyRecActions, dayAccepts } from './recommend.js';
-import { weeklyRows, suggest, trim, STATUS } from './bands.js';
+import { weeklyRows, suggest, trim, STATUS, aimOf } from './bands.js';
 import { applyPreset, FOCUS_PRESETS } from './focus.js';
 import { enabledEquipment } from './library.js';
 import { startOfWeek, getToday, toDateKey, addDays } from './utils.js';
@@ -89,50 +89,71 @@ export function generatePlan(a) {
     ok.sort((p, q) => prefRank(slot.g, slot.c, p.x.name) - prefRank(slot.g, slot.c, q.x.name) || q.hand - p.hand || (slot.c ? q.comp - p.comp : p.comp - q.comp) || (p.x.lvl || 0) - (q.x.lvl || 0) || p.x.name.length - q.x.name.length);
     return ok[0];
   };
-  const dayList = sp.days.map((d, di) => {
-    const list = []; const slots = SLOTS[d.slots] || SLOTS[d.type];
-    for (const slot of slots) {
-      if (list.length >= n) break;
-      const it = pick(slot, d.type); if (!it) continue; used.add(canon(it.x.name));
-      const first = list.length === 0, strong = a.goal === 'strength' && slot.c;
-      const sets = a.goal === 'general' ? 3 : slot.c ? 4 : 3;
-      list.push({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets, reps: strong ? '4–6' : it.x.reps, note: first ? 'Main lift' : '' });
-    }
-    // thin pool (e.g. bodyweight shoulders): relax the push/pull preference, then borrow from nearby muscles
-    for (const slot of [...slots.map(x => ({ ...x, t: null })), ...['Core', 'Shoulders', 'Back', 'Chest', 'Triceps', 'Biceps', 'Glutes', 'Quads'].map(g => S(g, 0))]) {
-      if (list.length >= Math.min(n, 4)) break;
-      const it = pick(slot, d.type); if (!it) continue; used.add(canon(it.x.name));
-      list.push({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets: 3, reps: it.x.reps, note: '' });
-    }
-    // still thin (small pool, repeated day types): repeat an exercise used on another day
-    const inDay = new Set(list.map(e => canon(e.name)));
-    for (const slot of slots) {
-      if (list.length >= Math.min(n, 4)) break;
-      const it = pick(slot, d.type, true, inDay); if (!it) continue; inDay.add(canon(it.x.name));
-      list.push({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets: 3, reps: it.x.reps, note: '' });
-    }
-    return { id: sp.key + '_' + di, label: d.label, type: d.type, dayOfWeek: layout[di] + 1, exercises: list };
-  });
-  const days = Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? dayList[k] : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
   const phases = makePhases(structure);
   const start = startOfWeek(getToday());
   const full = { startDate: toDateKey(start), mode: structure === 'routine' ? 'routine' : 'program', focus: settings.focus, equipmentOff: settings.equipmentOff };
-  let outDays = days;
   const range = { start, end: addDays(start, phases[0].weeks * 7 - 1) };
+  const entry = (it, sets, note) => ({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets, reps: it.x.reps, note: note || '', _c: it.comp });
+  const setsOf = (slot, goal) => goal === 'general' ? 3 : slot.c ? 4 : 3;
+  // 1. seed each day with its main lifts from the template (compound slots)
+  const dayList = sp.days.map((d, di) => {
+    const list = [], slots = SLOTS[d.slots] || SLOTS[d.type];
+    for (const slot of slots) {
+      if (!slot.c || list.length >= n) continue;
+      const am = aimOf(settings, settings.focus, slot.g); if (am && (am[0] + am[1]) / 2 < 9) continue; // a de-emphasised muscle gets no main lift
+      const it = pick(slot, d.type); if (!it) continue; used.add(canon(it.x.name));
+      const e = entry(it, setsOf(slot, a.goal)); if (a.goal === 'strength') e.reps = '4–6'; e._grp = slot.g; e._seed = 1; list.push(e);
+    }
+    return { id: sp.key + '_' + di, label: d.label, type: d.type, dayOfWeek: layout[di] + 1, exercises: list, _g: [...new Set(slots.map(x => x.g))], _slots: slots };
+  });
+  const asDays = () => Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? dayList[k] : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
+  // 2. fill toward each muscle's aim: the muscle furthest below its aim (as a share of the aim) gets the next exercise, on the day that has the least of it
+  const done = new Set();
+  for (let guard = 0; guard < dayCount * n + 10; guard++) {
+    const rows = weeklyRows(full, asDays(), {}, phases, full.focus, range); if (!rows) break;
+    // first bring every muscle up to the bottom of its aim, then toward the middle
+    const goal = i => rows.filter(r => !done.has(r.name)).map(r => ({ r, t: i ? (r.aim[0] + r.aim[1]) / 2 : r.aim[0], mid: (r.aim[0] + r.aim[1]) / 2 })).filter(o => o.r.value < o.t - (i ? 1.5 : 0.5)).sort((p, q) => p.r.value / p.t - q.r.value / q.t);
+    const lowPass = goal(0).length > 0, need = lowPass ? goal(0) : goal(1);
+    if (!need.length) break;
+    let placed = false;
+    for (const { r, mid } of need) {
+      const days = dayList.filter(d => d.exercises.length < (lowPass ? n + 1 : n) && d._g.includes(r.name));
+      const cnt = d => d.exercises.filter(e => e._grp === r.name).length;
+      days.sort((p, q) => cnt(p) - cnt(q) || p.exercises.length - q.exercises.length);
+      for (const d of days) {
+        const slot = S(r.name, !dayList.some(x => x.exercises.some(e => e._grp === r.name)));
+        const it = pick(slot, d.type) || pick(S(r.name, 0), d.type) || pick(S(r.name, 0), d.type, true, new Set(d.exercises.map(e => canon(e.name))));
+        if (!it) continue; used.add(canon(it.x.name));
+        const gapNow = (lowPass ? r.aim[0] : mid) - r.value, e = entry(it, mid < 6 ? Math.max(2, Math.min(3, Math.round(gapNow))) : (gapNow >= 8 || slot.c) && a.goal !== 'general' ? 4 : 3); e._grp = r.name; d.exercises.push(e); placed = true; break;
+      }
+      if (placed) break; done.add(r.name);
+    }
+    if (!placed) break;
+  }
+  // 3. thin pools (small equipment lists): make sure every day has at least three exercises
+  for (const d of dayList) {
+    const inDay = () => new Set(d.exercises.map(e => canon(e.name)));
+    const rr = weeklyRows(full, [...dayList, ...[0, 1, 2, 3, 4, 5].filter(i => !layout.includes(i)).map(i => ({ id: 'r' + i, type: 'rest', exercises: [] }))].map((x, i) => ({ ...x, dayOfWeek: i + 1 })), {}, phases, full.focus, range) || [];
+    const ratio = g => { const r = rr.find(x => x.name === g); return r ? r.value / Math.max(1, r.aim[1]) : 0; };
+    const tries = [...d._slots.map(x => ({ ...x, t: null, c: 0 })), ...['Core', 'Shoulders', 'Back', 'Chest', 'Triceps', 'Biceps', 'Glutes', 'Quads'].map(g => S(g, 0))].sort((p, q) => ratio(p.g) - ratio(q.g));
+    for (const reuse of [false, true]) for (const slot of tries) {
+      if (d.exercises.length >= Math.min(n, 4)) break;
+      const it = pick(slot, d.type, reuse, inDay()); if (!it) continue; used.add(canon(it.x.name));
+      d.exercises.push(entry(it, 3));
+    }
+    // main lifts first, then the rest in the order they were added
+    const seeded = d.exercises.filter(e => e._seed), rest = d.exercises.filter(e => !e._seed);
+    d.exercises = [...seeded, ...rest.sort((p, q) => q._c - p._c)].map(({ _c, _grp, _seed, ...e }, i) => ({ ...e, note: i === 0 ? 'Main lift' : '' }));
+    delete d._g; delete d._slots;
+  }
+  let outDays = asDays();
   const listLen = (d, di) => { const day = outDays[di]; const l = Array.isArray(day.exercises) ? day.exercises : (Object.values(day.exercises || {})[0] || []); return l.length; };
   const apply = c => { outDays = applyRecActions(outDays, phases, [{ ...c, phases: phases.map((p, i) => i) }], Date.now() + Math.floor(Math.random() * 1e6)); };
   const base = { settings: full, overrides: {}, phases, focus: full.focus, range, targets: [0] };
-  // fill: up to 3 exercises for muscles still Behind (never pushing a day past one more than the chosen length)
-  for (let it = 0; it < 3; it++) {
-    const rows = weeklyRows(full, outDays, {}, phases, full.focus, range); if (!rows) break;
-    const behind = rows.filter(r => r.status === STATUS.behind).sort((p, q) => p.gap - q.gap)[0]; if (!behind) break;
-    const card = suggest({ ...base, days: outDays, target: behind.name }).find(c => c.kind === 'add' && listLen(null, c.dayIdx) < n + 1); if (!card) break;
-    apply(card);
-  }
   // trim: up to 4 sets off muscles that are well above their aim (never below 2 sets)
-  for (let it = 0; it < 4; it++) {
+  for (let it = 0; it < 16; it++) {
     const rows = weeklyRows(full, outDays, {}, phases, full.focus, range); if (!rows) break;
-    const above = rows.filter(r => r.status === STATUS.above && r.gap > 1.5).sort((p, q) => q.gap - p.gap)[0]; if (!above) break;
+    const above = rows.filter(r => r.status === STATUS.above && r.gap > 0.5).sort((p, q) => q.gap - p.gap)[0]; if (!above) break;
     const card = trim({ ...base, days: outDays, target: above.name }).find(c => c.kind === 'sets' && c.newSets >= 2); if (!card) break;
     apply(card);
   }
