@@ -96,7 +96,7 @@ export function SetMenu({ label, warm, canWarm, onClose, onToggleWarm, onDelete 
 }
 
 export function RestSheet({ presets, onClose, onStart }) {
-  const [c, setC] = React.useState('');
+  const [c, setC] = React.useState('30');
   const go = n => { if (n > 0) onStart(Math.round(n)); };
   const fmt = n => n % 60 === 0 ? (n / 60) + ' min' : n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : n + ' s';
   return <Sheet eyebrow="Rest timer" title="Start a rest" onClose={onClose}>
@@ -104,8 +104,8 @@ export function RestSheet({ presets, onClose, onStart }) {
       {presets.map(n => <button key={n} aria-label={'Start rest ' + n + ' seconds'} onClick={() => go(n)} style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '14px 4px', color: theme.text, fontSize: 16, fontWeight: 800, fontFamily: 'monospace', cursor: 'pointer' }}>{fmt(n)}</button>)}
     </div>
     <div style={{ display: 'flex', gap: 8 }}>
-      <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 }} />
-      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)}>{'Start'}</PrimaryButton>
+      <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onFocus={e => e.target.select()} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '16px 12px', color: theme.text, fontSize: 24, fontWeight: 800, textAlign: 'center', fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 }} />
+      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)} style={{ padding: '0 22px' }}>{'Start'}</PrimaryButton>
     </div>
   </Sheet>;
 }

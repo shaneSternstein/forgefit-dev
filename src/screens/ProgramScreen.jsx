@@ -77,7 +77,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
 
     {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setSheet('balance'); }} />}
     {(sheet === 'balance' || sheet === 'balance+focus') && <BalanceSheet settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} onApply={applyRecs} onFocus={() => setSheet('balance+focus')} onClose={() => setSheet(null)} />}
-    {(sheet === 'focus' || sheet === 'balance+focus') && <FocusSheet settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} focus={normalizeFocus(settings.focus)} onChange={saveFocus} onClose={() => setSheet(sheet === 'focus' ? null : 'balance')} />}
+    {(sheet === 'focus' || sheet === 'balance+focus') && <FocusSheet settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} focus={normalizeFocus(settings.focus)} onChange={saveFocus} onClose={() => setSheet(null)} onBack={sheet === 'balance+focus' ? () => setSheet('balance') : undefined} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setEditor('template'); }} />

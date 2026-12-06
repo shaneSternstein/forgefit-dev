@@ -74,7 +74,7 @@ export function coachLine(phases, w, settings) {
 // Plain-words verdict: which groups run light versus the Focus (gap in points of share; 2 or more is flagged).
 export const tagOf = gap => gap <= -2 ? 'Light' : gap >= 2 ? 'Heavy' : 'On';
 export function plainLine(cmp, focus) {
-  const light = cmp.filter(g => g.gap <= -2).sort((a, b) => a.gap - b.gap).slice(0, 2).map(g => g.name), heavy = cmp.filter(g => g.gap >= 2).sort((a, b) => b.gap - a.gap).slice(0, 2).map(g => g.name);
+  const light = cmp.filter(g => g.gap <= -2).sort((a, b) => a.gap - b.gap).map(g => g.name), heavy = cmp.filter(g => g.gap >= 2).sort((a, b) => b.gap - a.gap).slice(0, 2).map(g => g.name);
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), names = light.map((n, i) => i === 0 ? n : n.toLowerCase());
   const line = light.length ? cap(toSentence(names)) + (light.length > 1 || /s$/.test(light[0]) ? ' are' : ' is') + ' light vs focus: ' + focus.preset : 'Your plan matches your focus: ' + focus.preset;
   return { preset: focus.preset, light, heavy, line };

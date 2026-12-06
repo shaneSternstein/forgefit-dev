@@ -17,6 +17,7 @@ const verb = a => a.kind === 'add' ? 'Add ' + a.name + ' to ' + a.dayLabel : 'In
 
 // Balance in plain words: Light / On / Heavy per group against your Focus, the 3 best moves, and more options behind a tap.
 export function BalanceSheet({ settings, days, overrides, phases, routine, onApply, onFocus, onClose }) {
+  const [dayPick, setDayPick] = React.useState({});
   const focus = normalizeFocus(settings.focus), [sc, setSc] = React.useState('all'), [details, setDetails] = React.useState(false), [view, setView] = React.useState('shape');
   const [grp, setGrp] = React.useState(null), [more, setMore] = React.useState(false), [mode, setMode] = React.useState('add'), [target, setTarget] = React.useState(null), [page, setPage] = React.useState(0);
   const rg = scopeRange(settings, phases, routine, sc);
@@ -27,16 +28,20 @@ export function BalanceSheet({ settings, days, overrides, phases, routine, onApp
   const r = React.useMemo(() => more && has ? recommend({ ...base, target, limit: 24, perDay: 4 }) : null, [more, has, target, settings, days, overrides, phases, sc, routine]);
   const list = !r ? [] : mode === 'add' ? r.adds : mode === 'replace' ? r.replaces : r.full.steps, pages = Math.max(1, Math.ceil(list.length / PAGE)), pg = Math.min(page, pages - 1), shown = list.slice(pg * PAGE, pg * PAGE + PAGE);
   const max = Math.max(24, ...cmp.map(x => Math.ceil(Math.max(x.planShare, x.focusShare) / 4) * 4)), ratio = cmp.map(x => x.focusShare > 0 ? x.planShare / x.focusShare * 100 : 0), rmax = Math.max(150, Math.ceil(Math.max(...ratio) / 50) * 50);
+  const dayOpts = days.map((d, i) => ({ i, label: d.label || ('Day ' + (i + 1)), ok: d.type && d.type !== 'rest' })).filter(d => d.ok);
+  const pickOf = a => dayPick[a.name + '|' + a.dayIdx] ?? a.dayIdx;
+  const withDay = a => { const di = pickOf(a); return di === a.dayIdx ? a : { ...a, dayIdx: di, dayLabel: (days[di] && days[di].label) || a.dayLabel }; };
   const apply = (acts, label) => { onApply(acts, label); };
   const row = (a, i, last, btn) => <div key={a.kind + a.dayIdx + a.name + i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0', borderBottom: last ? 'none' : `1px solid ${theme.border}` }}>
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{verb(a)}</div>
       <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{a.sets + '×' + a.reps + ' · ' + a.equip}</div>
+      {btn && a.kind === 'add' && <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5, fontSize: 11, color: theme.sub }}>{'Day'}<select aria-label={'Day for ' + a.name} value={pickOf(a)} onChange={e => setDayPick(m => ({ ...m, [a.name + '|' + a.dayIdx]: Number(e.target.value) }))} style={{ background: theme.black, color: theme.text, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '5px 6px', fontSize: 12, fontFamily: 'inherit' }}>{dayOpts.map(d => <option key={d.i} value={d.i}>{d.label}</option>)}</select></label>}
       <div style={{ fontSize: 10, color: theme.sub, marginTop: 2 }}>{fx(a)}</div>
     </div>
-    {btn && <button aria-label={'Apply ' + a.name} onClick={() => apply([a], a.kind === 'add' ? 'Added ' + a.name + ' to ' + a.dayLabel : 'Replaced ' + a.replaceName + ' with ' + a.name)} style={{ background: 'rgba(212,153,61,0.15)', border: `1px solid ${theme.phase}`, borderRadius: 8, padding: '7px 12px', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{a.kind === 'add' ? 'Add' : 'Replace'}</button>}
+    {btn && <button aria-label={'Apply ' + a.name} onClick={() => { const b = withDay(a); apply([b], b.kind === 'add' ? 'Added ' + b.name + ' to ' + b.dayLabel : 'Replaced ' + b.replaceName + ' with ' + b.name); }} style={{ background: 'rgba(212,153,61,0.15)', border: `1px solid ${theme.phase}`, borderRadius: 8, padding: '7px 12px', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{a.kind === 'add' ? 'Add' : 'Replace'}</button>}
   </div>;
-  return <Sheet eyebrow="Balance" title={has ? pl.line : 'Nothing planned yet'} onClose={onClose} full>
+  return <Sheet eyebrow="Balance" title={has ? pl.line : 'Nothing planned yet'} onClose={onClose} full showClose>
     <button aria-label="Open Focus" onClick={onFocus} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 10 }}><span>{'Focus: ' + focus.preset}</span><span style={{ color: theme.muted }}>{'▾'}</span></button>
     {!routine && phases.length > 1 && <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8, scrollbarWidth: 'none' }}>{['all'].concat(phases.map((p, i) => i)).map(k => <button key={k} aria-pressed={sc === k} onClick={() => { setSc(k); setPage(0); }} style={chip(sc === k)}>{k === 'all' ? 'Whole program' : phases[k].name}</button>)}</div>}
     {!has ? <div style={{ fontSize: 13, color: theme.sub, padding: '12px 0' }}>{'Add exercises in the Program tab and this sheet shows how they balance against your focus.'}</div> : <>
