@@ -117,11 +117,13 @@ export function downloadFile(name, text, mime = 'application/json') {
 }
 // Chrome on Android refuses to share application/json files, so try the real type first, then the same content as plain text.
 export async function shareFile(name, text, mime = 'application/json') {
-  const tries = [[name, mime]]; if (mime !== 'text/plain') { tries.push([name, 'text/plain']); if (!/\.txt$/.test(name)) tries.push([name + '.txt', 'text/plain']); }
+  const tries = []; // iPhone takes the real type; elsewhere plain text goes first (Chrome on Android rejects JSON files with NotAllowedError)
+  if (isIOS() || mime === 'text/plain') tries.push([name, mime]);
+  else { tries.push([name, 'text/plain']); if (!/\.txt$/.test(name)) tries.push([name + '.txt', 'text/plain']); tries.push([name, mime]); }
   for (const [n, t] of tries) {
     let f; try { f = new File([text], n, { type: t }); } catch (e) { continue; }
     if (!canShareFile(f)) { dlog('share: refused ' + n + ' as ' + t); continue; }
-    try { await navigator.share({ files: [f], title: n }); dlog('share: sent ' + n + ' as ' + t); return true; } catch (e) { dlog('share: ' + (e && e.name) + ' ' + (e && e.message)); return e && e.name === 'AbortError' ? 'cancelled' : false; }
+    try { await navigator.share({ files: [f], title: n }); dlog('share: sent ' + n + ' as ' + t); return true; } catch (e) { dlog('share: ' + n + ' as ' + t + ' -> ' + (e && e.name) + ' ' + (e && e.message)); if (e && e.name === 'AbortError') return 'cancelled'; }
   }
   return false;
 }
