@@ -14,7 +14,10 @@ export const WIZARD_FOCI = ['Balanced', 'Upper focus', 'Lower focus', 'Glute foc
 export const EQUIPMENT_SETS = [['gym', 'Full gym', 'Barbells, machines, cables, dumbbells', null],
   ['home', 'Home dumbbells', 'Dumbbells, bench, pull-up bar', ['Dumbbells', 'Bodyweight', 'Kettlebells', 'Bands', 'Pull-up bar']],
   ['body', 'Bodyweight only', 'No equipment', ['Bodyweight']]];
-export const equipmentOffFor = key => { const e = EQUIPMENT_SETS.find(x => x[0] === key); return !e || !e[3] ? [] : EQUIPMENT_TYPES.filter(t => !e[3].includes(t)); };
+export const equipmentOffFor = (key, custom) => { if (key === 'custom') { const on = new Set([...(custom || []), 'Bodyweight']); return EQUIPMENT_TYPES.filter(t => !on.has(t)); } const e = EQUIPMENT_SETS.find(x => x[0] === key); return !e || !e[3] ? [] : EQUIPMENT_TYPES.filter(t => !e[3].includes(t)); };
+const HEAVY = ['Barbell', 'Machine', 'Cable', 'Smith machine', 'Levergym'];
+// small exercise pools (no barbell, machines or cables): fewer days and full-body splits work better
+export const limitedEquip = (key, custom) => { const off = equipmentOffFor(key, custom); return HEAVY.every(t => off.includes(t)); };
 
 const S = (g, c, t) => ({ g, c: !!c, t });
 const SLOTS = {
@@ -78,7 +81,7 @@ function pool(settings) {
 
 export function generatePlan(a) {
   const dayCount = a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
-  const settings = { equipmentOff: equipmentOffFor(a.equip), focus: applyPreset(a.focus || 'Balanced') };
+  const settings = { equipmentOff: equipmentOffFor(a.equip, a.custom), focus: applyPreset(a.focus || 'Balanced') };
   const items = pool(settings), used = new Set(), layout = WEEKDAYS[dayCount] || WEEKDAYS[4];
   const pick = (slot, dayType, reuse, inDay) => {
     const ok = items.filter(it => it.g === slot.g && !(reuse ? inDay.has(canon(it.x.name)) : used.has(canon(it.x.name))) && (!slot.t || it.type === slot.t) && (it.type === 'any' || dayAccepts(dayType, it.type)));

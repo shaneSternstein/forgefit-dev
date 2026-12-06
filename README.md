@@ -103,4 +103,4 @@ No behavior changed. This was a structural cleanup only.
 - v15.7: Fix opens the Balance list, Trim for Above muscles, muscles shown per exercise in Plan, session note lists every heavy muscle.
 - v15.8: per-muscle aim ranges, editable in Focus.
 - v15.9: Saved programs (favorites, automatic copies, preview, load).
-- v15.10: First-time setup wizard (goal, focus, days, equipment, preview), "Run setup again", ?fresh=1 test mode.
+- v15.10: First-time setup wizard (equipment first, then goal, focus, days, preview; custom equipment), "Run setup again", ?fresh=1 test mode.
