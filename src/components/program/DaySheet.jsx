@@ -3,11 +3,11 @@ import { BalanceRibbon } from './BalanceRibbon.jsx';
 import { theme } from '../../theme.js';
 import { Sheet } from '../log/Sheet.jsx';
 import { SwipeRow } from './SwipeRow.jsx';
-import { PrimaryButton } from '../ui.jsx';
+import { PrimaryButton, Icon } from '../ui.jsx';
 import { ExercisePicker } from '../ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../ExerciseEditorModal.jsx';
 import { CARDIO_ACTIVITIES } from '../../constants.js';
-import { activityLabel, formatWeekdayLong } from '../../utils.js';
+import { activityLabel, formatWeekdayLong, getToday } from '../../utils.js';
 
 const inp = { width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 9, padding: '10px 8px', fontSize: 14, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box', minWidth: 0 };
 const lbl = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 4 };
@@ -15,7 +15,7 @@ const ghost = { background: 'none', border: `1px solid ${theme.border}`, borderR
 const arrow = dis => ({ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, width: 38, height: 34, color: theme.text, fontSize: 14, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1 });
 
 // Edit one day of the plan in place. Nothing is saved until Done; the board then offers the scope (this phase, this week only, all phases) and Undo.
-export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onFix }) {
+export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onFix, onMove }) {
   const [list, setList] = React.useState(() => card.exercises.map(x => ({ ...x }))), [lc, setLc] = React.useState(false);
   const [cardio, setCardio] = React.useState(card.cardio ? { ...card.cardio } : null), [cc, setCc] = React.useState(false), [cEdit, setCEdit] = React.useState(false);
   const [open, setOpen] = React.useState(null), [reorder, setReorder] = React.useState(false), [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [repl, setRepl] = React.useState(null);
@@ -61,6 +61,8 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
       </SwipeRow>)}
       {!ro && <button aria-label="Add exercise" onClick={() => { setRepl(null); setPicker(true); }} style={{ width: '100%', background: 'transparent', border: `1px dashed ${theme.border}`, borderRadius: 10, padding: '12px 4px', color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 12 }}>{'+ Add exercise'}</button>}
     </>}
+    {onMove && !ro && !card.rest && !card.rode && card.date >= getToday() && !dirty && <button data-testid="day-move" onClick={onMove} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: theme.raised, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 10, color: theme.text, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
+      <span><span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{'Move session'}</span><span style={{ display: 'block', fontSize: 11, color: theme.sub, marginTop: 2 }}>{'This week or every week'}</span></span><Icon name="swap" size={18} color={theme.sub} /></button>}
     <div style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ flex: 1, fontSize: 13, color: cardio ? theme.pelo : theme.sub }}>{cardio ? 'Cardio · ' + activityLabel(cardio.activity) + (cardio.label ? ' · ' + cardio.label : '') : 'No cardio planned'}</div>

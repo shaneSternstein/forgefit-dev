@@ -15,11 +15,12 @@ export function dayCard(ctx, w, i) {
   const { settings, days, overrides, phases, sessions, rides } = ctx, date = addDays(weekStartOf(settings, w), i), key = toDateKey(date);
   const base = days[i] || { type: 'rest', label: 'Rest' }, ph = phaseOfWeek(w, phases, settings), pk = phaseKey(ph);
   const ovr = overrides && overrides[key], session = sessions && sessions[key], logged = !!(session && session.finished);
-  const shown = logged ? session : (ovr && ovr.label ? ovr : base);
-  const rest = !days[i] || isRestEntry(days[i]);
+  const moved = !!(ovr && (ovr.rest || ovr.day));
+  const shown = logged ? session : ovr && ovr.rest ? { label: 'Rest', type: 'rest' } : ovr && ovr.day ? ovr.day : (ovr && ovr.label ? ovr : base);
+  const rest = ovr && ovr.rest ? true : ovr && ovr.day ? false : (!days[i] || isRestEntry(days[i]));
   const exercises = rest ? [] : (ovr && ovr.exercises ? ovr.exercises : resolveExercises(base, pk));
   const cardio = ovr && 'cardio' in ovr ? ovr.cardio : resolveCardio(base, pk);
-  return { i, name: DAY_NAMES[i], date, key, base, rest, logged, session, exercises, cardio, phase: ph, phaseKey: pk, hasOverride: !!(ovr && (ovr.exercises || 'cardio' in ovr)),
+  return { i, name: DAY_NAMES[i], date, key, base, rest, logged, session, exercises, cardio, phase: ph, phaseKey: pk, hasOverride: !!(ovr && (ovr.exercises || 'cardio' in ovr)), moved,
     label: rest ? 'Rest' : (shown.label || base.label), type: shown.type || base.type, color: shown.color || CATEGORY_COLORS[shown.type || base.type] || null, today: key === toDateKey(getToday()), rode: !!(rides && rides[key]) };
 }
 

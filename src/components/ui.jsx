@@ -33,6 +33,8 @@ export const Icon = ({
       };
     if (MAPN[e] && MAT[MAPN[e]]) { const [vb, body] = MAT[MAPN[e]]; return <svg width={t} height={t} viewBox={vb} fill={l} style={{ display: 'block', flexShrink: 0, transform: MAPN[e] === 'log' ? 'rotate(-45deg)' : undefined }} dangerouslySetInnerHTML={{ __html: body }} />; }
     switch (e) {
+      case "swap":
+        return <svg viewBox={"0 0 24 24"} style={i}><path fill={l} d={"M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"} /></svg>;
       case "home":
         return <svg viewBox={"0 0 24 24"} style={i}>{<path {...a} d={"M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H15v-5h-6v5H4a1 1 0 01-1-1V9.5z"} />}</svg>;
       case "program":

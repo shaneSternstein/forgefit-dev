@@ -221,3 +221,9 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - Removed from use: CalCard, CardioCard, StatsCard, BalanceCard on Progress (files remain). Muscle balance drill-down is reached from the Overview balance card.
 - Version 16.0 (`APP_VERSION` in `src/backup.js`).
 - Later queue: how-to guides.
+
+## Move session (v18.10)
+- `src/move.js`: `moveSession(ctx, from, to, scope)`; scope 'week' swaps two dates through per-date overrides, 'every' swaps the two weekday entries in the program from that week on, moves later date overrides with their day, and freezes earlier weeks with overrides so history keeps its layout. Moving to a rest day is a swap with it. Sunday is week-only (the program is Mon to Sat).
+- Override model gained `ovr.rest` (date is rest) and `ovr.day` (full day meta for a date whose template is rest). `dayPlan` and `dayCard` honour both; balance and streaks already read `ovr.exercises`.
+- UI: `components/log/MoveSheet.jsx` (modes move and pull = Train today), Move chip next to Today on Log, Train today on rest days, Undo toast, Move session row in the Program day sheet. Started, finished and past days cannot take part.
+- Tests: `tests/move.test.js`, `tests/move.e2e.py`.

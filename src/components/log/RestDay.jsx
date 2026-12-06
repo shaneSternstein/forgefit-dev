@@ -9,7 +9,7 @@ const Box = ({ label, children, onClick }) => <div onClick={onClick} style={{ ba
   <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{label}</div>{children}</div>;
 
 // Rest day: planned cardio with Log cardio, tomorrow, last workout. This is what the old Home rest message becomes.
-export function RestDay({ date, ctx, ride, lastWorkout, onLogCardio, onViewLast }) {
+export function RestDay({ date, ctx, ride, lastWorkout, onLogCardio, onViewLast, onTrain }) {
   const plan = dayPlan(date, ctx), tomorrow = dayPlan(addDays(date, 1), ctx), c = plan.cardio;
   const names = tomorrow.exercises.slice(0, 3).map(x => x.name), more = tomorrow.exercises.length - names.length;
   return <div data-testid="rest-day">
@@ -21,7 +21,10 @@ export function RestDay({ date, ctx, ride, lastWorkout, onLogCardio, onViewLast 
       {ride ? <div style={{ fontSize: 14, color: theme.text, fontWeight: 700, marginBottom: 8 }}>{cardioSummary(ride)}</div>
         : c ? <div style={{ fontSize: 14, color: theme.text, fontWeight: 700, marginBottom: 8 }}>{activityLabel(c.activity) + (c.label ? ' · ' + c.label : '')}</div>
           : <div style={{ fontSize: 12, color: theme.sub, marginBottom: 8 }}>{'Nothing planned. Log a session if you did one.'}</div>}
-      <PrimaryButton outline color={theme.text} onClick={onLogCardio}>{ride ? 'Edit cardio' : 'Log cardio'}</PrimaryButton>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <PrimaryButton outline color={theme.text} onClick={onLogCardio} style={{ flex: 1, width: 'auto' }}>{ride ? 'Edit cardio' : 'Log cardio'}</PrimaryButton>
+        {onTrain && <PrimaryButton color={theme.text} onClick={onTrain} style={{ flex: 1, width: 'auto', color: theme.black }}><span data-testid="train-today">{'Train today'}</span></PrimaryButton>}
+      </div>
     </Box>
     {tomorrow.day && <Box label="Tomorrow"><div style={{ fontSize: 15, fontWeight: 700, color: theme.text }}>{formatWeekdayShort(addDays(date, 1)).split(',')[0] + ' · ' + tomorrow.day.label}</div>
       <div style={{ fontSize: 12, color: theme.sub, marginTop: 3 }}>{names.join(', ') + (more > 0 ? ' +' + more : '')}</div></Box>}

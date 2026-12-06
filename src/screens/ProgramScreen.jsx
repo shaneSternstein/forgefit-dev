@@ -5,6 +5,7 @@ import { Icon, Label } from '../components/ui.jsx';
 import { theme, dispTitle } from '../theme.js';
 import { Sheet, MenuRow } from '../components/log/Sheet.jsx';
 import { DaySheet } from '../components/program/DaySheet.jsx';
+import { MoveSheet } from '../components/log/MoveSheet.jsx';
 import { normalizeFocus } from '../focus.js';
 import { SetupWizard } from '../components/SetupWizard.jsx';
 import { SavedPrograms } from '../components/program/SavedPrograms.jsx';
@@ -19,7 +20,7 @@ const navBtn = dis => ({ background: theme.steel, border: 'none', borderRadius: 
 export function ProgramScreen({ settings, sessions, rides, days, overrides, onSaveDays, onSaveOverrides, phases, onSavePhases, onSaveSettings, onOpenSettings, dockBottom = 56, restActive }) {
   const today = getToday(), cur = getWeekAndDay(parseDateKey(settings.startDate), today).weekNum, routine = isRoutineMode(cur, phases, settings), total = totalWeeks(phases);
   const [week, setWeek] = React.useState(routine ? cur : Math.max(1, Math.min(cur, total)));
-  const [sheet, setSheet] = React.useState(null), [dayIdx, setDayIdx] = React.useState(null), [shape, setShape] = React.useState(null), [planKey, setPlanKey] = React.useState(0), [toast, setToast] = React.useState(null), [fixGrp, setFixGrp] = React.useState(null);
+  const [sheet, setSheet] = React.useState(null), [dayIdx, setDayIdx] = React.useState(null), [shape, setShape] = React.useState(null), [planKey, setPlanKey] = React.useState(0), [toast, setToast] = React.useState(null), [moveFor, setMoveFor] = React.useState(null), [fixGrp, setFixGrp] = React.useState(null);
   const ctx = { settings, days, overrides, phases, sessions, rides, routine };
   const maxWeek = routine ? Infinity : total, w = Math.max(1, Math.min(week, maxWeek));
   const ph = phaseOfWeek(w, phases, settings), start = weekStartOf(settings, w), cards = Array.from({ length: 7 }, (_, i) => dayCard(ctx, w, i));
@@ -93,7 +94,8 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.6, paddingLeft: 16, display: 'flex', alignItems: 'center', gap: 5 }}>{c.cardio && <Icon name="bike" size={12} color={theme.sub} />}{c.cardio ? activityLabel(c.cardio.activity) + (c.cardio.label ? ' · ' + c.cardio.label : '') : (c.rest ? 'Rest' : 'No cardio')}</div>
     </button>)}
 
-    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} />}
+    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} onMove={() => { const c = cards[dayIdx]; setDayIdx(null); setMoveFor(c.date); }} />}
+    {moveFor && <MoveSheet mode="move" date={moveFor} ctx={ctx} sessions={sessions} draft={{}} rides={rides} onClose={() => setMoveFor(null)} onApply={async (res, msg) => { const snap = { days, overrides }; setMoveFor(null); await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
     {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus} onAimsChange={saveAims}
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { snapNow('Before saving changes'); onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}

@@ -208,9 +208,9 @@ export function dayPlan(date, ctx) {
   const { weekNum, dayIndex } = getWeekAndDay(parseDateKey(settings.startDate), date), base = dayAt(dayIndex, days);
   const routine = isRoutineMode(weekNum, phases, settings), phase = routine ? makeRoutinePhase(phases) : phaseForWeek(weekNum, phases);
   const ovr = overrides && overrides[key], saved = sessions && sessions[key];
-  let day = base && ovr ? { ...base, ...ovr } : base;
+  let day = ovr && ovr.rest ? null : ovr && ovr.day ? { ...(base || {}), ...ovr.day, ...ovr } : base && ovr ? { ...base, ...ovr } : base;
   if (day && saved) day = { ...day, label: saved.label || day.label, type: saved.type || day.type, color: saved.color || day.color };
-  const exercises = day ? (ovr && ovr.exercises ? ovr.exercises : resolveExercises(base, phaseKey(phase))) : [];
+  const exercises = day ? (ovr && ovr.exercises ? ovr.exercises : base ? resolveExercises(base, phaseKey(phase)) : []) : [];
   const cardio = ovr && 'cardio' in ovr ? ovr.cardio : (base ? resolveCardio(base, phaseKey(phase)) : resolveCardio(days[dayIndex] || { type: 'rest' }, phaseKey(phase)));
   return { key, weekNum, dayIndex, routine, phase, base, day, exercises, cardio, color: day ? (day.color || CATEGORY_COLORS[day.type] || null) : null };
 }

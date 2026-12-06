@@ -15,6 +15,8 @@ import { StreakBlock } from '../components/progress/Consistency.jsx';
 import { RestDay } from '../components/log/RestDay.jsx';
 import { Sheet } from '../components/log/Sheet.jsx';
 import { GuideSheet } from '../components/log/GuideSheet.jsx';
+import { MoveSheet } from '../components/log/MoveSheet.jsx';
+import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, parseBand, progressionHint, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
 
@@ -29,6 +31,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const [menu, setMenu] = React.useState(null), [sheet, setSheet] = React.useState(null), [setMenuFor, setSetMenuFor] = React.useState(null);
   const [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [cardio, setCardio] = React.useState(false);
   const [recap, setRecap] = React.useState(false), [page, setPage] = React.useState(null), [restOpen, setRestOpen] = React.useState(false);
+  const [moveUi, setMoveUi] = React.useState(null), [undo, setUndo] = React.useState(null);
   const [hold, setHold] = React.useState(null), [, setTick] = React.useState(0), fired = React.useRef({});
   const unit = settings.unit === 'kg' ? 'kg' : 'lbs';
   const today = getToday(), date = addDays(today, r), key = toDateKey(date), isToday = r === 0;
@@ -166,6 +169,15 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const muscles = plan.day ? ffDayMuscles(list, {}, days, overrides).groups.slice(0, 3).map(g => g.name) : [];
   const dockPad = restActive || hold ? 210 : 24;
 
+  const startedToday = isStarted(key, sessions, draft), canMove = key >= toDateKey(today) && !startedToday && !finished;
+  const canTrain = !plan.day && canMove && weekChoices(date, ctx, sessions, draft, rides).some(c => !c.rest && !c.blocked && c.key > key);
+  const applyMove = async (res, msg) => {
+    const prev = { days, overrides }; setMoveUi(null);
+    await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days);
+    setUndo({ msg, prev });
+  };
+  const doUndo = async () => { const u = undo; if (!u) return; setUndo(null); await onSaveOverrides(u.prev.overrides); await onSaveDays(u.prev.days); };
+  React.useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 7000); return () => clearTimeout(t); }, [undo]);
   const lastWorkout = (() => { const ks = Object.keys(sessions).filter(k => k < key && sessions[k] && sessions[k].finished).sort(); const k = ks[ks.length - 1]; return k ? { key: k, session: sessions[k], sets: Object.values(sessions[k].exercises || {}).reduce((a, arr) => a + (arr || []).filter(isWorkSet).length, 0) } : null; })();
 
   return <div style={{ fontFamily: theme.font, paddingTop: 8, paddingBottom: dockPad }}>
@@ -191,13 +203,16 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     </div>
 
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 16px 0' }}>
+      <div style={{ display: 'flex', gap: 6 }}>
       <button aria-label="Go to today" disabled={isToday} onClick={() => setR(0)} style={{ ...chipS(false), background: 'transparent', boxShadow: isToday ? 'none' : `inset 0 0 0 1px ${theme.border}`, color: isToday ? theme.muted : theme.text, cursor: isToday ? 'default' : 'pointer' }}>{isToday ? 'Today' : '↩ Today'}</button>
+      {plan.day && canMove && <button aria-label="Move session" data-testid="move-btn" onClick={() => setMoveUi('move')} style={{ ...chipS(false), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="swap" size={14} color={theme.text} />{'Move'}</button>}
+      </div>
       <button aria-label="Rest timer" onClick={() => setRestOpen(true)} style={{ ...chipS(false), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="timer" size={14} color={theme.text} />{'Rest'}</button>
     </div>
 
     <div style={{ padding: '6px 16px 0' }}>
       <BackupNudge />
-      {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
+      {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} onTrain={canTrain ? () => setMoveUi('pull') : null} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
 
       {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.steel, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
         <Icon name="check" size={16} color={theme.text} /><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Workout saved'}</span>
@@ -292,6 +307,8 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       return null; })()}
     {setMenuFor && (() => { const x = list.find(e => e.id === setMenuFor.id), s = x && (exSets[x.id] || [])[setMenuFor.i]; if (!s) return null; const lbl = s.warm ? 'W' : String((exSets[x.id] || []).slice(0, setMenuFor.i + 1).filter(t => !t.warm).length);
       return <SetMenu label={lbl} warm={!!s.warm} canWarm={exerciseKind(x) === 'loaded'} onClose={() => setSetMenuFor(null)} onToggleWarm={() => editSet(x.id, setMenuFor.i, { warm: !s.warm })} onDelete={() => delSet(x, setMenuFor.i)} />; })()}
+    {moveUi && <MoveSheet mode={moveUi} date={date} ctx={ctx} sessions={sessions} draft={draft} rides={rides} onApply={applyMove} onClose={() => setMoveUi(null)} />}
+    {undo && <div data-testid="move-toast" style={{ position: 'fixed', left: 12, right: 12, bottom: `calc(${dockBottom} + 14px)`, zIndex: 250, background: '#1F1F22', borderRadius: 10, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 13, color: theme.text, boxShadow: '0 6px 22px rgba(0,0,0,0.5)' }}><span>{undo.msg}</span><button data-testid="move-undo" onClick={doUndo} style={{ background: 'none', border: 'none', color: theme.text, fontFamily: 'inherit', fontSize: 11, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', cursor: 'pointer', padding: 6 }}>{'Undo'}</button></div>}
     {restOpen && <RestSheet presets={[60, 90, 120, 180, 240, 300]} onClose={() => setRestOpen(false)} onStart={n => { setRestOpen(false); startRest(n, null); }} />}
     {picker && <ExercisePicker settings={settings} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
     {custom && <ExerciseEditorModal exercise={null} onSave={e => doAdd({ ...e, id: 'custom_' + Date.now() })} onClose={() => setCustom(false)} />}
