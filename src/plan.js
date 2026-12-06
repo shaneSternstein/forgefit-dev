@@ -117,7 +117,7 @@ export function generatePlan(a) {
     if (!need.length) break;
     let placed = false;
     for (const { r, mid } of need) {
-      const days = dayList.filter(d => d.exercises.length < (lowPass ? n + 1 : n) && d._g.includes(r.name));
+      const days = dayList.filter(d => d.exercises.length < (lowPass ? n + 2 : n) && d._g.includes(r.name));
       const cnt = d => d.exercises.filter(e => e._grp === r.name).length;
       days.sort((p, q) => cnt(p) - cnt(q) || p.exercises.length - q.exercises.length);
       for (const d of days) {
