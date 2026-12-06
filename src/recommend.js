@@ -74,7 +74,7 @@ export function recommend(opts) {
   const l1a = T => { let tot = 0; for (let i = 0; i < NG; i++) tot += T[i]; if (!tot) return 0; let s = 0; for (let i = 0; i < NG; i++) s += Math.abs(T[i] / tot * 100 - tgtA[i]); return s; };
   const cands = FULL_LIBRARY.filter(x => eq.has(x.equip) && suggestable(x)).map(x => { const pr = profileFor(x.id, index, x.name), type = dayTypeFor(x, pr); return type ? { x, type, gv: vecOf(groupVec(pr)), key: canon(x.name) } : null; }).filter(Boolean);
   const slots = [];
-  for (let d = 0; d < 6; d++) {
+  for (let d = 0; d < 7; d++) {
     const day = days[d]; if (!day || !DAY_TYPES.includes(day.type)) continue;
     if (!targets.some(p => N[d + '|' + p])) continue;
     slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))), M: targets.reduce((a, p) => a + (N[d + '|' + p] || 0), 0) });

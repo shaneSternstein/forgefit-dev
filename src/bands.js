@@ -52,7 +52,7 @@ export function suggest(opts) {
   const cur = {}; rows.forEach(r => { cur[r.name] = r.value; });
   const aimBy = {}; rows.forEach(r => { aimBy[r.name] = r.aim; });
   const index = exerciseIndex(days, overrides), eq = enabledEquipment(settings), p0 = targets[0];
-  const slots = []; days.forEach((day, d) => { if (d < 6 && day && DAY_TYPES.includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
+  const slots = []; days.forEach((day, d) => { if (d < 7 && day && DAY_TYPES.includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
   const have = new Set(); slots.forEach(s => s.lists[0].forEach(e => have.add(canon(e.name))));
   const sessionOf = (slot, extra) => { const tot = {}; slot.lists[0].forEach(e => { const v = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0; FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; }); }); return tot; };
   const sess = slots.map(s => sessionOf(s));
@@ -114,7 +114,7 @@ export function trim(opts) {
   const cur = {}, aimBy = {}; rows.forEach(r => { cur[r.name] = r.value; aimBy[r.name] = r.aim; });
   const index = exerciseIndex(days, overrides), out = [];
   days.forEach((day, d) => {
-    if (d >= 6 || !day || !DAY_TYPES.includes(day.type)) return;
+    if (d >= 7 || !day || !DAY_TYPES.includes(day.type)) return;
     resolveExercises(day, phaseKey(phases[targets[0]])).forEach(e => {
       const gv = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0, per = gv[target]; if (!n || per * n < 0.5) return;
       const opt = (kind, k) => { const delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = -gv[g] * k; }); return { kind, delta, k }; };

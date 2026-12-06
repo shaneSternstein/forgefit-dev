@@ -30,7 +30,7 @@ export function loadResult(snap, current, todayKey) {
   return { days: clone(snap.days), phases: clone(snap.phases), overrides: { ...keep, ...fut }, focus: clone(snap.focus), aims: clone(snap.aims) };
 }
 export const summary = snap => {
-  const train = (snap.days || []).filter((d, i) => i < 6 && d && (Array.isArray(d.exercises) ? d.exercises.length : Object.values(d.exercises || {}).some(l => l && l.length))).length;
+  const train = (snap.days || []).filter((d, i) => i < 7 && d && (Array.isArray(d.exercises) ? d.exercises.length : Object.values(d.exercises || {}).some(l => l && l.length))).length;
   const np = (snap.phases || []).length;
   return train + (train === 1 ? ' training day · ' : ' training days · ') + np + (np === 1 ? ' phase · ' : ' phases · ') + ((snap.focus && snap.focus.preset) || 'Balanced');
 };

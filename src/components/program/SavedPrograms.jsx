@@ -27,7 +27,7 @@ export function SavedPrograms({ list, settings, onClose, onSaveCurrent, onStar, 
       <div data-testid="saved-summary" style={{ fontSize: 12, color: theme.sub, marginBottom: 10 }}>{summary(snap) + ' · saved ' + when(snap.created)}</div>
       <PhaseChips phases={phases} sc={idx} onSc={setSc} routine={false} />
       {rows && <div style={{ marginBottom: 12 }}><BalanceRibbon rows={rows} caption={behindLine(rows)} testId="saved-ribbon" /></div>}
-      <div data-testid="saved-days">{snap.days.slice(0, 6).map((d, i) => { const ex = resolveExercises(d, key); return ex.length ? <div key={i} style={{ padding: '8px 0', borderBottom: `1px solid ${theme.border}` }}>
+      <div data-testid="saved-days">{snap.days.slice(0, 7).map((d, i) => { const ex = resolveExercises(d, key); return ex.length ? <div key={i} style={{ padding: '8px 0', borderBottom: `1px solid ${theme.border}` }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{d.label}</div>
         <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.6 }}>{ex.map(x => x.name + ' ' + x.sets).join(' · ')}</div></div> : null; })}</div>
       <div style={{ fontSize: 11, color: theme.muted, margin: '8px 0 12px' }}>{'Focus: ' + normalizeFocus(snap.focus).preset}</div>

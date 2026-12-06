@@ -25,7 +25,7 @@ export function MoveSheet({ mode, date, ctx, sessions, draft, rides, onApply, on
   const [scope, setScope] = React.useState('week'), [pick, setPick] = React.useState(null);
   const me = choices.find(c => c.key === choices.find(x => x.d.getTime() === date.getTime()).key);
   const label = c => c.plan.day ? c.plan.day.label : 'Rest';
-  const offTable = c => scope === 'every' && c.k > 5;
+  const offTable = () => false;
   const selectable = c => c.key !== me.key && !c.blocked && !offTable(c) && (pull ? !c.rest : true) && !(pull && c.key < me.key);
   const chosen = pick && choices.find(c => c.key === pick && selectable(c));
   const from = pull ? chosen : me, to = pull ? me : chosen;

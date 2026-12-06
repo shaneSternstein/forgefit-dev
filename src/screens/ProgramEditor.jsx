@@ -290,7 +290,7 @@ export function ProgramEditor({
         Ov = {
           ...y
         };
-      for (let B = 1; B <= i; B++) for (let U = 0; U < 6; U++) {
+      for (let B = 1; B <= i; B++) for (let U = 0; U < 7; U++) {
         let Dk = toDateKey(addDays(D, (B - 1) * 7 + U));
         if (Dk < Tk && !Ov[Dk] && JSON.stringify(e[U]) !== JSON.stringify(f[U])) {
           let Pz = phaseKey(phaseForWeek(B, lp));

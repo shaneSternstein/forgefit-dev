@@ -15,7 +15,7 @@ export function AllWeeks({ ctx, phases, current, viewing, onJump, onAdd, onRemov
       return <div key={p.id} style={{ marginBottom: 12 }}>
         <div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted, margin: '6px 0' }}>{p.name + ' · weeks ' + ws + '–' + (ws + p.weeks - 1)}</div>
         {Array.from({ length: p.weeks }, (_, k) => ws + k).map(w => {
-          const cards = Array.from({ length: 6 }, (_, i) => dayCard(ctx, w, i)), s = weekStartOf(ctx.settings, w), isCur = w === current;
+          const cards = Array.from({ length: 7 }, (_, i) => dayCard(ctx, w, i)), s = weekStartOf(ctx.settings, w), isCur = w === current;
           return <button key={w} aria-label={'Go to week ' + w} onClick={() => onJump(w)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: w === viewing ? theme.steel : 'transparent', border: `1px solid ${w === viewing ? theme.border : 'transparent'}`, borderRadius: 10, padding: '10px 10px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
             <span style={{ width: 62, fontSize: 14, fontWeight: 700, color: isCur ? theme.text : w < current ? theme.sub : theme.muted }}>{'Week ' + w}</span>
             <span style={{ flex: 1, fontSize: 11, color: theme.muted }}>{formatShortDate(s) + ' – ' + formatShortDate(addDays(s, 6))}</span>

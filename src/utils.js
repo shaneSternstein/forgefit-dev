@@ -95,7 +95,7 @@ export const getWeekAndDay = (e, t) => {
 
 // A day entry that is a rest day: type 'rest' with nothing planned (the wizard writes these between training days).
 export const isRestEntry = d => !!d && d.type === 'rest' && !(Array.isArray(d.exercises) ? d.exercises.length : Object.values(d.exercises || {}).some(l => l && l.length));
-export const dayAt = (e, t) => e >= 0 && e <= 5 && !isRestEntry(t[e]) ? t[e] : null;
+export const dayAt = (e, t) => e >= 0 && e <= 6 && !isRestEntry(t[e]) ? t[e] : null;
 
 export const loadFromStorage = async e => {
     try {

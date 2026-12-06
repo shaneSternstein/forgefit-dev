@@ -34,7 +34,7 @@ export function moveWeek(ctx, from, to) {
 
 export function moveEvery(ctx, from, to) {
   const { settings, days } = ctx, ps = parseDateKey(settings.startDate), i = getWeekAndDay(ps, from).dayIndex, j = getWeekAndDay(ps, to).dayIndex;
-  if (i === j || i > 5 || j > 5) return moveWeek(ctx, from, to);
+  if (i === j) return moveWeek(ctx, from, to);
   const w0 = startOfWeek(from), ov = { ...(ctx.overrides || {}) }, nd = days.slice();
   const swapT = k => { const d = { ...(nd[k] || { id: 'rest_' + k, label: 'Rest', type: 'rest', exercises: [] }), dayOfWeek: k + 1 }; delete d.dayName; return d; };
   const ei = nd[i], ej = nd[j]; nd[i] = ej ? { ...ej } : ej; nd[j] = ei ? { ...ei } : ei; nd[i] = swapT(i); nd[j] = swapT(j);
