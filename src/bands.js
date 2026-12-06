@@ -15,7 +15,7 @@ export const DEFAULT_AIMS = { Chest: [10, 20], Back: [14, 26], Shoulders: [12, 2
 const validAim = a => Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && Number.isInteger(a[1]) && a[0] >= 1 && a[1] > a[0] && a[1] <= 60;
 export const normalAim = (settings, g) => { const a = settings && settings.aims && settings.aims[g]; return validAim(a) ? a : DEFAULT_AIMS[g]; };
 // Dial 0 Low: half the Normal floor up to just under it. Dial 2 High: just over the Normal ceiling up to 1.5 times it.
-export const aimFor = (settings, dial, g) => { const [lo, hi] = normalAim(settings, g); return dial === 0 ? [Math.max(1, Math.round(lo / 2)), lo - 1] : dial === 2 ? [hi + 1, Math.round(hi * 1.5)] : [lo, hi]; };
+export const aimFor = (settings, dial, g) => { const [lo, hi] = normalAim(settings, g); return dial === 0 ? [Math.max(1, Math.ceil(lo / 2)), Math.max(lo - 1, Math.round(hi * 0.55))] : dial === 2 ? [hi + 1, Math.round(hi * 1.5)] : [lo, hi]; };
 export const GROWTH_MIN = 4, SESSION_MAX = 11, FAR_ABOVE = 20;
 export const STATUS = { behind: 'Behind', on: 'On aim', above: 'Above' };
 const r1 = v => Math.round(v * 10) / 10;

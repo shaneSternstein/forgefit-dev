@@ -108,7 +108,7 @@ export function generatePlan(a) {
       const it = pick(slot, d.type); if (!it) continue; used.add(canon(it.x.name));
       const e = entry(it, setsOf(slot, a.goal)); if (a.goal === 'strength') e.reps = '4–6'; e._grp = slot.g; e._seed = 1; list.push(e);
     }
-    return { id: sp.key + '_' + di, label: d.label, type: d.type, dayOfWeek: layout[di] + 1, exercises: list, _g: [...new Set(slots.map(x => x.g))], _slots: slots };
+    return { id: sp.key + '_' + di, label: d.label, type: d.type, dayOfWeek: layout[di] + 1, exercises: list, _g: d.type === 'full' ? ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Quads', 'Hamstrings', 'Glutes', 'Calves'] : [...new Set(slots.map(x => x.g))], _slots: slots };
   });
   const asDays = () => Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? dayList[k] : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
   // 2. fill toward each muscle's aim: the muscle furthest below its aim (as a share of the aim) gets the next exercise, on the day that has the least of it
