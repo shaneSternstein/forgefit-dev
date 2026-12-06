@@ -19,6 +19,8 @@ export function Welcome({ settings, plan, today, onDone }) {
     else setStatus('The backup could not be saved. You can try again in Settings.');
   };
   const start = () => { if (due && auto && !ios) backup(true); else finish(); };
+  const pickFolder = async () => { const r = await B.chooseFolder(); setMeta(B.getMeta()); setStatus(r.ok ? '' : r.cancelled ? '' : 'That folder could not be used. Backups will go to Downloads.'); };
+  const canFolder = B.canPickFolder() && !ios && !meta.useShare, noFolder = canFolder && !meta.folderName;
   const skip = () => { B.skipBackup(); finish(); };
   return <div role="dialog" aria-label="Welcome" data-testid="welcome" style={{ position: 'fixed', inset: 0, zIndex: 900, background: theme.black, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px 22px', fontFamily: 'system-ui,sans-serif', maxWidth: 520, margin: '0 auto' }}>
     <div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.18em', color: theme.push, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
@@ -40,6 +42,8 @@ export function Welcome({ settings, plan, today, onDone }) {
     {due && ios && !status
       ? <><button data-testid="welcome-backup-now" disabled={busy} onClick={() => backup(false)} style={btn(true)}>{'Back up now'}</button><button data-testid="welcome-skip" onClick={skip} style={btn(false)}>{'Skip for now'}</button></>
       : <><button data-testid="welcome-start" disabled={busy} onClick={start} style={btn(true)}>{status ? 'Continue' : 'Start'}</button>
+        {noFolder && !status && <button data-testid="welcome-folder" disabled={busy} onClick={pickFolder} style={{ ...btn(false), fontSize: 13, fontWeight: 700, padding: 11 }}>{'Choose backup folder'}</button>}
+        {!B.canPickFolder() && !ios && due && auto && !status && <div style={{ fontSize: 11, color: theme.muted, marginTop: 10, lineHeight: 1.5 }}>{'This browser cannot save to a chosen folder, so backups go to Downloads. Chrome 132 or newer can use a folder.'}</div>}
         {due && auto && !ios && !status && <button data-testid="welcome-skip" onClick={skip} style={{ ...btn(false), fontSize: 13, fontWeight: 700, padding: 11 }}>{'Start without backing up'}</button>}</>}
   </div>;
 }
