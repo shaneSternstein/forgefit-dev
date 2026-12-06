@@ -105,7 +105,7 @@ export function RestSheet({ presets, onClose, onStart }) {
     </div>
     <div style={{ display: 'flex', gap: 8 }}>
       <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onFocus={e => e.target.select()} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '16px 12px', color: theme.text, fontSize: 24, fontWeight: 800, textAlign: 'center', fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 }} />
-      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)} style={{ padding: '0 22px' }}>{'Start'}</PrimaryButton>
+      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)} style={{ width: 'auto', flexShrink: 0, padding: '0 24px', fontSize: 15 }}>{'Start'}</PrimaryButton>
     </div>
   </Sheet>;
 }
