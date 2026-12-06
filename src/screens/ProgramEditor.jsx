@@ -1,6 +1,6 @@
 import React from 'react';
 import { activityLabel, addDays, formatShortDate, getToday, getWeekAndDay, isRoutineMode, parseDateKey, phaseForWeek, phaseKey, resolveCardio, resolveExercises, toDateKey, totalWeeks } from '../utils.js';
-import { CATEGORY_COLORS, theme } from '../theme.js';
+import { CATEGORY_COLORS, theme, dispTitle } from '../theme.js';
 import { Badge, Icon } from '../components/ui.jsx';
 import { CARDIO_ACTIVITIES, WEEKDAY_NAMES } from '../constants.js';
 import { ExercisePicker } from '../components/ExercisePicker.jsx';
@@ -353,8 +353,8 @@ export function ProgramEditor({
       flexDirection: "column",
       fontFamily: "system-ui,sans-serif"
     }}>{!embedded && <div style={{
-      background: "rgba(13,13,15,0.97)",
-      borderBottom: `1px solid ${theme.border}`,
+      background: theme.black,
+      borderBottom: "none",
       padding: "14px 16px",
       display: "flex",
       justifyContent: embedded ? "flex-end" : "space-between",
@@ -372,22 +372,22 @@ export function ProgramEditor({
       fontSize: 13,
       color: theme.muted
     }}>{"Program"}</span>}</button>}{!embedded && <div style={{
-      fontSize: 15,
-      fontWeight: 800,
+      ...dispTitle,
+      fontSize: 19,
       color: theme.text
     }}>{a ? "Edit Routine" : "Edit Program"}</div>}{<button onClick={ma} style={{
-      background: p ? theme.legs : theme.steel,
-      border: `1px solid ${p ? theme.legs : theme.border}`,
+      background: p ? theme.text : theme.steel,
+      border: "none",
       borderRadius: 8,
       padding: "6px 14px",
       cursor: "pointer",
-      color: p ? theme.white : theme.muted,
+      color: p ? theme.black : theme.sub,
       fontSize: 12,
       fontWeight: 700,
       fontFamily: "inherit"
     }}>{p ? "Save \u2713" : "Done"}</button>}</div>}{!a && <div style={{
       background: theme.carbon,
-      borderBottom: `1px solid ${theme.border}`,
+      borderBottom: "none",
       padding: "10px 16px",
       flexShrink: 0
     }}>{<div onClick={() => Sps(!Ps)} style={{
@@ -407,7 +407,7 @@ export function ProgramEditor({
       textTransform: "uppercase"
     }}>{"Program Structure"}</div>}{<div style={{
       fontSize: 10,
-      color: theme.phase,
+      color: theme.text,
       fontWeight: 700
     }}>{totalWeeks(lp)}{" weeks"}</div>}</div>}{<Icon name={Ps ? "chevron-up" : "chevron-down"} size={16} color={theme.muted} />}</div>}{Ps && <div style={{
       marginTop: 10
@@ -419,7 +419,7 @@ export function ProgramEditor({
     }}>{<input value={P.name} onChange={ev => rnPh(Pi, ev.target.value)} style={{
       flex: 1,
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 7,
       padding: "7px 10px",
       color: theme.text,
@@ -431,7 +431,7 @@ export function ProgramEditor({
       height: 26,
       borderRadius: 6,
       background: theme.black,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       color: theme.text,
       fontSize: 14,
       fontWeight: 700,
@@ -450,7 +450,7 @@ export function ProgramEditor({
       height: 26,
       borderRadius: 6,
       background: theme.black,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       color: theme.text,
       fontSize: 14,
       fontWeight: 700,
@@ -460,7 +460,7 @@ export function ProgramEditor({
     }}>{"+"}</button>}{<button onClick={() => rmPh(Pi)} disabled={lp.length <= 1} style={{
       background: "none",
       border: "none",
-      color: lp.length <= 1 ? theme.muted : theme.push,
+      color: lp.length <= 1 ? theme.muted : theme.sub,
       fontSize: 16,
       cursor: lp.length <= 1 ? "default" : "pointer",
       opacity: lp.length <= 1 ? 0.3 : 1,
@@ -477,7 +477,7 @@ export function ProgramEditor({
       fontFamily: "inherit"
     }}>{"+ Add Phase"}</button>}</div>}</div>}{<div style={{
       background: theme.carbon,
-      borderBottom: `1px solid ${theme.border}`,
+      borderBottom: "none",
       padding: "8px 16px",
       flexShrink: 0
     }}>{<div style={{
@@ -485,10 +485,10 @@ export function ProgramEditor({
       background: theme.steel,
       borderRadius: 10,
       padding: 3,
-      border: `1px solid ${theme.border}`
+      border: "none"
     }}>{(a ? [["template", "Routine"]] : [["template", "Template"], ["weeks", "Week overrides"]]).map(([B, U]) => <button key={B} onClick={() => z(B)} style={{
       flex: 1,
-      background: O === B ? theme.pull : "transparent",
+      background: O === B ? theme.text : "transparent",
       border: "none",
       borderRadius: 7,
       padding: "6px 8px",
@@ -498,7 +498,7 @@ export function ProgramEditor({
       fontFamily: theme.font,
       letterSpacing: "0.04em",
       textTransform: "uppercase",
-      color: O === B ? theme.white : theme.muted,
+      color: O === B ? theme.black : theme.sub,
       transition: "all 0.15s"
     }}>{U}</button>)}</div>}{<div style={{
       fontSize: 10,
@@ -515,9 +515,9 @@ export function ProgramEditor({
       marginBottom: 14,
       flexWrap: "wrap"
     }}>{lp.map((P, Pi) => <button key={P.id} onClick={() => sap(Pi)} style={{
-      background: ap === Pi ? theme.phase + "22" : "transparent",
-      border: `1.5px solid ${ap === Pi ? theme.text : theme.border}`,
-      color: ap === Pi ? theme.text : theme.sub,
+      background: ap === Pi ? theme.text : "transparent",
+      border: "none",
+      color: ap === Pi ? theme.black : theme.sub,
       borderRadius: 8,
       padding: "6px 12px",
       fontSize: 11,
@@ -539,7 +539,7 @@ export function ProgramEditor({
     })} style={{
       background: "none",
       border: "none",
-      color: theme.push,
+      color: theme.accent,
       fontSize: 11,
       cursor: "pointer",
       fontFamily: "inherit"
@@ -581,12 +581,12 @@ export function ProgramEditor({
         scope: "template",
         dayIdx: U
       })} style={{
-        background: "rgba(59,130,246,0.1)",
-        border: "1px solid rgba(59,130,246,0.25)",
+        background: theme.raised,
+        border: "none",
         borderRadius: 7,
         padding: "5px 10px",
         cursor: "pointer",
-        color: theme.pull,
+        color: theme.text,
         fontSize: 11,
         fontFamily: "inherit"
       }}>{"Edit Day"}</button>}{BX.length > 0 && <button onClick={() => SDm(a ? {
@@ -600,16 +600,16 @@ export function ProgramEditor({
         label: B.label
       })} style={{
         background: "none",
-        border: `1px solid ${theme.border}`,
+        border: "none",
         borderRadius: 7,
         padding: "5px 7px",
         cursor: "pointer",
         marginLeft: 6
-      }}>{<Icon name={"x"} size={12} color={theme.push} />}</button>}</div>}{<div style={{
+      }}>{<Icon name={"x"} size={12} color={theme.sub} />}</button>}</div>}{<div style={{
         background: theme.steel,
         borderRadius: 10,
         overflow: "hidden",
-        border: `1px solid ${theme.border}`
+        border: "none"
       }}>{BX.length === 0 && <div style={{
         padding: "12px 14px",
         fontSize: 12,
@@ -619,7 +619,7 @@ export function ProgramEditor({
         alignItems: "center",
         gap: 8,
         padding: "10px 12px",
-        borderBottom: Z < BX.length - 1 ? `1px solid ${theme.border}` : "none"
+        borderBottom: Z < BX.length - 1 ? "none" : "none"
       }}>{<div style={{
         display: "flex",
         flexDirection: "column",
@@ -660,21 +660,21 @@ export function ProgramEditor({
         dayIdx: U,
         exIdx: Z
       })} style={{
-        background: "rgba(59,130,246,0.1)",
-        border: "1px solid rgba(59,130,246,0.25)",
+        background: theme.raised,
+        border: "none",
         borderRadius: 7,
         padding: "5px 9px",
         cursor: "pointer",
-        color: theme.pull,
+        color: theme.text,
         fontSize: 11,
         fontFamily: "inherit"
       }}>{"Edit"}</button>}{<button onClick={() => Q(U, Z)} style={{
-        background: "rgba(233,69,96,0.08)",
-        border: "1px solid rgba(233,69,96,0.2)",
+        background: theme.raised,
+        border: "none",
         borderRadius: 7,
         padding: "5px 8px",
         cursor: "pointer"
-      }}>{<Icon name={"x"} size={13} color={theme.push} />}</button>}</div>}</div>)}{<button onClick={() => S({
+      }}>{<Icon name={"x"} size={13} color={theme.sub} />}</button>}</div>}</div>)}{<button onClick={() => S({
         scope: "template",
         dayIdx: U
       })} style={{
@@ -694,7 +694,7 @@ export function ProgramEditor({
         marginTop: 8,
         background: theme.carbon,
         borderRadius: 10,
-        border: `1px solid ${theme.border}`,
+        border: "none",
         padding: "10px 12px"
       }}>{<div style={{
         fontSize: 10,
@@ -708,7 +708,7 @@ export function ProgramEditor({
         gap: 6
       }}>{<select value={resolveCardio(B, phaseKey(lp[ap]))?.activity || "none"} onChange={ev => Cu(U, phaseKey(lp[ap]), "activity", ev.target.value)} style={{
         background: theme.steel,
-        border: `1px solid ${theme.border}`,
+        border: "none",
         borderRadius: 8,
         padding: "7px 4px",
         color: theme.text,
@@ -719,7 +719,7 @@ export function ProgramEditor({
       }}>{<option value={"none"}>{"None"}</option>}{CARDIO_ACTIVITIES.map(ac => <option key={ac.k} value={ac.k}>{ac.l}</option>)}</select>}{resolveCardio(B, phaseKey(lp[ap])) && <input value={resolveCardio(B, phaseKey(lp[ap])).label || ""} onChange={ev => Cu(U, phaseKey(lp[ap]), "label", ev.target.value)} placeholder={"e.g. Endurance (20\u201330 min)"} style={{
         flex: 1,
         background: theme.steel,
-        border: `1px solid ${theme.border}`,
+        border: "none",
         borderRadius: 8,
         padding: "7px 9px",
         color: theme.text,
@@ -747,7 +747,7 @@ export function ProgramEditor({
         marginBottom: 8,
         borderRadius: 10,
         overflow: "hidden",
-        border: `1px solid ${L ? theme.pull + "55" : theme.border}`,
+        border: "none",
         background: L ? theme.steel : theme.carbon
       }}>{<div style={{
         display: "flex",
@@ -764,7 +764,7 @@ export function ProgramEditor({
         fontSize: 14,
         fontWeight: 700,
         color: L ? theme.text : N ? theme.sub : theme.text
-      }}>{_e ? `Routine Wk ${B}` : `Week ${B}`}</div>}{L && <Badge color={theme.pull} style={{
+      }}>{_e ? `Routine Wk ${B}` : `Week ${B}`}</div>}{L && <Badge color={theme.text} style={{
         fontSize: 9
       }}>{"Current"}</Badge>}{N && <Badge color={theme.muted} style={{
         fontSize: 9
@@ -778,18 +778,18 @@ export function ProgramEditor({
         fontSize: 11,
         color: theme.muted
       }}>{formatShortDate(U)}</span>}{Ql && <button onClick={() => Sc(B)} style={{
-        background: "rgba(233,69,96,0.1)",
-        border: "1px solid rgba(233,69,96,0.25)",
+        background: theme.raised,
+        border: "none",
         borderRadius: 7,
         padding: "3px 8px",
         cursor: "pointer",
-        color: theme.push,
+        color: theme.accent,
         fontSize: 11,
         fontWeight: 700,
         fontFamily: "inherit",
         lineHeight: 1.4
       }}>{"–"}</button>}{<Icon onClick={() => K(B)} name={ce ? "chevron-up" : "chevron-down"} size={14} color={theme.muted} />}</div>}</div>}{ce && <div style={{
-        borderTop: `1px solid ${theme.border}`,
+        borderTop: "none",
         padding: "8px 14px 12px"
       }}>{Ut.map(($e, ml) => {
       let Ht = toDateKey(addDays(U, ml)),
@@ -800,8 +800,8 @@ export function ProgramEditor({
         si = Dov.color || CATEGORY_COLORS[Dov.type] || theme.muted,
         Pc = y[Ht] && "cardio" in y[Ht] ? y[Ht].cardio : resolveCardio($e, phaseKey(phaseForWeek(B, lp)));
       return <div key={$e.id} style={{
-          background: Kt ? "rgba(245,158,11,0.08)" : theme.steel,
-          border: `1px solid ${Kt ? "rgba(245,158,11,0.3)" : theme.border}`,
+          background: theme.steel,
+          border: "none",
           borderRadius: 10,
           padding: "10px 12px",
           marginBottom: 6
@@ -835,17 +835,17 @@ export function ProgramEditor({
           display: "flex",
           gap: 5
         }}>{<button onClick={() => Aw(Ow === Ht ? null : Ht)} style={{
-          background: "rgba(245,158,11,0.1)",
-          border: "1px solid rgba(245,158,11,0.3)",
+          background: theme.raised,
+          border: "none",
           borderRadius: 7,
           padding: "4px 8px",
           cursor: "pointer",
-          color: theme.phase,
+          color: theme.text,
           fontSize: 10,
           fontFamily: "inherit"
         }}>{Ow === Ht ? "Close" : "Override"}</button>}{Kt && <button onClick={() => Bt(Ht)} style={{
           background: "none",
-          border: `1px solid ${theme.border}`,
+          border: "none",
           borderRadius: 7,
           padding: "4px 8px",
           cursor: "pointer",
@@ -871,7 +871,7 @@ export function ProgramEditor({
           marginTop: 8,
           background: theme.carbon,
           borderRadius: 9,
-          border: `1px solid ${theme.border}`,
+          border: "none",
           padding: "9px 10px"
         }}>{<div style={{
           display: "flex",
@@ -897,7 +897,7 @@ export function ProgramEditor({
           gap: 6
         }}>{<select value={Pc?.activity || "none"} onChange={ev => Zc(Ht, "activity", ev.target.value)} style={{
           background: theme.steel,
-          border: `1px solid ${theme.border}`,
+          border: "none",
           borderRadius: 8,
           padding: "7px 4px",
           color: theme.text,
@@ -908,7 +908,7 @@ export function ProgramEditor({
         }}>{<option value={"none"}>{"None"}</option>}{CARDIO_ACTIVITIES.map(ac => <option key={ac.k} value={ac.k}>{ac.l}</option>)}</select>}{Pc && <input value={Pc.label || ""} onChange={ev => Zc(Ht, "label", ev.target.value)} placeholder={"e.g. Endurance (20\u201330 min)"} style={{
           flex: 1,
           background: theme.steel,
-          border: `1px solid ${theme.border}`,
+          border: "none",
           borderRadius: 8,
           padding: "7px 9px",
           color: theme.text,
@@ -919,7 +919,7 @@ export function ProgramEditor({
           marginTop: 8,
           background: theme.carbon,
           borderRadius: 9,
-          border: `1px solid ${theme.border}`,
+          border: "none",
           overflow: "hidden"
         }}>{ha.length === 0 && <div style={{
           padding: "10px 12px",
@@ -930,7 +930,7 @@ export function ProgramEditor({
           alignItems: "center",
           gap: 8,
           padding: "7px 10px",
-          borderBottom: xi < ha.length - 1 ? `1px solid ${theme.border}` : "none"
+          borderBottom: xi < ha.length - 1 ? "none" : "none"
         }}>{<div style={{
           flex: 1,
           minWidth: 0
@@ -956,21 +956,21 @@ export function ProgramEditor({
           exIdx: xi,
           dateKey: Ht
         })} style={{
-          background: "rgba(59,130,246,0.1)",
-          border: "1px solid rgba(59,130,246,0.25)",
+          background: theme.raised,
+          border: "none",
           borderRadius: 6,
           padding: "4px 8px",
           cursor: "pointer",
-          color: theme.pull,
+          color: theme.text,
           fontSize: 10,
           fontFamily: "inherit"
         }}>{"Edit"}</button>}{<button onClick={() => Ve(Ht, ml, xi)} style={{
-          background: "rgba(233,69,96,0.08)",
-          border: "1px solid rgba(233,69,96,0.2)",
+          background: theme.raised,
+          border: "none",
           borderRadius: 6,
           padding: "4px 7px",
           cursor: "pointer"
-        }}>{<Icon name={"x"} size={11} color={theme.push} />}</button>}</div>}</div>)}{<button onClick={() => S({
+        }}>{<Icon name={"x"} size={11} color={theme.sub} />}</button>}</div>}</div>)}{<button onClick={() => S({
           scope: "week",
           weekNum: B,
           dayIdx: ml,
@@ -1038,7 +1038,7 @@ export function ProgramEditor({
       padding: "24px 20px 32px",
       width: "100%",
       maxWidth: 480,
-      border: `1px solid ${theme.border}`
+      border: "none"
     }} onClick={B => B.stopPropagation()}>{<div style={{
       fontSize: 16,
       fontWeight: 800,
@@ -1055,7 +1055,7 @@ export function ProgramEditor({
       gap: 8
     }}>{<button onClick={() => Sc(null)} style={{
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px",
       color: theme.text,
@@ -1066,11 +1066,11 @@ export function ProgramEditor({
     }}>{"Cancel"}</button>}{<button onClick={() => {
       oi(Dc), Sc(null);
     }} style={{
-      background: "rgba(233,69,96,0.2)",
-      border: "1px solid rgba(233,69,96,0.4)",
+      background: "rgba(224,38,58,0.18)",
+      border: "none",
       borderRadius: 10,
       padding: "12px",
-      color: theme.push,
+      color: theme.accent,
       fontSize: 14,
       fontWeight: 700,
       cursor: "pointer",
@@ -1089,7 +1089,7 @@ export function ProgramEditor({
       padding: "20px 20px 32px",
       width: "100%",
       maxWidth: 480,
-      border: `1px solid ${theme.border}`
+      border: "none"
     }} onClick={B => B.stopPropagation()}>{<div style={{
       fontSize: 15,
       fontWeight: 800,
@@ -1104,7 +1104,7 @@ export function ProgramEditor({
       width: "100%",
       textAlign: "left",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       cursor: "pointer",
@@ -1121,7 +1121,7 @@ export function ProgramEditor({
       width: "100%",
       textAlign: "left",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       cursor: "pointer",
@@ -1152,7 +1152,7 @@ export function ProgramEditor({
       padding: "20px 20px 32px",
       width: "100%",
       maxWidth: 480,
-      border: `1px solid ${theme.border}`
+      border: "none"
     }} onClick={B => B.stopPropagation()}>{<div style={{
       fontSize: 15,
       fontWeight: 800,
@@ -1167,7 +1167,7 @@ export function ProgramEditor({
       width: "100%",
       textAlign: "left",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       cursor: "pointer",
@@ -1184,12 +1184,12 @@ export function ProgramEditor({
       width: "100%",
       textAlign: "left",
       background: theme.steel,
-      border: "1px solid rgba(233,69,96,0.3)",
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       cursor: "pointer",
       marginBottom: 8,
-      color: theme.push,
+      color: theme.accent,
       fontSize: 13,
       fontFamily: "inherit"
     }}>{"Entire program, all phases"}</button>}{<button onClick={() => SDm(null)} style={{
@@ -1215,7 +1215,7 @@ export function ProgramEditor({
       padding: "24px 20px 32px",
       width: "100%",
       maxWidth: 480,
-      border: `1px solid ${theme.border}`
+      border: "none"
     }} onClick={B => B.stopPropagation()}>{<div style={{
       fontSize: 16,
       fontWeight: 800,
@@ -1232,7 +1232,7 @@ export function ProgramEditor({
       gap: 8
     }}>{<button onClick={() => SDm(null)} style={{
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px",
       color: theme.text,
@@ -1241,11 +1241,11 @@ export function ProgramEditor({
       cursor: "pointer",
       fontFamily: "inherit"
     }}>{"Cancel"}</button>}{<button onClick={() => clearEx(Dm.dayIdx, Dm.all)} style={{
-      background: "rgba(233,69,96,0.2)",
-      border: "1px solid rgba(233,69,96,0.4)",
+      background: "rgba(224,38,58,0.18)",
+      border: "none",
       borderRadius: 10,
       padding: "12px",
-      color: theme.push,
+      color: theme.accent,
       fontSize: 14,
       fontWeight: 700,
       cursor: "pointer",
@@ -1269,6 +1269,6 @@ export function ProgramEditor({
       dayIdx: B
     } = M;
     return <DayEditorModal day={f[B]} onSave={U => Le(B, U)} onClose={() => d(null)} />;
-  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}{embedded && p && <div data-testid="unsaved-bar" style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", background: theme.steel, borderTop: `1px solid ${theme.border}` }}><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{chg > 0 ? chg + (chg === 1 ? " change" : " changes") + " not saved" : "Changes not saved"}</span><button aria-label="Discard changes" onClick={() => onDiscard && onDiscard()} style={{ background: "transparent", border: `1px solid ${theme.border}`, borderRadius: 10, padding: "9px 14px", color: theme.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{"Discard"}</button><button aria-label="Save changes" onClick={ma} style={{ background: theme.btn, border: "none", borderRadius: 10, padding: "9px 14px", color: theme.white, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>{"Save changes"}</button></div>}</div>;
+  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}{embedded && p && <div data-testid="unsaved-bar" style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", background: theme.steel, borderTop: "none" }}><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{chg > 0 ? chg + (chg === 1 ? " change" : " changes") + " not saved" : "Changes not saved"}</span><button aria-label="Discard changes" onClick={() => onDiscard && onDiscard()} style={{ background: "transparent", border: "none", borderRadius: 10, padding: "9px 14px", color: theme.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{"Discard"}</button><button aria-label="Save changes" onClick={ma} style={{ background: theme.btn, border: "none", borderRadius: 10, padding: "9px 14px", color: theme.white, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>{"Save changes"}</button></div>}</div>;
 }
 

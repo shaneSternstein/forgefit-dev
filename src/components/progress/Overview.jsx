@@ -10,7 +10,7 @@ import { cardioTotals, allPRs, estMax, sessionDone } from '../../progress.js';
 const BLUE = '#E8E8EA';
 // One muscle: sets done (solid) and still planned (hatched) on a track, with the aim range behind them.
 function Row({ r, scale, onClick }) {
-  const pct = v => v / scale * 100, tag = r.status === 'short' ? 'Short ' + r.short : r.status === 'above' ? 'Above' : 'On aim', col = r.status === 'on' ? theme.text : theme.accent;
+  const pct = v => v / scale * 100, tag = r.status === 'short' ? 'Short ' + r.short : r.status === 'above' ? 'Above' : 'On aim', col = r.status === 'on' ? theme.text : r.status === 'above' ? theme.gold : theme.accent;
   return <button data-testid="balance-row" onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
     <span style={{ width: 70, fontSize: 12, color: theme.text }}>{r.name}</span>
     <div style={{ position: 'relative', flex: 1, height: 9, borderRadius: 5, background: theme.raised, overflow: 'hidden' }}>

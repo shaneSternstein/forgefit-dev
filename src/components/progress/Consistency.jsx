@@ -7,6 +7,8 @@ import { inPause } from '../../progress.js';
 const GREEN = '#E8E8EA', AMBER = theme.accent;
 // The flame warms with the streak: ember, then orange, then white-hot gold.
 export const heatRamp = n => n >= 10 ? ['#FF7A2A', '#F4BF3F', '#FFF3C8'] : n >= 4 ? ['#B8321C', '#FF7A2A', '#F4BF3F'] : ['#6E2A1E', '#B8321C', '#FF7A2A'];
+const mix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rampAt = (r, t) => t < 0.5 ? mix(r[0], r[1], t * 2) : mix(r[1], r[2], (t - 0.5) * 2);
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 // The last 16 weeks as small squares: solid = full week, tinted = counted, empty = missed, dashed = this week.
@@ -20,11 +22,15 @@ export function Pills({ pills }) {
     : k === 'full-now' ? { background: GREEN, border: `1.5px dashed ${AMBER}` }
     : k === 'counted-now' ? { background: 'rgba(232,232,234,0.16)', border: `1.5px dashed ${AMBER}` }
     : { background: 'transparent', border: `1.5px dashed ${AMBER}` };
+  const live = k => k === 'full' || k === 'counted' || k === 'full-now' || k === 'counted-now';
+  let rs = all.length; while (rs > 0 && live(all[rs - 1])) rs--;
+  const run = all.length - rs, ramp = heatRamp(run);
+  const heat = (k, i) => { if (i < rs || !live(k)) return null; const c = rampAt(ramp, run > 1 ? (i - rs) / (run - 1) : 1); return k === 'full' || k === 'full-now' ? { background: c, border: k === 'full' ? `1px solid ${c}` : `1.5px dashed ${AMBER}` } : { background: c + '55', border: k === 'counted' ? `1.5px solid ${c}` : `1.5px dashed ${AMBER}` }; };
   const key = (c, t) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, ...c }} />{t}</span>;
   return <div data-testid="pills">
-    <div style={{ display: 'flex', gap: 3, margin: '10px 0 5px' }}>{all.map((k, i) => <span key={i} data-pill={k} style={{ flex: 1, height: 22, borderRadius: 5, ...sty(k) }} />)}</div>
+    <div style={{ display: 'flex', gap: 3, margin: '10px 0 5px' }}>{all.map((k, i) => <span key={i} data-pill={k} style={{ flex: 1, height: 22, borderRadius: 5, ...(heat(k, i) || sty(k)) }} />)}</div>
     <div style={{ display: 'flex', gap: 10, fontSize: 10, color: theme.sub, flexWrap: 'wrap' }}>
-      {key({ background: GREEN }, 'full week')}{key({ background: 'rgba(232,232,234,0.16)', border: `1.5px solid ${GREEN}` }, 'counted')}{key({ border: `1px solid ${theme.border}` }, 'missed')}{key({ border: `1.5px dashed ${AMBER}` }, 'this week')}
+      {key({ background: `linear-gradient(90deg,${ramp[0]},${ramp[2]})` }, 'full week')}{key({ background: ramp[1] + '55', border: `1.5px solid ${ramp[1]}` }, 'counted')}{key({ border: `1px solid ${theme.border}` }, 'missed')}{key({ border: `1.5px dashed ${AMBER}` }, 'this week')}
     </div></div>;
 }
 
