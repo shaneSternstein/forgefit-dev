@@ -47,6 +47,11 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
     if (!snap.starred && r.startDate) { n.startDate = r.startDate; if (r.mode) n.mode = r.mode; } // an automatic copy puts back exactly how things were, including Routine mode and the week count if (r.aims) n.aims = r.aims; else delete n.aims;
     onSaveDays(r.days); onSaveOverrides(r.overrides); onSavePhases(r.phases); onSaveSettings(n); setPlanKey(k => k + 1); setSheet(null); setShape(null);
   };
+  // Clear this-week-only changes (Move, Add exercise today, edits saved for one date) so a day follows the plan again.
+  const resetDays = (list, label) => {
+    const ov = { ...overrides }; let n = 0; list.forEach(c => { if (ov[c.key]) { delete ov[c.key]; n++; } }); if (!n) return false;
+    const snap = { days, overrides, settings }; onSaveOverrides(ov); setPlanKey(k => k + 1); setToast({ kind: 'rec', label, snap, id: Date.now() }); return true;
+  };
   const rerunSetup = plan => {
     snapNow('Before running setup again');
     const n = { ...settings, startDate: plan.settings.startDate, mode: plan.settings.mode, focus: plan.settings.focus, equipmentOff: plan.settings.equipmentOff }; delete n.cycle; delete n.shifts;
@@ -96,7 +101,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.6, paddingLeft: 16, display: 'flex', alignItems: 'center', gap: 5 }}>{c.cardio && <Icon name="bike" size={12} color={theme.sub} />}{c.cardio ? activityLabel(c.cardio.activity) + (c.cardio.label ? ' · ' + c.cardio.label : '') : (c.rest ? 'Rest' : 'No cardio')}</div>
     </button>)}
 
-    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} onMove={() => { const c = cards[dayIdx]; setDayIdx(null); setMoveFor(c.date); }} />}
+    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} onMove={() => { const c = cards[dayIdx]; setDayIdx(null); setMoveFor(c.date); }} onReset={() => { const c = cards[dayIdx]; setDayIdx(null); resetDays([c], c.name + ' follows the plan'); }} />}
     {moveFor && <MoveSheet mode="move" date={moveFor} ctx={ctx} sessions={sessions} draft={{}} rides={rides} onClose={() => setMoveFor(null)} onApply={async (res, msg) => { const snap = { days, overrides, settings }; setMoveFor(null); await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days); if (res.settings) await onSaveSettings(res.settings); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
     {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus} onAimsChange={saveAims}
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { snapNow('Before saving changes'); onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
@@ -105,6 +110,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setShape('plan'); }} />
       <MenuRow title="Balance" sub="Sets a week per muscle, and how to fix gaps" onClick={() => { setSheet(null); setFixGrp(null); setShape('balance'); }} />
       <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => { setSheet(null); setShape('focus'); }} />
+      <MenuRow title="Reset this week to the plan" sub="Clear changes saved for single days this week" onClick={() => { setSheet(null); resetDays(cards.filter(c => !c.logged && overrides[c.key]), 'This week follows the plan'); }} />
       <MenuRow title="Run setup again" sub="Answer a few questions and get a new starting plan" onClick={() => setSheet('setup')} />
       <MenuRow title="Saved programs" sub="Favorites and automatic copies you can go back to" onClick={() => setSheet('saved')} />
       <MenuRow title="Equipment" sub="What you have available, in Settings" onClick={() => { setSheet(null); onOpenSettings && onOpenSettings(); }} />

@@ -15,7 +15,7 @@ const ghost = { background: 'none', border: `1px solid ${theme.border}`, borderR
 const arrow = dis => ({ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, width: 38, height: 34, color: theme.text, fontSize: 14, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1 });
 
 // Edit one day of the plan in place. Nothing is saved until Done; the board then offers the scope (this phase, this week only, all phases) and Undo.
-export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onFix, onMove }) {
+export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onFix, onMove, onReset }) {
   const [list, setList] = React.useState(() => card.exercises.map(x => ({ ...x }))), [lc, setLc] = React.useState(false);
   const [cardio, setCardio] = React.useState(card.cardio ? { ...card.cardio } : null), [cc, setCc] = React.useState(false), [cEdit, setCEdit] = React.useState(false);
   const [open, setOpen] = React.useState(null), [reorder, setReorder] = React.useState(false), [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [repl, setRepl] = React.useState(null);
@@ -36,6 +36,9 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
   return <Sheet eyebrow={formatWeekdayLong(card.date)} title={card.label} onClose={onClose} full>
     {ro && <div style={{ fontSize: 12, color: theme.sub, background: theme.steel, borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
     {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon rows={ribbon} caption={balance.line} onOpen={onFix} /></div>}
+    {onReset && !ro && card.hasOverride && !dirty && <div data-testid="day-override" style={{ display: 'flex', alignItems: 'center', gap: 10, background: theme.steel, borderRadius: 10, padding: '10px 12px', marginBottom: 10 }}>
+      <span style={{ flex: 1, fontSize: 12, color: theme.sub, lineHeight: 1.4 }}>{'This day was changed for this week only, so it is not following your plan.'}</span>
+      <button data-testid="day-reset" onClick={onReset} style={{ ...ghost, whiteSpace: 'nowrap' }}>{'Reset to plan'}</button></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
       {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.text : 'none', color: reorder ? theme.black : theme.text, borderColor: reorder ? theme.text : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
       {list.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '10px 0 14px' }}>{'No exercises yet. Add one below.'}</div>}

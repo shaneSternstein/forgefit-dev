@@ -241,3 +241,6 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - `dayCard` returns `ti` (template index) alongside `i` (weekday); edits use `ti`. Not done: a Schedule editor to add or remove cycle days after setup (day edits and Move work; switch by running setup again).
 - Tests: `tests/cycle.test.js`, `tests/cycle.e2e.py`.
 - Snapshots also keep `mode` and `startDate`; restoring an automatic copy puts them back (Routine mode, week count). Favorites still load only the plan. Reason: New program switches Routine users to Week 1 / Phase 1, so Balance and Plan then show Phase 1 numbers (routine uses the last phase).
+
+## Reset to plan
+Per-date overrides (Move, Add exercise today, one-day edits) beat the template, so a stale one hides routine/plan edits (e.g. chest 17 vs 21.5). Program menu "Reset this week to the plan" clears this week's unlogged overrides (undo toast); the day sheet shows "Reset to plan" when that day has a saved list. Test: tests/reset.e2e.py.
