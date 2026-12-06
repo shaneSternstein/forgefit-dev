@@ -32,6 +32,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setPlanKey(k => k + 1); setToast(null); };
   const fix = () => { setFixGrp(null); setShape('balance'); };
   const saveFocus = f => onSaveSettings({ ...settings, focus: f });
+  const saveAims = a => { const n = { ...settings }; if (a) n.aims = a; else delete n.aims; onSaveSettings(n); };
 
   const toRoutine = async () => { const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
   const newProgram = async () => { const d = { ...settings, mode: 'program', startDate: toDateKey(startOfWeek(getToday())) }; await saveToStorage('settings:user', d); onSaveSettings(d); await saveToStorage('program:overrides', {}); onSaveOverrides({}); setWeek(1); setSheet(null); };
@@ -74,7 +75,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
     </button>)}
 
     {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} />}
-    {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus}
+    {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus} onAimsChange={saveAims}
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>

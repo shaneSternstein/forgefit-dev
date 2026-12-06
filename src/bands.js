@@ -9,12 +9,18 @@ import { dialOf, FOCUS_GROUPS } from './focus.js';
 import { dayTypeFor, suggestable } from './recommend.js';
 import { phaseKey, resolveExercises } from './utils.js';
 
-export const AIM = [[4, 9], [10, 16], [17, 24]];           // Low, Normal, High dial -> weekly sets (adjustable defaults)
+// Default Normal aim per muscle, in weekly sets (fractional counting). Low and High are derived from it. Adjustable in Focus (settings.aims).
+// Based on three published PPL programs plus the 10-20 "middle" position in the literature; my reading, not a published standard.
+export const DEFAULT_AIMS = { Chest: [10, 20], Back: [14, 26], Shoulders: [12, 26], Biceps: [8, 18], Triceps: [8, 18], Core: [4, 12], Quads: [8, 16], Hamstrings: [6, 12], Glutes: [6, 15], Calves: [6, 12] };
+const validAim = a => Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && Number.isInteger(a[1]) && a[0] >= 1 && a[1] > a[0] && a[1] <= 60;
+export const normalAim = (settings, g) => { const a = settings && settings.aims && settings.aims[g]; return validAim(a) ? a : DEFAULT_AIMS[g]; };
+// Dial 0 Low: half the Normal floor up to just under it. Dial 2 High: just over the Normal ceiling up to 1.5 times it.
+export const aimFor = (settings, dial, g) => { const [lo, hi] = normalAim(settings, g); return dial === 0 ? [Math.max(1, Math.round(lo / 2)), lo - 1] : dial === 2 ? [hi + 1, Math.round(hi * 1.5)] : [lo, hi]; };
 export const GROWTH_MIN = 4, SESSION_MAX = 11, FAR_ABOVE = 20;
 export const STATUS = { behind: 'Behind', on: 'On aim', above: 'Above' };
 const r1 = v => Math.round(v * 10) / 10;
 
-export const aimOf = (focus, g) => AIM[dialOf(focus, g)];
+export const aimOf = (settings, focus, g) => aimFor(settings, dialOf(focus, g), g);
 export const statusOf = (v, aim) => v < aim[0] - 1e-9 ? STATUS.behind : v > aim[1] + 1e-9 ? STATUS.above : STATUS.on;
 export const gapOf = (v, aim) => v < aim[0] ? r1(v - aim[0]) : v > aim[1] ? r1(v - aim[1]) : 0;
 
@@ -26,7 +32,7 @@ export function weeklyRows(settings, days, overrides, phases, focus, range) {
   const data = ffBalance('All', 0, settings, days, overrides, phases, {}, range);
   if (data.empty || !data.planTot) return null;
   const weeks = Math.max(1, Math.round(((range.end - range.start) / 864e5 + 1) / 7));
-  return data.groups.map(g => { const aim = aimOf(focus, g.name), value = r1(g.planVal / weeks); return { name: g.name, value, aim, status: statusOf(value, aim), gap: gapOf(value, aim) }; });
+  return data.groups.map(g => { const aim = aimOf(settings, focus, g.name), value = r1(g.planVal / weeks); return { name: g.name, value, aim, status: statusOf(value, aim), gap: gapOf(value, aim) }; });
 }
 
 // Groups that get more than SESSION_MAX sets in one session: [{ group, sets }].

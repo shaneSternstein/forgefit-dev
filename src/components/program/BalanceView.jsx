@@ -108,7 +108,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
           {behind && <span style={{ color: theme.muted }}>{'›'}</span>}
         </div>
         <Track row={r} max={max} />
-        <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{'aim ' + r.aim[0] + '–' + r.aim[1]}</div>
+        <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{'aim ' + r.aim[0] + '–' + r.aim[1] + (r.status === STATUS.above ? ' · fine if you are recovering well' : '')}</div>
       </button>; })}
     <button onClick={onFocus} style={{ background: 'none', border: 'none', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '10px 0' }}>{'Change aims in Focus ›'}</button>
   </div>;

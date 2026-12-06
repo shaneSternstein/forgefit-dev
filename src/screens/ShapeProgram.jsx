@@ -11,7 +11,7 @@ const TABS = [['plan', 'Plan'], ['focus', 'Focus'], ['balance', 'Balance']];
 
 // One page for shaping the program: Plan (phases, days, template), Focus (your aim and the radar), Balance (sets a week per muscle, and how to fix it).
 // The Plan editor stays mounted, so Balance and Focus read the unsaved draft and "Add to plan" edits the draft. Nothing saves until Save changes.
-export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settings, days, overrides, phases, routine, onFocusChange, startGroup }) {
+export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settings, days, overrides, phases, routine, onFocusChange, onAimsChange, startGroup }) {
   const [draft, setDraft] = React.useState({ days, overrides, phases, newIds: [] }), [dirty, setDirty] = React.useState(false), [confirm, setConfirm] = React.useState(false), [reset, setReset] = React.useState(0), [saves, setSaves] = React.useState(0);
   const [sc, setSc] = React.useState(() => currentPhaseIndex(settings, phases)), [grp, setGrp] = React.useState(startGroup || null);
   const save = React.useRef(null), apply = React.useRef(null);
@@ -33,7 +33,7 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
       <ProgramEditor key={planKey + '|' + reset} embedded saveRef={save} applyRef={apply} onDirty={setDirty} onDraft={setDraft} onDiscard={() => setReset(r => r + 1)} {...editorProps} onSave={wrapSave} />
     </div>
     {tab === 'focus' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
-      <FocusView settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} onChange={onFocusChange} />
+      <FocusView settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} onChange={onFocusChange} onAims={onAimsChange} />
     </div>}
     {tab === 'balance' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
       <BalanceView key={reset + '|' + saves + '|' + (grp || '')} settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} startGroup={grp} onAdd={acts => apply.current && apply.current(acts)} onReview={() => onTab('plan')} onFocus={() => onTab('focus')} />
