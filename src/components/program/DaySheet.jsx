@@ -35,7 +35,7 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
   const done = () => dirty ? onDone({ list: lc ? list : null, cardio, cardioChanged: cc }) : onClose();
   return <Sheet eyebrow={formatWeekdayLong(card.date)} title={card.label} onClose={onClose} full>
     {ro && <div style={{ fontSize: 12, color: theme.legs, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
-    {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon cmp={ribbon} caption={balance.line} onOpen={onFix} /></div>}
+    {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon rows={ribbon} caption={balance.line} onOpen={onFix} /></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
       {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.phase : 'none', color: reorder ? theme.black : theme.text, borderColor: reorder ? theme.phase : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
       {list.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '10px 0 14px' }}>{'No exercises yet. Add one below.'}</div>}

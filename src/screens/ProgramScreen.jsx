@@ -5,11 +5,10 @@ import { Icon, Label } from '../components/ui.jsx';
 import { theme } from '../theme.js';
 import { Sheet, MenuRow } from '../components/log/Sheet.jsx';
 import { DaySheet } from '../components/program/DaySheet.jsx';
-import { applyRecActions } from '../recommend.js';
 import { normalizeFocus } from '../focus.js';
 import { AllWeeks } from '../components/program/AllWeeks.jsx';
 import { BalanceRibbon } from '../components/program/BalanceRibbon.jsx';
-import { dayCard, applyDayEdit, coachLine, balanceLine, balanceCmp, phaseOfWeek, scopeLabels, weekStartOf, addWeek, removeLastWeek } from '../program.js';
+import { dayCard, applyDayEdit, coachLine, balanceLine, balanceRows, phaseOfWeek, scopeLabels, weekStartOf, addWeek, removeLastWeek } from '../program.js';
 import { activityLabel } from '../utils.js';
 
 const navBtn = dis => ({ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 8, padding: 8, cursor: dis ? 'not-allowed' : 'pointer', opacity: dis ? 0.3 : 1, display: 'flex', alignItems: 'center' });
@@ -17,12 +16,12 @@ const navBtn = dis => ({ background: theme.steel, border: `1px solid ${theme.bor
 export function ProgramScreen({ settings, sessions, rides, days, overrides, onSaveDays, onSaveOverrides, phases, onSavePhases, onSaveSettings, onOpenSettings, dockBottom = 56, restActive }) {
   const today = getToday(), cur = getWeekAndDay(parseDateKey(settings.startDate), today).weekNum, routine = isRoutineMode(cur, phases, settings), total = totalWeeks(phases);
   const [week, setWeek] = React.useState(routine ? cur : Math.max(1, Math.min(cur, total)));
-  const [sheet, setSheet] = React.useState(null), [dayIdx, setDayIdx] = React.useState(null), [shape, setShape] = React.useState(null), [planKey, setPlanKey] = React.useState(0), [toast, setToast] = React.useState(null);
+  const [sheet, setSheet] = React.useState(null), [dayIdx, setDayIdx] = React.useState(null), [shape, setShape] = React.useState(null), [planKey, setPlanKey] = React.useState(0), [toast, setToast] = React.useState(null), [fixGrp, setFixGrp] = React.useState(null);
   const ctx = { settings, days, overrides, phases, sessions, rides, routine };
   const maxWeek = routine ? Infinity : total, w = Math.max(1, Math.min(week, maxWeek));
   const ph = phaseOfWeek(w, phases, settings), start = weekStartOf(settings, w), cards = Array.from({ length: 7 }, (_, i) => dayCard(ctx, w, i));
   const balance = React.useMemo(() => balanceLine(ctx), [settings, days, overrides, phases]);
-  const ribbon = React.useMemo(() => balanceCmp(settings, days, overrides, phases, routine), [settings, days, overrides, phases, routine]);
+  const ribbon = balance.rows;
   const coach = coachLine(phases, w, settings);
 
   // The scope toast: edits save at once as "this phase" (or "every week" in routine mode); the toast can move them to another scope or undo.
@@ -31,7 +30,8 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const doneDay = edit => { const card = cards[dayIdx]; setDayIdx(null); commit({ days, overrides }, card, edit, 'phase'); };
   const rescope = scope => commit(toast.snap, toast.card, toast.edit, scope, Date.now());
   const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setPlanKey(k => k + 1); setToast(null); };
-  const applyRecs = (acts, label) => { const snap = { days, overrides }; setPlanKey(k => k + 1); onSaveDays(applyRecActions(days, phases, acts, Date.now())); setToast({ id: Date.now(), kind: 'rec', snap, label }); };
+  const worst = () => { const b = (balance.rows || []).filter(r => r.status === 'Behind').sort((a, c) => a.gap - c.gap)[0]; return b ? b.name : null; };
+  const fix = () => { setFixGrp(worst()); setShape('balance'); };
   const saveFocus = f => onSaveSettings({ ...settings, focus: f });
 
   const toRoutine = async () => { const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
@@ -55,12 +55,12 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
     {!isCur && <div style={{ textAlign: 'center', marginBottom: 8 }}><button aria-label="Back to this week" onClick={() => setWeek(cur)} style={{ background: theme.steel, border: `1px solid ${theme.phase}`, borderRadius: 999, padding: '5px 14px', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'↩ This week'}</button></div>}
 
     {coach && <div data-testid="coach-line" style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 10 }}>{coach}</div>}
-    <div data-testid="balance-strip" style={{ background: theme.steel, border: `1px solid ${balance.light.length ? theme.phase + '66' : theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
+    <div data-testid="balance-strip" style={{ background: theme.steel, border: `1px solid ${balance.behind.length ? theme.phase + '66' : theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button aria-label="Balance details" onClick={() => setShape('balance')} style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, fontSize: 12, color: theme.text, lineHeight: 1.4, cursor: 'pointer', fontFamily: 'inherit' }}>{balance.line}{' ›'}</button>
-        {balance.light.length > 0 && <button aria-label="Fix balance" onClick={() => setShape('balance')} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Fix'}</button>}
+        <button aria-label="Balance details" onClick={() => { setFixGrp(null); setShape('balance'); }} style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, fontSize: 12, color: theme.text, lineHeight: 1.4, cursor: 'pointer', fontFamily: 'inherit' }}>{balance.line}{' ›'}</button>
+        {balance.behind.length > 0 && <button aria-label="Fix balance" onClick={fix} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Fix'}</button>}
       </div>
-      {ribbon && <div style={{ marginTop: 8 }}><BalanceRibbon cmp={ribbon} caption="Tap a muscle group for detail" /></div>}
+      {ribbon && <div style={{ marginTop: 8 }}><BalanceRibbon rows={ribbon} caption="Tap a muscle group for detail" /></div>}
     </div>
     {cards.map(c => <button key={c.i} aria-label={'Open ' + c.name} onClick={() => setDayIdx(c.i)} style={{ width: '100%', textAlign: 'left', display: 'block', marginBottom: 8, background: c.logged ? 'rgba(16,185,129,0.05)' : c.today ? 'rgba(255,255,255,0.04)' : theme.steel, border: `1px solid ${c.logged ? theme.legs + '44' : c.today ? theme.white + '33' : theme.border}`, borderRadius: 12, padding: '10px 12px', cursor: 'pointer', fontFamily: 'inherit', opacity: c.rest && !c.cardio ? 0.7 : 1 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -74,13 +74,13 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <div style={{ fontSize: 11, color: theme.pelo, lineHeight: 1.6, paddingLeft: 16 }}>{c.cardio ? activityLabel(c.cardio.activity) + (c.cardio.label ? ' · ' + c.cardio.label : '') : (c.rest ? 'Rest' : 'No cardio')}</div>
     </button>)}
 
-    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setShape('balance'); }} />}
-    {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} onApply={applyRecs} onFocusChange={saveFocus}
+    {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} />}
+    {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus}
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setShape('plan'); }} />
-      <MenuRow title="Balance" sub="Light, on or heavy by group, with suggestions" onClick={() => { setSheet(null); setShape('balance'); }} />
+      <MenuRow title="Balance" sub="Sets a week per muscle, and how to fix gaps" onClick={() => { setSheet(null); setFixGrp(null); setShape('balance'); }} />
       <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => { setSheet(null); setShape('focus'); }} />
       <MenuRow title="Equipment" sub="What you have available, in Settings" onClick={() => { setSheet(null); onOpenSettings && onOpenSettings(); }} />
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}

@@ -2,18 +2,24 @@ import React from 'react';
 import { theme } from '../theme.js';
 import { Sheet } from '../components/log/Sheet.jsx';
 import { ProgramEditor } from './ProgramEditor.jsx';
-import { BalanceSheet } from '../components/program/BalanceSheet.jsx';
-import { FocusSheet } from '../components/program/FocusSheet.jsx';
-import { normalizeFocus } from '../focus.js';
+import { BalanceView } from '../components/program/BalanceView.jsx';
+import { FocusView } from '../components/program/FocusView.jsx';
+import { BalanceRibbon } from '../components/program/BalanceRibbon.jsx';
+import { balanceRows, behindLine, currentPhaseIndex } from '../program.js';
 
 const TABS = [['plan', 'Plan'], ['focus', 'Focus'], ['balance', 'Balance']];
 
-// One page for shaping the program: Plan (phases, days, template), Focus (your aim), Balance (how the plan compares).
-// The Plan editor stays mounted so unsaved edits survive a tab switch; Balance waits until they are saved or discarded.
-export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settings, days, overrides, phases, routine, onApply, onFocusChange }) {
-  const [dirty, setDirty] = React.useState(false), [confirm, setConfirm] = React.useState(false), [reset, setReset] = React.useState(0);
-  const save = React.useRef(null);
+// One page for shaping the program: Plan (phases, days, template), Focus (your aim and the radar), Balance (sets a week per muscle, and how to fix it).
+// The Plan editor stays mounted, so Balance and Focus read the unsaved draft and "Add to plan" edits the draft. Nothing saves until Save changes.
+export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settings, days, overrides, phases, routine, onFocusChange, startGroup }) {
+  const [draft, setDraft] = React.useState({ days, overrides, phases, newIds: [] }), [dirty, setDirty] = React.useState(false), [confirm, setConfirm] = React.useState(false), [reset, setReset] = React.useState(0), [saves, setSaves] = React.useState(0);
+  const [sc, setSc] = React.useState(() => currentPhaseIndex(settings, phases)), [grp, setGrp] = React.useState(startGroup || null);
+  const save = React.useRef(null), apply = React.useRef(null);
   const tryClose = () => dirty ? setConfirm(true) : onClose();
+  const rows = React.useMemo(() => balanceRows(settings, draft.days, draft.overrides, draft.phases, routine, sc), [settings, draft, routine, sc]);
+  const line = behindLine(rows) + (dirty ? ' (with your unsaved edits)' : '');
+  const ssc = Math.min(sc, draft.phases.length - 1);
+  const wrapSave = (...a) => { editorProps.onSave(...a); setSaves(n => n + 1); };
   return <div role="dialog" aria-label="Shape program" style={{ position: 'fixed', inset: 0, zIndex: 100, background: theme.black, display: 'flex', flexDirection: 'column', fontFamily: 'system-ui,sans-serif' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px 4px', flexShrink: 0 }}>
       <div style={{ fontSize: 18, fontWeight: 800, color: theme.text }}>{'Shape program'}</div>
@@ -22,21 +28,19 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
     <div role="tablist" style={{ display: 'flex', gap: 4, margin: '6px 16px 8px', background: theme.carbon, border: `1px solid ${theme.border}`, borderRadius: 12, padding: 3, flexShrink: 0 }}>
       {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 9, background: tab === k ? theme.phase : 'transparent', color: tab === k ? theme.black : theme.sub, fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{l}{k === 'plan' && dirty ? ' •' : ''}</button>)}
     </div>
+    {tab === 'plan' && rows && <div data-testid="plan-ribbon" style={{ padding: '2px 16px 8px', flexShrink: 0, borderBottom: `1px solid ${theme.border}` }}><BalanceRibbon rows={rows} caption={line} onOpen={() => { setGrp(null); onTab('balance'); }} testId="balance-ribbon-plan" /></div>}
     <div style={{ flex: 1, minHeight: 0, display: tab === 'plan' ? 'flex' : 'none', flexDirection: 'column' }}>
-      <ProgramEditor key={planKey + '|' + reset} embedded saveRef={save} onDirty={setDirty} onRibbon={() => onTab('balance')} {...editorProps} />
+      <ProgramEditor key={planKey + '|' + reset} embedded saveRef={save} applyRef={apply} onDirty={setDirty} onDraft={setDraft} onDiscard={() => setReset(r => r + 1)} {...editorProps} onSave={wrapSave} />
     </div>
     {tab === 'focus' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
-      <FocusSheet inline settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} focus={normalizeFocus(settings.focus)} onChange={onFocusChange} />
+      <FocusView settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} onChange={onFocusChange} />
     </div>}
     {tab === 'balance' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
-      {dirty ? <div data-testid="plan-dirty" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 16 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: theme.text, marginBottom: 6 }}>{'Unsaved changes in Plan'}</div>
-        <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 12 }}>{'Balance reads your saved program. Save the Plan changes first, or discard them.'}</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => setReset(r => r + 1)} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Discard'}</button>
-          <button onClick={() => save.current && save.current()} style={{ flex: 1, background: theme.phase, border: 'none', borderRadius: 12, padding: '12px 4px', color: theme.black, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Save changes'}</button>
-        </div>
-      </div> : <BalanceSheet inline settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} onApply={onApply} onFocus={() => onTab('focus')} />}
+      <BalanceView key={reset + '|' + saves + '|' + (grp || '')} settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} startGroup={grp} onAdd={acts => apply.current && apply.current(acts)} onReview={() => onTab('plan')} onFocus={() => onTab('focus')} />
+    </div>}
+    {tab !== 'plan' && dirty && <div data-testid="unsaved-bar-other" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: theme.steel, borderTop: `1px solid ${theme.border}` }}>
+      <span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Changes not saved'}</span>
+      <button onClick={() => onTab('plan')} style={{ background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: '9px 14px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Review in Plan'}</button>
     </div>}
     {confirm && <Sheet title="Unsaved changes in Plan" onClose={() => setConfirm(false)} z={400}>
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 14 }}>{'Close without saving your Plan changes?'}</div>

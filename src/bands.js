@@ -1,0 +1,95 @@
+// Weekly-set balance: how many (fractional) sets each muscle group gets per week, compared with an aim range from Focus.
+// Evidence base: fractional set counting (indirect sets count partly) predicts growth best (Pelland et al. 2025, Sports Medicine);
+// growth is detectable from about 4 weekly sets and returns diminish steadily (about 20+ is high); per-session gains taper past about 11 sets.
+// The aim ranges are adjustable defaults, not published thresholds. No React here.
+import { MUSCLE_TIERS } from './muscleWeights.js';
+import { FULL_LIBRARY, enabledEquipment, canon } from './library.js';
+import { profileFor, exerciseIndex, ffBalance, primaryGroup } from './balance.js';
+import { dialOf, FOCUS_GROUPS } from './focus.js';
+import { dayTypeFor, suggestable } from './recommend.js';
+import { phaseKey, resolveExercises } from './utils.js';
+
+export const AIM = [[4, 9], [10, 16], [17, 24]];           // Low, Normal, High dial -> weekly sets (adjustable defaults)
+export const GROWTH_MIN = 4, SESSION_MAX = 11, FAR_ABOVE = 20;
+export const STATUS = { behind: 'Behind', on: 'On aim', above: 'Above' };
+const r1 = v => Math.round(v * 10) / 10;
+
+export const aimOf = (focus, g) => AIM[dialOf(focus, g)];
+export const statusOf = (v, aim) => v < aim[0] - 1e-9 ? STATUS.behind : v > aim[1] + 1e-9 ? STATUS.above : STATUS.on;
+export const gapOf = (v, aim) => v < aim[0] ? r1(v - aim[0]) : v > aim[1] ? r1(v - aim[1]) : 0;
+
+const groupVec = prof => { const v = {}; MUSCLE_TIERS.forEach(([g, cols]) => { v[g] = cols.reduce((a, c) => a + (prof && prof.w && prof.w[c] || 0), 0); }); return v; };
+export { groupVec };
+
+// range = { start, end } (Dates). Returns one row per group { name, value, aim, status, gap }, or null when nothing is planned.
+export function weeklyRows(settings, days, overrides, phases, focus, range) {
+  const data = ffBalance('All', 0, settings, days, overrides, phases, {}, range);
+  if (data.empty || !data.planTot) return null;
+  const weeks = Math.max(1, Math.round(((range.end - range.start) / 864e5 + 1) / 7));
+  return data.groups.map(g => { const aim = aimOf(focus, g.name), value = r1(g.planVal / weeks); return { name: g.name, value, aim, status: statusOf(value, aim), gap: gapOf(value, aim) }; });
+}
+
+// Groups that get more than SESSION_MAX sets in one session: [{ group, sets }].
+export function sessionHeavy(exercises) {
+  const tot = {}; (exercises || []).forEach(x => {
+    const n = Number(x.sets) || 0; if (!n) return; const v = groupVec(profileFor(x.id, {}, x.name));
+    FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; });
+  });
+  return FOCUS_GROUPS.filter(g => tot[g] > SESSION_MAX).map(g => ({ group: g, sets: r1(tot[g]) }));
+}
+
+// Suggestions for one muscle group. opts: { settings, days, overrides, phases, focus, range, targets:[phase idx], target }
+// Returns ranked cards [{ kind:'add'|'replace', name, equip, sets, reps, note, libId, dayIdx, dayLabel, phases, from, to, effects:[{group,from,to,delta}], worked:[groups], replaceName?, replaceIds? }].
+export function suggest(opts) {
+  const { settings, days, overrides, phases, focus, range, targets, target } = opts, rows = weeklyRows(settings, days, overrides, phases, focus, range);
+  if (!rows || !FOCUS_GROUPS.includes(target)) return [];
+  const cur = {}; rows.forEach(r => { cur[r.name] = r.value; });
+  const aimBy = {}; rows.forEach(r => { aimBy[r.name] = r.aim; });
+  const index = exerciseIndex(days, overrides), eq = enabledEquipment(settings), p0 = targets[0];
+  const slots = []; days.forEach((day, d) => { if (d < 6 && day && ['push', 'pull', 'legs'].includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
+  const have = new Set(); slots.forEach(s => s.lists[0].forEach(e => have.add(canon(e.name))));
+  const sessionOf = (slot, extra) => { const tot = {}; slot.lists[0].forEach(e => { const v = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0; FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; }); }); return tot; };
+  const sess = slots.map(s => sessionOf(s));
+  // score: how much of the target's missing range the change fills, minus overshoot, minus side effects that push another group above its aim.
+  const score = (delta) => {
+    const t = delta[target], lo = aimBy[target][0], hi = aimBy[target][1], c = cur[target]; if (t < 0.5) return null;
+    let s = Math.min(t, Math.max(0, hi - c)) - 0.6 * Math.max(0, c + t - hi);
+    FOCUS_GROUPS.forEach(g => { if (g === target) return; const d = delta[g] || 0, a = aimBy[g], b0 = cur[g], b1 = b0 + d;
+      if (d > 0.4 && statusOf(b0, a) !== STATUS.above && statusOf(b1, a) === STATUS.above) s -= 3;
+      else if (d > 0.4 && statusOf(b0, a) === STATUS.above) s -= 2;
+      else if (d > 0.4 && statusOf(b0, a) === STATUS.behind) s += 0.4 * Math.min(d, a[0] - b0);
+      if (d < -0.4 && statusOf(b0, a) !== STATUS.behind && statusOf(b1, a) === STATUS.behind) s -= 3; });
+    return s;
+  };
+  const fxOf = (delta) => FOCUS_GROUPS.filter(g => g !== target && Math.abs(delta[g] || 0) >= 0.5).sort((a, b) => Math.abs(delta[b]) - Math.abs(delta[a])).slice(0, 3).map(g => ({ group: g, from: cur[g], to: r1(cur[g] + delta[g]), delta: r1(delta[g]) }));
+  const cands = [];
+  FULL_LIBRARY.forEach(x => {
+    if (!eq.has(x.equip) || !suggestable(x) || primaryGroup(x) !== target) return;
+    const prof = profileFor(x.id, index, x.name), type = dayTypeFor(x, prof); if (!type || have.has(canon(x.name))) return;
+    const gv = groupVec(prof), n = Math.max(2, Math.min(5, Number(x.sets) || 3)), vec = {}; FOCUS_GROUPS.forEach(g => { vec[g] = gv[g] * n; });
+    cands.push({ x, prof, type, n, vec, gv });
+  });
+  const out = [];
+  cands.forEach(c => {
+    const ok = slots.filter(s => c.type === 'any' || s.day.type === c.type); if (!ok.length) return;
+    const best = ok.map(s => ({ s, over: (sess[slots.indexOf(s)][target] || 0) + c.vec[target] > SESSION_MAX ? 1 : 0, have: sess[slots.indexOf(s)][target] || 0 })).sort((a, b) => a.over - b.over || a.have - b.have || a.s.d - b.s.d)[0].s;
+    const sc = score(c.vec); if (sc == null) return;
+    out.push({ kind: 'add', score: sc, name: c.x.name, equip: c.x.equip, sets: c.n, reps: c.x.reps, note: c.x.note || '', libId: c.x.id, dayIdx: best.d, dayLabel: best.day.label, phases: targets, from: cur[target], to: r1(cur[target] + c.vec[target]), effects: fxOf(c.vec), worked: FOCUS_GROUPS.filter(g => c.gv[g] >= 0.3) });
+    // swaps: replace an existing move on a matching day (its set count stays)
+    ok.forEach(s => s.lists[0].forEach((e, ei) => {
+      if (ei === 0) return;   // never swap out a day's first (main) lift
+      const pe = profileFor(e.id, index, e.name); if (!pe || canon(e.name) === canon(c.x.name)) return;
+      const ge = groupVec(pe), ns = Number(e.sets) || 0, delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = c.gv[g] * ns - ge[g] * ns; });
+      const sw = score(delta); if (sw == null || sw < 1) return;
+      out.push({ kind: 'replace', score: sw - 1, name: c.x.name, equip: c.x.equip, sets: ns, reps: c.x.reps, note: c.x.note || '', libId: c.x.id, dayIdx: s.d, dayLabel: s.day.label, phases: targets, from: cur[target], to: r1(cur[target] + delta[target]), effects: fxOf(delta), worked: FOCUS_GROUPS.filter(g => c.gv[g] >= 0.3), replaceName: e.name, _slot: s, _e: e });
+    }));
+  });
+  out.sort((a, b) => b.score - a.score);
+  const seen = new Set(), res = [];
+  out.forEach(a => { const k = a.kind + '|' + a.name + (a.kind === 'replace' ? '|' + a.replaceName + a.dayIdx : ''); if (seen.has(k)) return; seen.add(k); if (a.kind === 'add' && res.filter(r => r.kind === 'add' && r.name === a.name).length) return; res.push(a); });
+  // one swap per replaced exercise, one add per exercise; keep adds first when scores tie
+  const swapsSeen = new Set();
+  const final = res.filter(a => { if (a.kind !== 'replace') return true; const k = a.dayIdx + '|' + a.replaceName; if (swapsSeen.has(k)) return false; swapsSeen.add(k); return true; }).slice(0, 40);
+  final.forEach(a => { if (a.kind === 'replace') { a.replaceIds = {}; targets.forEach((p, ti) => { const hit = a._slot.lists[ti].find(q => canon(q.name) === canon(a.replaceName)); if (hit) a.replaceIds[p] = hit.id; }); } delete a._slot; delete a._e; });
+  return final;
+}

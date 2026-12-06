@@ -1,8 +1,8 @@
 // v15 Program board: pure logic (week/day views, scoped day edits, coaching line, balance line). No React here.
-import { addDays, toDateKey, parseDateKey, getToday, startOfWeek, phaseKey, resolveExercises, resolveCardio, isRoutineMode, makeRoutinePhase, phaseForWeek, totalWeeks } from './utils.js';
+import { addDays, toDateKey, parseDateKey, getToday, getWeekAndDay, startOfWeek, phaseKey, resolveExercises, resolveCardio, isRoutineMode, makeRoutinePhase, phaseForWeek, totalWeeks } from './utils.js';
 import { CATEGORY_COLORS } from './theme.js';
-import { ffBalance } from './balance.js';
-import { compareFocus, normalizeFocus } from './focus.js';
+import { normalizeFocus } from './focus.js';
+import { weeklyRows, STATUS } from './bands.js';
 import { toSentence } from './log.js';
 
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -71,14 +71,6 @@ export function coachLine(phases, w, settings) {
   return (ph.weekFocus && ph.weekFocus[idx % 4]) || ph.desc || '';
 }
 
-// Plain-words verdict: which groups run light versus the Focus (gap in points of share; 2 or more is flagged).
-export const tagOf = gap => gap <= -2 ? 'Light' : gap >= 2 ? 'Heavy' : 'On';
-export function plainLine(cmp, focus) {
-  const light = cmp.filter(g => g.gap <= -2).sort((a, b) => a.gap - b.gap).map(g => g.name), heavy = cmp.filter(g => g.gap >= 2).sort((a, b) => b.gap - a.gap).slice(0, 2).map(g => g.name);
-  const cap = s => s.charAt(0).toUpperCase() + s.slice(1), names = light.map((n, i) => i === 0 ? n : n.toLowerCase());
-  const line = light.length ? cap(toSentence(names)) + (light.length > 1 || /s$/.test(light[0]) ? ' are' : ' is') + ' light vs focus: ' + focus.preset : 'Your plan matches your focus: ' + focus.preset;
-  return { preset: focus.preset, light, heavy, line };
-}
 // Date range the Balance numbers cover: one routine week, the whole program, or a single phase (sc = 'all' or a phase index).
 export function scopeRange(settings, phases, routine, sc) {
   const progStart = parseDateKey(settings.startDate);
@@ -87,16 +79,26 @@ export function scopeRange(settings, phases, routine, sc) {
   let w0 = 0; for (let i = 0; i < sc; i++) w0 += phases[i].weeks;
   const start = addDays(progStart, w0 * 7); return { start, end: addDays(start, phases[sc].weeks * 7 - 1), label: phases[sc].name, targets: [sc] };
 }
-// Per-group comparison rows ({name, gap, ...}) for the ribbon; null when nothing is planned.
-export function balanceCmp(settings, days, overrides, phases, routine) {
-  const rg = scopeRange(settings, phases, routine, 'all'), data = ffBalance('All', 0, settings, days, overrides, phases, {}, { start: rg.start, end: rg.end });
-  return data.empty || !data.planTot ? null : compareFocus(data, normalizeFocus(settings.focus));
+// Index of the phase the current week is in (the last phase once the program is over).
+export function currentPhaseIndex(settings, phases) {
+  const w = getWeekAndDay(parseDateKey(settings.startDate), getToday()).weekNum, ph = phaseForWeek(Math.max(1, Math.min(w, totalWeeks(phases))), phases), i = phases.indexOf(ph);
+  return i < 0 ? phases.length - 1 : i;
+}
+// Weekly-set rows for the ribbon and the Balance tab. sc = phase index (default: the current phase); routine mode uses one week.
+export function balanceRows(settings, days, overrides, phases, routine, sc) {
+  const s2 = routine ? 'all' : (sc == null ? currentPhaseIndex(settings, phases) : sc), rg = scopeRange(settings, phases, routine, s2);
+  return weeklyRows(settings, days, overrides, phases, normalizeFocus(settings.focus), { start: rg.start, end: rg.end });
+}
+const lc = s => s.toLowerCase();
+export function behindLine(rows) {
+  if (!rows) return 'Add exercises to see how your plan balances.';
+  const b = rows.filter(r => r.status === STATUS.behind).sort((x, y) => x.gap - y.gap).map(r => r.name);
+  return b.length ? toSentence(b.map((n, i) => i === 0 ? n : lc(n))) + ' behind your aim' : 'Every muscle is on aim';
 }
 export function balanceLine(ctx) {
-  const { settings, days, overrides, phases } = ctx, focus = normalizeFocus(settings.focus), rg = scopeRange(settings, phases, settings.mode === 'routine', 'all');
-  const data = ffBalance('All', 0, settings, days, overrides, phases, {}, { start: rg.start, end: rg.end });
-  if (data.empty || !data.planTot) return { preset: focus.preset, light: [], heavy: [], line: 'Add exercises to see how your plan balances.', empty: true };
-  return { ...plainLine(compareFocus(data, focus), focus), empty: false };
+  const { settings, days, overrides, phases } = ctx, rows = balanceRows(settings, days, overrides, phases, settings.mode === 'routine' || ctx.routine);
+  const behind = rows ? rows.filter(r => r.status === STATUS.behind).map(r => r.name) : [], above = rows ? rows.filter(r => r.status === STATUS.above).map(r => r.name) : [];
+  return { preset: normalizeFocus(settings.focus).preset, behind, above, line: behindLine(rows), empty: !rows, rows };
 }
 
 // Add or remove one week at the end of the last phase (program mode). Only future, unlogged weeks can be removed.

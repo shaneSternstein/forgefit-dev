@@ -10,11 +10,11 @@ export const DIAL_LABELS = ['Low', 'Normal', 'High'];
 
 // Placeholder weightings (approved as-is). Each lists only the groups moved off Normal.
 export const FOCUS_PRESETS = [
-  ['Balanced', {}, 'Even coverage scaled to muscle size. Larger groups like Back and Quads get more of your training than Calves or Core.'],
-  ['Upper focus', { Chest: 2, Back: 2, Shoulders: 2, Biceps: 2, Triceps: 2, Quads: 0, Hamstrings: 0, Glutes: 0, Calves: 0 }, 'Weights chest, back, shoulders and arms higher, with legs at a lower share.'],
-  ['Lower focus', { Quads: 2, Hamstrings: 2, Glutes: 2, Calves: 2, Chest: 0, Shoulders: 0, Biceps: 0, Triceps: 0 }, 'Raises quads, hamstrings, glutes and calves, and lowers chest, shoulders and arms.'],
+  ['Balanced', {}, 'Every muscle aims for the same weekly range.'],
+  ['Upper focus', { Chest: 2, Back: 2, Shoulders: 2, Biceps: 2, Triceps: 2, Quads: 0, Hamstrings: 0, Glutes: 0, Calves: 0 }, 'Aims higher for chest, back, shoulders and arms, and lower for legs.'],
+  ['Lower focus', { Quads: 2, Hamstrings: 2, Glutes: 2, Calves: 2, Chest: 0, Shoulders: 0, Biceps: 0, Triceps: 0 }, 'Raises the aim for quads, hamstrings, glutes and calves, and lowers it for chest, shoulders and arms.'],
   ['Push/pull even', { Biceps: 2 }, 'Keeps pushing muscles (chest, shoulders, triceps) and pulling muscles (back, biceps) level, a common guide for shoulder balance.'],
-  ['Glute focus', { Glutes: 2, Hamstrings: 2, Chest: 0, Biceps: 0, Triceps: 0 }, 'Prioritizes glutes and hamstrings and trims chest and arms.'],
+  ['Glute focus', { Glutes: 2, Hamstrings: 2, Chest: 0, Biceps: 0, Triceps: 0 }, 'Aims higher for glutes and hamstrings and lower for chest and arms.'],
   ['V-taper', { Shoulders: 2, Back: 2, Biceps: 0, Calves: 0 }, 'Emphasizes shoulders and back for a wide upper body, with less biceps and calves.'],
   ['Athletic', { Back: 2, Glutes: 2, Hamstrings: 2, Core: 2, Biceps: 0, Calves: 0 }, 'Favors back, glutes, hamstrings and core for general strength and stability.'],
   ['Powerlifting', { Chest: 2, Back: 2, Quads: 2, Glutes: 2, Biceps: 0, Calves: 0 }, 'Leans toward chest, back, quads and glutes, the muscles behind the squat, bench and deadlift.'],

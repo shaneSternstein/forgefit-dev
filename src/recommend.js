@@ -25,7 +25,7 @@ export function dayTypeFor(x, prof) {
   return 'legs';
 }
 export const libType = x => dayTypeFor(x, profileFor(x.id, {}, x.name));
-const suggestable = x => x.cat !== 'x' && x.cat !== 'o' && x.lvl !== 2;   // no strongman, olympic or expert-level imports
+export const suggestable = x => x.cat !== 'x' && x.cat !== 'o' && x.lvl !== 2;   // no strongman, olympic or expert-level imports
 
 const groupVec = prof => { const v = {}; MUSCLE_TIERS.forEach(([g, cols]) => { v[g] = cols.reduce((a, c) => a + (prof.w[c] || 0), 0); }); return v; };
 const NG = FOCUS_GROUPS.length;

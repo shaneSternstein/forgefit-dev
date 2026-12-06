@@ -7,10 +7,9 @@ import { ExercisePicker } from '../components/ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
 import { DayEditorModal } from '../components/DayEditorModal.jsx';
 import { WeekDayPickerModal } from '../components/WeekDayPickerModal.jsx';
-import { normalizeFocus, compareFocus } from '../focus.js';
-import { ffBalance } from '../balance.js';
-import { scopeRange, plainLine } from '../program.js';
-import { BalanceRibbon } from '../components/program/BalanceRibbon.jsx';
+import { normalizeFocus } from '../focus.js';
+import { applyRecActions } from '../recommend.js';
+import { sessionHeavy, SESSION_MAX } from '../bands.js';
 
 export function ProgramEditor({
   days: e,
@@ -26,7 +25,9 @@ export function ProgramEditor({
   embedded,
   saveRef,
   onDirty,
-  onRibbon
+  onDraft,
+  applyRef,
+  onDiscard
 }) {
   let [f, m] = (0, React.useState)(e.map(B => ({
       ...B,
@@ -51,6 +52,8 @@ export function ProgramEditor({
     [ap, sap] = (0, React.useState)(a ? ph.length - 1 : 0),
     [Ps, Sps] = (0, React.useState)(false),
     [Dm, SDm] = (0, React.useState)(null),
+    [nw, setNw] = (0, React.useState)([]),
+    [chg, setChg] = (0, React.useState)(0),
     D = parseDateKey(n.startDate),
     q = B => !!l[B],
     j = f.length < 7 ? [...f, {
@@ -300,7 +303,7 @@ export function ProgramEditor({
           };
         }
       }
-      o(f, Ov, lp, fz), embedded ? h(false) : c();
+      o(f, Ov, lp, fz), embedded ? (h(false), setNw([]), setChg(0)) : c();
     },
     Ut = j,
     pa = i,
@@ -330,11 +333,8 @@ export function ProgramEditor({
       let U = addDays(D, (B - 1) * 7);
       return Ut.filter((L, N) => y[toDateKey(addDays(U, N))]).length;
     };
-  const ribbonCmp = React.useMemo(() => {
-    if (!embedded) return null;
-    const rg = scopeRange(n, lp, a, 'all'), data = ffBalance('All', 0, n, f, y, lp, {}, { start: rg.start, end: rg.end });
-    return data.empty || !data.planTot ? null : compareFocus(data, normalizeFocus(n.focus));
-  }, [embedded, f, y, lp, n.focus, n.startDate]);
+  if (applyRef) applyRef.current = acts => { const st = Date.now(); m(f2 => applyRecActions(f2, lp, acts, st)); setNw(l => [...l, 'custom_' + st + '_']); setChg(c => c + acts.length); h(true); };
+  React.useEffect(() => { onDraft && onDraft({ days: f, overrides: y, phases: lp, newIds: nw }); }, [f, y, lp, nw]);
   if (saveRef) saveRef.current = () => ma();
   React.useEffect(() => { onDirty && onDirty(!!p); }, [p]);
   return <div style={embedded ? {
@@ -352,7 +352,7 @@ export function ProgramEditor({
       display: "flex",
       flexDirection: "column",
       fontFamily: "system-ui,sans-serif"
-    }}>{embedded && ribbonCmp && <div data-testid="plan-ribbon" style={{ padding: '4px 16px 8px', flexShrink: 0, borderBottom: `1px solid ${theme.border}` }}><BalanceRibbon cmp={ribbonCmp} caption={plainLine(ribbonCmp, normalizeFocus(n.focus)).line + (p ? ' (with your unsaved edits)' : '')} onOpen={onRibbon} testId="balance-ribbon-plan" /></div>}{(!embedded || p) && <div style={{
+    }}>{!embedded && <div style={{
       background: "rgba(13,13,15,0.97)",
       borderBottom: `1px solid ${theme.border}`,
       padding: "14px 16px",
@@ -385,7 +385,7 @@ export function ProgramEditor({
       fontSize: 12,
       fontWeight: 700,
       fontFamily: "inherit"
-    }}>{embedded ? "Save changes" : p ? "Save \u2713" : "Done"}</button>}</div>}{!a && <div style={{
+    }}>{p ? "Save \u2713" : "Done"}</button>}</div>}{!a && <div style={{
       background: theme.carbon,
       borderBottom: `1px solid ${theme.border}`,
       padding: "10px 16px",
@@ -647,7 +647,7 @@ export function ProgramEditor({
         overflow: "hidden",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap"
-      }}>{P.name}</div>}{<div style={{
+      }}>{P.name}{nw.some(q => String(P.id).startsWith(q)) && <span data-testid="new-tag" style={{ marginLeft: 6, fontSize: 9, fontFamily: "monospace", fontWeight: 800, color: theme.black, background: theme.phase, borderRadius: 4, padding: "1px 5px", verticalAlign: "middle" }}>{"NEW"}</span>}</div>}{<div style={{
         fontSize: 10,
         color: theme.muted,
         marginTop: 1
@@ -690,7 +690,7 @@ export function ProgramEditor({
         fontSize: 12,
         fontFamily: "inherit",
         borderTop: BX.length > 0 ? `1px dashed ${theme.border}` : "none"
-      }}>{<Icon name={"plus"} size={15} color={theme.muted} />}{"Add Exercise"}</button>}</div>}{<div style={{
+      }}>{<Icon name={"plus"} size={15} color={theme.muted} />}{"Add Exercise"}</button>}{sessionHeavy(BX).slice(0, 1).map(hv => <div key={hv.group} data-testid="session-note" style={{ padding: "6px 12px 10px", fontSize: 11, color: theme.phase }}>{hv.group + ": " + hv.sets + " sets in one session. Gains taper past about " + SESSION_MAX + "."}</div>)}</div>}{<div style={{
         marginTop: 8,
         background: theme.carbon,
         borderRadius: 10,
@@ -1269,6 +1269,6 @@ export function ProgramEditor({
       dayIdx: B
     } = M;
     return <DayEditorModal day={f[B]} onSave={U => Le(B, U)} onClose={() => d(null)} />;
-  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}</div>;
+  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}{embedded && p && <div data-testid="unsaved-bar" style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", background: theme.steel, borderTop: `1px solid ${theme.border}` }}><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{chg > 0 ? chg + (chg === 1 ? " change" : " changes") + " not saved" : "Changes not saved"}</span><button aria-label="Discard changes" onClick={() => onDiscard && onDiscard()} style={{ background: "transparent", border: `1px solid ${theme.border}`, borderRadius: 10, padding: "9px 14px", color: theme.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{"Discard"}</button><button aria-label="Save changes" onClick={ma} style={{ background: theme.phase, border: "none", borderRadius: 10, padding: "9px 14px", color: theme.black, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>{"Save changes"}</button></div>}</div>;
 }
 
