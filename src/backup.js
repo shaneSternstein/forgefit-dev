@@ -31,6 +31,18 @@ export const backupDue = (meta = getMeta()) => {
   const d = daysSince(meta.lastFileBackup); return d === null || d >= DUE_DAYS;
 };
 
+// ---- diagnostics: a small step log kept in this browser (never part of a backup), to explain a crash on a phone ----
+const LOG_KEY = 'backup:log';
+export const getLog = () => { try { return JSON.parse(ls().getItem(STORAGE_PREFIX + LOG_KEY)) || []; } catch (e) { return []; } };
+export const dlog = msg => { try { const l = getLog(); l.push(new Date().toISOString().slice(11, 19) + ' ' + String(msg).slice(0, 300)); ls().setItem(STORAGE_PREFIX + LOG_KEY, JSON.stringify(l.slice(-40))); } catch (e) {} };
+export const clearLog = () => { try { ls().removeItem(STORAGE_PREFIX + LOG_KEY); } catch (e) {} };
+export const logText = () => 'ForgeFit ' + APP_VERSION + '\n' + (typeof navigator !== 'undefined' ? navigator.userAgent : '') + '\nshowDirectoryPicker: ' + (typeof window !== 'undefined' && typeof window.showDirectoryPicker) + '\n' + getLog().join('\n');
+export function installErrorLog() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('error', e => dlog('error: ' + (e.message || e.error) + (e.filename ? ' @' + String(e.lineno) : '')));
+  window.addEventListener('unhandledrejection', e => dlog('rejection: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+}
+
 // ---- IndexedDB: snapshots, undo copy, folder handle ----
 const dbName = () => STORAGE_PREFIX.replace(/[^a-z-]/gi, '') + '-backup';
 const openDb = () => new Promise((res, rej) => {
@@ -111,10 +123,13 @@ export const folderName = () => getMeta().folderName || '';
 export async function chooseFolder() {
   if (!canPickFolder()) return { ok: false, error: 'This browser cannot pick a folder.' };
   try {
-    const parent = await window.showDirectoryPicker({ mode: 'readwrite', id: 'forgefit-backups' });
+    dlog('folder: opening picker');
+    const parent = await window.showDirectoryPicker({ mode: 'readwrite' });
+    dlog('folder: picked "' + parent.name + '"');
     const dir = await parent.getDirectoryHandle(FOLDER_NAME, { create: true });
-    await kvSet('dir', dir); setMeta({ folderName: parent.name + ' / ' + FOLDER_NAME }); return { ok: true, name: parent.name + ' / ' + FOLDER_NAME };
-  } catch (e) { return { ok: false, cancelled: e && e.name === 'AbortError', error: e && e.message }; }
+    dlog('folder: created ' + FOLDER_NAME);
+    await kvSet('dir', dir); dlog('folder: handle stored'); setMeta({ folderName: parent.name + ' / ' + FOLDER_NAME }); return { ok: true, name: parent.name + ' / ' + FOLDER_NAME };
+  } catch (e) { dlog('folder: ' + (e && e.name) + ' ' + (e && e.message)); return { ok: false, cancelled: e && e.name === 'AbortError', error: e && e.message }; }
 }
 export async function forgetFolder() { await kvDel('dir'); setMeta({ folderName: '' }); }
 async function writeToFolder(name, text) {

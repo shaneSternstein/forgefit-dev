@@ -13,13 +13,13 @@ const summary = i => pl(i.workouts, 'workout') + ', ' + pl(i.cardio, 'cardio day
 
 // Backup & export: save a backup now, choose the folder, restore, snapshots, CSV and program exports.
 export function BackupSheet({ settings, days, phases, sessions, rides, onClose }) {
-  const [meta, setM] = React.useState(B.getMeta()), [msg, setMsg] = React.useState(''), [pending, setPending] = React.useState(null), [undo, setUndo] = React.useState(null), [snaps, setSnaps] = React.useState([]), [saved, setSaved] = React.useState([]), [confirmSnap, setConfirmSnap] = React.useState(null);
+  const [meta, setM] = React.useState(B.getMeta()), [msg, setMsg] = React.useState(''), [pending, setPending] = React.useState(null), [undo, setUndo] = React.useState(null), [snaps, setSnaps] = React.useState([]), [saved, setSaved] = React.useState([]), [confirmSnap, setConfirmSnap] = React.useState(null), [diag, setDiag] = React.useState(false);
   const refresh = () => setM(B.getMeta());
   React.useEffect(() => { B.undoInfo().then(setUndo); B.listSnapshots().then(setSnaps); loadFromStorage('program:saved').then(s => setSaved(Array.isArray(s) ? s : [])); }, []);
   const unit = settings.unit || 'lbs', can = B.canPickFolder(), ios = B.isIOS();
   const set = p => { B.setMeta(p); refresh(); };
   const backupNow = async () => { const r = await B.runBackup(); refresh(); setMsg(r.ok ? 'Backup saved to ' + B.where(r.via) + ' (' + r.name + ').' : r.via === 'cancelled' ? 'Backup cancelled.' : 'Could not save the backup.'); };
-  const pick = async () => { const r = await B.chooseFolder(); refresh(); setMsg(r.ok ? 'Backups will go to ' + r.name + '.' : r.cancelled ? '' : 'Could not use that folder. ' + (r.error || '')); };
+  const pick = async () => { B.dlog('tap: choose folder'); const r = await B.chooseFolder(); refresh(); setMsg(r.ok ? 'Backups will go to ' + r.name + '.' : r.cancelled ? '' : 'Could not use that folder. ' + (r.error || '')); };
   const onFile = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const r = B.parseBackup(await f.text()); if (!r.ok) { setPending(null); setMsg(r.error); } else { setMsg(''); setPending(r); } };
   const doImport = async () => { await B.restore(pending.backup, 'import'); location.reload(); };
   const doUndo = async () => { if (await B.undoRestore()) location.reload(); };
@@ -59,6 +59,11 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
     <div style={lbl}>{'Export for spreadsheets'}</div>
     <button data-testid="export-sessions" onClick={() => out('forgefit-workouts.csv', B.sessionsCsv(sessions, unit), 'text/csv')} style={btn(false)}>{'Workouts (CSV, one row per set)'}</button>
     <button data-testid="export-cardio" onClick={() => out('forgefit-cardio.csv', B.cardioCsv(rides, unit), 'text/csv')} style={btn(false)}>{'Cardio (CSV)'}</button>
+
+    <div style={lbl}>{'Diagnostics'}</div>
+    <button data-testid="diag-toggle" onClick={() => setDiag(!diag)} style={btn(false)}>{diag ? 'Hide the step log' : 'Show the step log'}</button>
+    {diag && <div><pre data-testid="diag-log" style={{ whiteSpace: 'pre-wrap', fontSize: 10, color: theme.sub, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 10, marginTop: 8 }}>{B.logText()}</pre>
+      <button onClick={() => { B.clearLog(); setDiag(false); }} style={btn(false)}>{'Clear the log'}</button></div>}
 
     <div style={lbl}>{'Export programs'}</div>
     <div style={{ padding: '8px 0', borderBottom: `1px solid ${theme.border}` }}>
