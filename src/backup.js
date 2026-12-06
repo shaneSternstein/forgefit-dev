@@ -54,8 +54,8 @@ const openDb = () => new Promise((res, rej) => {
   } catch (e) { rej(e); }
 });
 const tx = async (store, mode, fn) => { const db = await openDb(); return new Promise((res, rej) => { const t = db.transaction(store, mode), s = t.objectStore(store), out = fn(s); t.oncomplete = () => { db.close(); res(out && out.result !== undefined ? out.result : undefined); }; t.onerror = () => { db.close(); rej(t.error); }; }); };
-const kvGet = k => tx('kv', 'readonly', s => s.get(k)).catch(() => undefined);
-const kvSet = (k, v) => tx('kv', 'readwrite', s => { s.put(v, k); }).catch(() => undefined);
+export const kvGet = k => tx('kv', 'readonly', s => s.get(k)).catch(() => undefined);
+export const kvSet = (k, v) => tx('kv', 'readwrite', s => { s.put(v, k); }).catch(() => undefined);
 const kvDel = k => tx('kv', 'readwrite', s => { s.delete(k); }).catch(() => undefined);
 
 // ---- collect / parse / restore ----

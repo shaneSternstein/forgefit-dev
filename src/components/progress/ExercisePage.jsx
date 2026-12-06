@@ -1,4 +1,5 @@
 import React from 'react';
+import { GuideSheet } from '../log/GuideSheet.jsx';
 import { theme, disp, dispTitle } from '../../theme.js';
 import { Icon } from '../ui.jsx';
 import { Card, Label, PrimaryButton } from '../ui.jsx';
@@ -34,7 +35,7 @@ function Chart({ x, target, horizon }) {
 }
 
 export function ExercisePage({ x, settings, onBack, onOpenWorkout, onSaveSettings, sessions }) {
-  const unit = settings.unit || 'lbs', [help, setHelp] = React.useState(false), [edit, setEdit] = React.useState(false), [val, setVal] = React.useState('');
+  const unit = settings.unit || 'lbs', [help, setHelp] = React.useState(false), [edit, setEdit] = React.useState(false), [guide, setGuide] = React.useState(false), [val, setVal] = React.useState('');
   const target = (settings.targets || {})[x.id] || 0, kind = x.kind, p = x.pace, last = x.hist[x.hist.length - 1];
   const bestAll = x.hist.reduce((m, h) => !m || h.best.value > m.best.value ? h : m, null), cur = last.best.value;
   const eta = target && kind === 'loaded' ? targetEta(p, cur, target) : null;
@@ -45,6 +46,8 @@ export function ExercisePage({ x, settings, onBack, onOpenWorkout, onSaveSetting
     <button onClick={onBack} style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 30, padding: '0 12px', color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevron-left" size={13} color={theme.text} />{'Strength'}</button>
     <Label style={{ marginTop: 14, marginBottom: 2 }}>{x.group}</Label>
     <div style={{ ...dispTitle, fontSize: 28, lineHeight: 1.05, color: theme.text, marginTop: 4 }}>{x.name}</div>
+    <button data-testid="ex-guide" onClick={() => setGuide(true)} style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 28, padding: '0 12px', marginTop: 10, color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>
+    {guide && <GuideSheet ex={{ id: x.id, name: x.name }} z={320} onClose={() => setGuide(false)} />}
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '6px 0 2px' }}><span data-testid="ex-best" style={{ ...disp, fontSize: 50, lineHeight: 1, color: theme.text }}>{bestAll.best.text}</span><span style={{ fontSize: 12, color: theme.sub }}>{(kind === 'loaded' ? unit + ' best set' : 'best')}</span></div>
     <div style={{ fontSize: 12, color: theme.sub, display: 'flex', gap: 8, alignItems: 'center' }}>{kind === 'loaded' ? 'Est. max ' + fmt(Math.round(bestAll.best.est)) + ' ' + unit + ' · ' : ''}{'set ' + formatShortDate(parseDateKey(bestAll.date))}
       {kind === 'loaded' && <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: theme.steel, border: 'none', borderRadius: 7, color: theme.sub, fontSize: 11, fontWeight: 700, padding: '2px 8px', cursor: 'pointer', fontFamily: 'inherit' }}>{'?'}</button>}</div>
