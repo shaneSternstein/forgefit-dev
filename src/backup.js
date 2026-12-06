@@ -117,9 +117,8 @@ export function downloadFile(name, text, mime = 'application/json') {
 }
 // Chrome on Android refuses to share application/json files, so try the real type first, then the same content as plain text.
 export async function shareFile(name, text, mime = 'application/json') {
-  const tries = []; // iPhone takes the real type; elsewhere plain text goes first (Chrome on Android rejects JSON files with NotAllowedError)
-  if (isIOS() || mime === 'text/plain') tries.push([name, mime]);
-  else { tries.push([name, 'text/plain']); if (!/\.txt$/.test(name)) tries.push([name + '.txt', 'text/plain']); tries.push([name, mime]); }
+  // Android allows one share per tap, and Chrome there refuses a .json name ("Permission denied"), so send plain text named .json.txt. iPhone takes the real file.
+  const tries = isIOS() || mime === 'text/plain' || /\.txt$/.test(name) ? [[name, mime]] : [[name + '.txt', 'text/plain']];
   for (const [n, t] of tries) {
     let f; try { f = new File([text], n, { type: t }); } catch (e) { continue; }
     if (!canShareFile(f)) { dlog('share: refused ' + n + ' as ' + t); continue; }
