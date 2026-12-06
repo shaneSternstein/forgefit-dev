@@ -1,11 +1,13 @@
 import React from 'react';
-import { addDays, formatShortDate, getToday, getWeekAndDay, isRoutineMode, parseDateKey, saveToStorage, startOfWeek, toDateKey, totalWeeks } from '../utils.js';
+import { addDays, formatShortDate, getToday, getWeekAndDay, isRoutineMode, parseDateKey, saveToStorage, loadFromStorage, startOfWeek, toDateKey, totalWeeks } from '../utils.js';
 import { ShapeProgram } from './ShapeProgram.jsx';
 import { Icon, Label } from '../components/ui.jsx';
 import { theme } from '../theme.js';
 import { Sheet, MenuRow } from '../components/log/Sheet.jsx';
 import { DaySheet } from '../components/program/DaySheet.jsx';
 import { normalizeFocus } from '../focus.js';
+import { SavedPrograms } from '../components/program/SavedPrograms.jsx';
+import { makeSnap, addAuto, addFavorite, starExisting, renameSnap, removeSnap, loadResult } from '../saved.js';
 import { AllWeeks } from '../components/program/AllWeeks.jsx';
 import { BalanceRibbon } from '../components/program/BalanceRibbon.jsx';
 import { dayCard, applyDayEdit, coachLine, balanceLine, balanceRows, phaseOfWeek, scopeLabels, weekStartOf, addWeek, removeLastWeek } from '../program.js';
@@ -31,11 +33,22 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const rescope = scope => commit(toast.snap, toast.card, toast.edit, scope, Date.now());
   const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setPlanKey(k => k + 1); setToast(null); };
   const fix = () => { setFixGrp(null); setShape('balance'); };
+  // Saved programs: favorites and automatic copies, kept at forgefit:program:saved.
+  const [saved, setSavedState] = React.useState([]), savedRef = React.useRef([]);
+  React.useEffect(() => { loadFromStorage('program:saved').then(l => { savedRef.current = Array.isArray(l) ? l : []; setSavedState(savedRef.current); }); }, []);
+  const persist = l => { savedRef.current = l; setSavedState(l); saveToStorage('program:saved', l); };
+  const snapNow = reason => persist(addAuto(savedRef.current, makeSnap({ days, phases, overrides, settings }, { reason })));
+  const saveCurrentFav = name => persist(addFavorite(savedRef.current, makeSnap({ days, phases, overrides, settings }), name));
+  const loadSaved = snap => {
+    snapNow('Before loading ' + (snap.starred ? snap.name : 'an earlier copy'));
+    const r = loadResult(snap, { overrides }, toDateKey(getToday())), n = { ...settings, focus: r.focus || settings.focus }; if (r.aims) n.aims = r.aims; else delete n.aims;
+    onSaveDays(r.days); onSaveOverrides(r.overrides); onSavePhases(r.phases); onSaveSettings(n); setPlanKey(k => k + 1); setSheet(null); setShape(null);
+  };
   const saveFocus = f => onSaveSettings({ ...settings, focus: f });
   const saveAims = a => { const n = { ...settings }; if (a) n.aims = a; else delete n.aims; onSaveSettings(n); };
 
-  const toRoutine = async () => { const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
-  const newProgram = async () => { const d = { ...settings, mode: 'program', startDate: toDateKey(startOfWeek(getToday())) }; await saveToStorage('settings:user', d); onSaveSettings(d); await saveToStorage('program:overrides', {}); onSaveOverrides({}); setWeek(1); setSheet(null); };
+  const toRoutine = async () => { snapNow('Before switching to Routine mode'); const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
+  const newProgram = async () => { snapNow('Before starting a new program'); const d = { ...settings, mode: 'program', startDate: toDateKey(startOfWeek(getToday())) }; await saveToStorage('settings:user', d); onSaveSettings(d); await saveToStorage('program:overrides', {}); onSaveOverrides({}); setWeek(1); setSheet(null); };
 
   const isCur = w === cur, rel = w === cur ? 'This week' : w < cur ? 'Past week' : 'Upcoming';
   const sl = scopeLabels(routine);
@@ -76,16 +89,18 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
 
     {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} />}
     {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus} onAimsChange={saveAims}
-      editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
+      editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { snapNow('Before saving changes'); onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setShape('plan'); }} />
       <MenuRow title="Balance" sub="Sets a week per muscle, and how to fix gaps" onClick={() => { setSheet(null); setFixGrp(null); setShape('balance'); }} />
       <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => { setSheet(null); setShape('focus'); }} />
+      <MenuRow title="Saved programs" sub="Favorites and automatic copies you can go back to" onClick={() => setSheet('saved')} />
       <MenuRow title="Equipment" sub="What you have available, in Settings" onClick={() => { setSheet(null); onOpenSettings && onOpenSettings(); }} />
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}
       <MenuRow title="New program" sub="Restart the week count at Week 1" danger onClick={() => setSheet('newprogram')} />
     </Sheet>}
+    {sheet === 'saved' && <SavedPrograms list={saved} settings={settings} onClose={() => setSheet(null)} onSaveCurrent={saveCurrentFav} onStar={(id, n) => persist(starExisting(savedRef.current, id, n))} onRename={(id, n) => persist(renameSnap(savedRef.current, id, n))} onDelete={id => persist(removeSnap(savedRef.current, id))} onLoad={loadSaved} />}
     {(sheet === 'routine' || sheet === 'newprogram') && <Sheet title={sheet === 'routine' ? 'Switch to Routine mode?' : 'Start a new program?'} onClose={() => setSheet(null)}>
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 16 }}>{sheet === 'routine' ? 'You stop following the phased program and repeat your exercises and cardio week after week. You can start a new program any time.' : 'This resets your week count to Week 1, starting this week. Your logged history stays exactly as it is.'}</div>
       <div style={{ display: 'flex', gap: 8 }}>
