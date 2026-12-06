@@ -24,6 +24,24 @@ function Track({ row, max }) {
   </div>;
 }
 
+// The same bars as the Balance list, read-only (the setup wizard preview uses it): sets a week against the aim box, worst first.
+export function BalanceBars({ rows, testId }) {
+  const max = Math.max(28, ...rows.map(r => r.value + 2), ...rows.map(r => r.aim[1] + 2));
+  return <div data-testid={testId}>
+    <div style={{ fontSize: 11, color: theme.sub, marginBottom: 6 }}>{'Sets per week, counting indirect work at half. Green box = your aim.'}</div>
+    {sortRows(rows).map(r => { const c = statusColor(r.status);
+      return <div key={r.name} data-testid="wizard-bar-row" style={{ padding: '9px 0', borderBottom: `1px solid ${theme.border}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: theme.text }}>{r.name}</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 12, color: theme.sub }}>{r.value + ' sets'}</span>
+          <span style={{ fontSize: 11, fontWeight: 800, color: c, minWidth: 64, textAlign: 'right' }}>{(r.status === STATUS.behind ? '▼ ' : r.status === STATUS.above ? '▲ ' : '') + r.status}</span>
+        </div>
+        <Track row={r} max={max} />
+        <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{'aim ' + r.aim[0] + '–' + r.aim[1]}</div>
+      </div>; })}
+  </div>;
+}
+
 // Balance: how many sets a week each muscle gets against its aim. Tap a Behind muscle to Fix it with specific exercises.
 export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd, onReview, startGroup, onFocus }) {
   const focus = normalizeFocus(settings.focus), { days, overrides } = draft, dp = draft.phases;
