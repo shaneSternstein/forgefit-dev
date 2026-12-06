@@ -18,6 +18,9 @@ export const theme = {
 export const CATEGORY_COLORS = {
     push: theme.push,
     pull: theme.pull,
-    legs: theme.legs
+    legs: theme.legs,
+    upper: theme.pull,
+    lower: theme.legs,
+    full: theme.phase
   };
 

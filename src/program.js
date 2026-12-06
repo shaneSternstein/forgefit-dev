@@ -1,5 +1,5 @@
 // v15 Program board: pure logic (week/day views, scoped day edits, coaching line, balance line). No React here.
-import { addDays, toDateKey, parseDateKey, getToday, getWeekAndDay, startOfWeek, phaseKey, resolveExercises, resolveCardio, isRoutineMode, makeRoutinePhase, phaseForWeek, totalWeeks } from './utils.js';
+import { addDays, toDateKey, parseDateKey, getToday, getWeekAndDay, startOfWeek, phaseKey, resolveExercises, resolveCardio, isRoutineMode, makeRoutinePhase, phaseForWeek, totalWeeks, isRestEntry } from './utils.js';
 import { CATEGORY_COLORS } from './theme.js';
 import { normalizeFocus } from './focus.js';
 import { weeklyRows, STATUS } from './bands.js';
@@ -16,7 +16,7 @@ export function dayCard(ctx, w, i) {
   const base = days[i] || { type: 'rest', label: 'Rest' }, ph = phaseOfWeek(w, phases, settings), pk = phaseKey(ph);
   const ovr = overrides && overrides[key], session = sessions && sessions[key], logged = !!(session && session.finished);
   const shown = logged ? session : (ovr && ovr.label ? ovr : base);
-  const rest = !days[i];
+  const rest = !days[i] || isRestEntry(days[i]);
   const exercises = rest ? [] : (ovr && ovr.exercises ? ovr.exercises : resolveExercises(base, pk));
   const cardio = ovr && 'cardio' in ovr ? ovr.cardio : resolveCardio(base, pk);
   return { i, name: DAY_NAMES[i], date, key, base, rest, logged, session, exercises, cardio, phase: ph, phaseKey: pk, hasOverride: !!(ovr && (ovr.exercises || 'cardio' in ovr)),

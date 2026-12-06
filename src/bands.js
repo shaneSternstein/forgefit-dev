@@ -6,7 +6,7 @@ import { MUSCLE_TIERS } from './muscleWeights.js';
 import { FULL_LIBRARY, enabledEquipment, canon } from './library.js';
 import { profileFor, exerciseIndex, ffBalance, primaryGroup } from './balance.js';
 import { dialOf, FOCUS_GROUPS } from './focus.js';
-import { dayTypeFor, suggestable } from './recommend.js';
+import { dayTypeFor, suggestable, DAY_TYPES, dayAccepts } from './recommend.js';
 import { phaseKey, resolveExercises } from './utils.js';
 
 // Default Normal aim per muscle, in weekly sets (fractional counting). Low and High are derived from it. Adjustable in Focus (settings.aims).
@@ -52,7 +52,7 @@ export function suggest(opts) {
   const cur = {}; rows.forEach(r => { cur[r.name] = r.value; });
   const aimBy = {}; rows.forEach(r => { aimBy[r.name] = r.aim; });
   const index = exerciseIndex(days, overrides), eq = enabledEquipment(settings), p0 = targets[0];
-  const slots = []; days.forEach((day, d) => { if (d < 6 && day && ['push', 'pull', 'legs'].includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
+  const slots = []; days.forEach((day, d) => { if (d < 6 && day && DAY_TYPES.includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
   const have = new Set(); slots.forEach(s => s.lists[0].forEach(e => have.add(canon(e.name))));
   const sessionOf = (slot, extra) => { const tot = {}; slot.lists[0].forEach(e => { const v = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0; FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; }); }); return tot; };
   const sess = slots.map(s => sessionOf(s));
@@ -77,7 +77,7 @@ export function suggest(opts) {
   });
   const out = [];
   cands.forEach(c => {
-    const ok = slots.filter(s => c.type === 'any' || s.day.type === c.type); if (!ok.length) return;
+    const ok = slots.filter(s => dayAccepts(s.day.type, c.type)); if (!ok.length) return;
     const best = ok.map(s => ({ s, over: (sess[slots.indexOf(s)][target] || 0) + c.vec[target] > SESSION_MAX ? 1 : 0, have: sess[slots.indexOf(s)][target] || 0 })).sort((a, b) => a.over - b.over || a.have - b.have || a.s.d - b.s.d)[0].s;
     const sc = score(c.vec); if (sc == null) return;
     out.push({ kind: 'add', score: sc, name: c.x.name, equip: c.x.equip, sets: c.n, reps: c.x.reps, note: c.x.note || '', libId: c.x.id, dayIdx: best.d, dayLabel: best.day.label, phases: targets, from: cur[target], to: r1(cur[target] + c.vec[target]), effects: fxOf(c.vec), worked: FOCUS_GROUPS.filter(g => c.gv[g] >= 0.3) });
@@ -114,7 +114,7 @@ export function trim(opts) {
   const cur = {}, aimBy = {}; rows.forEach(r => { cur[r.name] = r.value; aimBy[r.name] = r.aim; });
   const index = exerciseIndex(days, overrides), out = [];
   days.forEach((day, d) => {
-    if (d >= 6 || !day || !['push', 'pull', 'legs'].includes(day.type)) return;
+    if (d >= 6 || !day || !DAY_TYPES.includes(day.type)) return;
     resolveExercises(day, phaseKey(phases[targets[0]])).forEach(e => {
       const gv = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0, per = gv[target]; if (!n || per * n < 0.5) return;
       const opt = (kind, k) => { const delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = -gv[g] * k; }); return { kind, delta, k }; };

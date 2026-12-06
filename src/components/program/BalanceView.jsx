@@ -5,7 +5,7 @@ import { scopeRange } from '../../program.js';
 import { normalizeFocus } from '../../focus.js';
 import { FULL_LIBRARY, enabledEquipment } from '../../library.js';
 import { primaryGroup, profileFor } from '../../balance.js';
-import { dayTypeFor } from '../../recommend.js';
+import { dayTypeFor, DAY_TYPES, dayAccepts } from '../../recommend.js';
 import { PhaseChips } from './PhaseChips.jsx';
 import { statusColor } from './BalanceRibbon.jsx';
 
@@ -38,7 +38,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
   const cards = React.useMemo(() => grp && rows ? (trimming ? trim : suggest)({ settings, days, overrides, phases: dp, focus, range, targets: rg.targets, target: grp }) : [], [grp, trimming, settings, days, overrides, dp, sc, routine]);
   const addedNames = added.map(a => a.name);
   const fresh = cards.filter(c => !dismissed.includes(c.name) && !addedNames.includes(c.name)), shown = fresh.slice(0, count);
-  const trainDays = days.map((d, i) => ({ d, i })).filter(x => x.i < 6 && x.d && ['push', 'pull', 'legs'].includes(x.d.type));
+  const trainDays = days.map((d, i) => ({ d, i })).filter(x => x.i < 6 && x.d && DAY_TYPES.includes(x.d.type));
   const dayOf = c => dayFor[c.name] != null ? dayFor[c.name] : c.dayIdx;
   const add = c => {
     const idx = c.kind === 'add' ? dayOf(c) : c.dayIdx, lbl = days[idx] ? days[idx].label : c.dayLabel;
@@ -48,7 +48,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
   const lib = React.useMemo(() => !browse || !grp ? [] : FULL_LIBRARY.filter(x => eq.has(x.equip) && primaryGroup(x) === grp && (!q || x.name.toLowerCase().includes(q.toLowerCase()))), [browse, grp, q, settings]);
   const addLib = x => {
     let idx = Number(bday);
-    if (idx < 0) { const t = dayTypeFor(x, profileFor(x.id, {}, x.name)), hit = trainDays.find(y => t === 'any' || y.d.type === t) || trainDays[0]; idx = hit ? hit.i : 0; }
+    if (idx < 0) { const t = dayTypeFor(x, profileFor(x.id, {}, x.name)), hit = trainDays.find(y => dayAccepts(y.d.type, t)) || trainDays[0]; idx = hit ? hit.i : 0; }
     const c = { kind: 'add', name: x.name, equip: x.equip, sets: Math.max(2, Math.min(5, Number(x.sets) || 3)), reps: x.reps, note: x.note || '', libId: x.id, dayIdx: idx, dayLabel: days[idx] ? days[idx].label : '', phases: rg.targets };
     onAdd([c]); setAdded(l => [...l, c]);
   };

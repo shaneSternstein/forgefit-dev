@@ -96,7 +96,7 @@ export function App() {
   }, [keepAwake]);
 
   if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui,sans-serif' }}><div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
-  if (!settings) return <Onboarding onComplete={setSettings} />;
+  if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setSettings(s); }} />;
 
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: 'system-ui,sans-serif', width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(13,13,15,0.95)', borderBottom: `1px solid ${theme.border}`, backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56 }}>

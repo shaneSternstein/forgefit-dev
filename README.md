@@ -17,6 +17,7 @@ src/
   components/
     ui.jsx                    Icon, Badge, PrimaryButton, Card, Label,
                                Divider, DurationInput, StatRow
+    log/                        v14 Log tab pieces (see v14 below)
     SettingsModal.jsx
     Onboarding.jsx
     ExercisePicker.jsx         + ExerciseListItem
@@ -27,8 +28,7 @@ src/
     CardioCard.jsx             Progress-tab cardio distance chart
     StatsCard.jsx               Progress-tab stats row
   screens/
-    HomeScreen.jsx
-    SessionsScreen.jsx
+    LogScreen.jsx               v14 workout screen (replaces Home and Sessions)
     ProgramEditor.jsx           Full program/routine editor (biggest file)
     ProgramScreen.jsx
     ProgressScreen.jsx
@@ -85,3 +85,22 @@ No behavior changed. This was a structural cleanup only.
 ## v13 additions (library import, target groups)
 - `src/library.js` (merged library, canonical names, equipment), `src/importedLibrary.js` (generated), `tools/` (importer, source data, review CSV).
 - Tests: `tests/library.test.js`, `tests/library.e2e.py`.
+
+## v14 additions (Log tab)
+- Tabs are Log, Program, Progress; the app opens on Log. `HomeScreen`, `SessionsScreen` and `MusclesToday` are gone (their content moves in v15/v16; the muscles line is in the recap).
+- `src/log.js` pure logic (timed/carry kinds from the rep target, last performance, ghost numbers, progression hint, weight jump, PRs/volume, swap candidates, day plan). `src/screens/LogScreen.jsx`. `src/components/log/`: `SetRow` (check, swipe-delete), `Docks` (rest and hold docks), `Sheets` (exercise menu, swap, jump, history, note, set menu), `CardioSheet`, `Recap` (recap sheet and the minimal workout page), `RestDay`, `Sheet`.
+- `isWorkSet` (utils.js): a done set that is not a warm-up; used by stats, balance and Progress so warm-ups never count.
+- Rest timer lives in `App.jsx` as an end-time clock; optional Screen Wake Lock setting.
+- Tests: `tests/log.test.js` (logic), `tests/log.e2e.py` (Playwright, mocked clock). `tests/program-focus.e2e.py` now checks the Log tab.
+- v14.1: measured dock height, Rest button, Remove from today/program, Set all weights, clearer hint card plus trend marks, week arrows + Today chip (see HANDOFF.md).
+- v15 (part 1): Program board, day sheet, scope toast + Undo, All weeks, menu. `src/program.js`, `src/screens/ProgramScreen.jsx`, `src/components/program/`. The old editor stays behind the menu until v15.1.
+- v15.1: Balance sheet, Focus sheet, countdown beeps for rest and hold timers (see HANDOFF.md). The old Focus tab is removed from the editor.
+- v15.2: Back/close on Balance and Focus, day picker on Add, all light groups named, simpler Focus sheet, rest custom field starts at 30 s.
+- v15.3: Shape program page with Plan, Focus and Balance tabs (replaces the nested sheets).
+- v15.4: balance ribbon on the Plan tab (live), day sheet and Program board.
+- v15.5: exercise picker filters use the ten Balance groups.
+- v15.6: Balance in weekly sets vs aim ranges, per-muscle Fix cards that edit the Plan draft, radar shown by default in Focus.
+- v15.7: Fix opens the Balance list, Trim for Above muscles, muscles shown per exercise in Plan, session note lists every heavy muscle.
+- v15.8: per-muscle aim ranges, editable in Focus.
+- v15.9: Saved programs (favorites, automatic copies, preview, load).
+- v15.10: First-time setup wizard (goal, focus, days, equipment, preview), "Run setup again", ?fresh=1 test mode.

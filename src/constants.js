@@ -1026,7 +1026,11 @@ export const COLOR_PALETTE = [{
     value: "#64748B"
   }];
 
-export const STORAGE_PREFIX = "forgefit:";
+// Add ?fresh=1 (or #fresh) to the address to run against a separate, empty store ("forgefit-test:") so the first-run wizard shows and your real data is untouched.
+// ?fresh=reset (or #fresh-reset) also empties that test store first.
+const FRESH = typeof location !== "undefined" ? (location.search + location.hash) : "";
+export const STORAGE_PREFIX = /fresh/.test(FRESH) ? "forgefit-test:" : "forgefit:";
+if (/fresh[=-]?reset/.test(FRESH)) { try { Object.keys(localStorage).filter(k => k.startsWith("forgefit-test:")).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 
 export const PHASE_SUMMARIES = DEFAULT_PHASES.map(e => ({
     id: e.id,
