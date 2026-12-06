@@ -89,7 +89,7 @@ export const getWeekAndDay = (e, t) => {
     let l = Math.floor((t - e) / 864e5);
     return {
       weekNum: Math.floor(l / 7) + 1,
-      dayIndex: l % 7
+      dayIndex: (l % 7 + 7) % 7
     };
   };
 

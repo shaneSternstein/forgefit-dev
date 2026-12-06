@@ -76,10 +76,6 @@ export function weekInfo(monday, ctx) {
   for (let i = 0; i < 7; i++) {
     const d = addDays(monday, i), dk = toDateKey(d);
     if (dk < sk) { days.push({ dk, type: null, state: 'before' }); continue; }
-    if (dk < settings.startDate) { // before this program: what was logged counts, nothing is expected
-      if (sessionDone(sessions, dk)) { planned++; done++; days.push({ dk, type: sessions[dk].type || null, state: 'done', label: sessions[dk].label }); } else days.push({ dk, type: null, state: 'rest' });
-      continue;
-    }
     const p = dayPlan(d, ctx), has = !!(p.day && p.exercises.length), did = sessionDone(sessions, dk);
     const pz = inPause(settings, dk);
     if (pz && !did) { paused++; days.push({ dk, type: has ? p.day.type : null, state: 'paused', label: p.day && p.day.label }); continue; }

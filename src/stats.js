@@ -11,7 +11,6 @@ export function ffDayStatus(dt, e, n, ov, t, l, ph) {
   let logged = !!t[dk] || !!l[dk];
   if (logged) return "active";
   if (e.pause && e.pause.from && dk >= e.pause.from && (!e.pause.to || dk <= e.pause.to)) return "rest";
-  if (dk < e.startDate) return "rest"; // before this program began: only what was logged counts
   let {
       weekNum: wn,
       dayIndex: di
