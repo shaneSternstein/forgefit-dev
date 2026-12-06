@@ -7,10 +7,10 @@ import { ConsistencyCard, MilestoneCard, Bar } from './Consistency.jsx';
 import { addDays, toDateKey, getToday, parseDateKey, formatWeekdayShort } from '../../utils.js';
 import { cardioTotals, allPRs, estMax, sessionDone } from '../../progress.js';
 
-const BLUE = '#E8E8EA';
 // One muscle: sets done (solid) and still planned (hatched) on a track, with the aim range behind them.
 function Row({ r, scale, onClick }) {
   const pct = v => v / scale * 100, tag = r.status === 'short' ? 'Short ' + r.short : r.status === 'above' ? 'Above' : 'On aim', col = r.status === 'on' ? theme.text : r.status === 'above' ? theme.gold : theme.accent;
+  const BLUE = r.status === 'on' ? '#E8E8EA' : r.status === 'above' ? theme.gold : theme.accent;
   return <button data-testid="balance-row" onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
     <span style={{ width: 70, fontSize: 12, color: theme.text }}>{r.name}</span>
     <div style={{ position: 'relative', flex: 1, height: 9, borderRadius: 5, background: theme.raised, overflow: 'hidden' }}>
@@ -27,7 +27,7 @@ export function WeekBalance({ proj, onDrill, onProgram }) {
   const scale = Math.max(12, ...proj.rows.map(r => Math.max(r.total, r.aim[1]))) * 1.08, gaps = proj.rows.filter(r => r.status === 'short'), unp = gaps.filter(r => r.unplanned);
   return <Card data-testid="week-balance">
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><span style={{ fontSize: 13, fontWeight: 800, color: theme.text }}>{'Balance this week'}</span><span style={{ fontSize: 11, color: theme.sub }}>{'Focus: ' + proj.focus}</span></div>
-    <div style={{ fontSize: 10, color: theme.sub, margin: '4px 0 6px' }}><span style={{ color: BLUE }}>{'■'}</span>{' done  '}<span style={{ color: BLUE + '88' }}>{'▨'}</span>{' still planned  '}<span style={{ color: theme.sub }}>{'▮'}</span>{' weekly aim'}</div>
+    <div style={{ fontSize: 10, color: theme.sub, margin: '4px 0 6px' }}><span style={{ color: '#E8E8EA' }}>{'■'}</span>{' done  '}<span style={{ color: '#E8E8EA88' }}>{'▨'}</span>{' still planned  '}<span style={{ color: theme.sub }}>{'▮'}</span>{' weekly aim'}</div>
     {proj.rows.map(r => <Row key={r.name} r={r} scale={scale} onClick={() => onDrill(r.name)} />)}
     {gaps.length > 0 && <div data-testid="week-gap" style={{ fontSize: 12, color: theme.text, marginTop: 8, lineHeight: 1.45 }}>
       {unp.length ? (unp.length > 2 ? unp.slice(0, 2).map(r => r.name).join(', ') + ' and ' + (unp.length - 2) + ' more' : unp.map(r => r.name).join(' and ')) + ' finish the week short and nothing is planned for ' + (unp.length === 1 ? 'it' : 'them') + '. ' : gaps.map(r => r.name).slice(0, 3).join(', ') + ' finish the week short. '}

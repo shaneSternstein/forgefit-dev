@@ -23,9 +23,12 @@ export function Pills({ pills }) {
     : k === 'counted-now' ? { background: 'rgba(232,232,234,0.16)', border: `1.5px dashed ${AMBER}` }
     : { background: 'transparent', border: `1.5px dashed ${AMBER}` };
   const live = k => k === 'full' || k === 'counted' || k === 'full-now' || k === 'counted-now';
-  let rs = all.length; while (rs > 0 && live(all[rs - 1])) rs--;
-  const run = all.length - rs, ramp = heatRamp(run);
-  const heat = (k, i) => { if (i < rs || !live(k)) return null; const c = rampAt(ramp, run > 1 ? (i - rs) / (run - 1) : 1); return k === 'full' || k === 'full-now' ? { background: c, border: k === 'full' ? `1px solid ${c}` : `1.5px dashed ${AMBER}` } : { background: c + '55', border: k === 'counted' ? `1.5px solid ${c}` : `1.5px dashed ${AMBER}` }; };
+  // Every run of counted weeks gets its own gradient. The newest run warms with its length; older runs stay dim embers.
+  const runs = []; all.forEach((k, i) => { if (live(k)) { const r = runs[runs.length - 1]; if (r && r.e === i - 1) r.e = i; else runs.push({ s: i, e: i }); } });
+  const newest = runs[runs.length - 1];
+  const rampOf = r => r === newest ? heatRamp(r.e - r.s + 1) : ['#3A1A16', '#6E2A1E', '#A8341F'];
+  const ramp = newest ? heatRamp(newest.e - newest.s + 1) : heatRamp(0);
+  const heat = (k, i) => { const r = runs.find(q => i >= q.s && i <= q.e); if (!r) return null; const rp = rampOf(r), n = r.e - r.s + 1, c = rampAt(rp, n > 1 ? (i - r.s) / (n - 1) : 1); return k === 'full' || k === 'full-now' ? { background: c, border: k === 'full' ? `1px solid ${c}` : `1.5px dashed ${AMBER}` } : { background: c + '55', border: k === 'counted' ? `1.5px solid ${c}` : `1.5px dashed ${AMBER}` }; };
   const key = (c, t) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, ...c }} />{t}</span>;
   return <div data-testid="pills">
     <div style={{ display: 'flex', gap: 3, margin: '10px 0 5px' }}>{all.map((k, i) => <span key={i} data-pill={k} style={{ flex: 1, height: 22, borderRadius: 5, ...(heat(k, i) || sty(k)) }} />)}</div>

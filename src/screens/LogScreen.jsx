@@ -217,7 +217,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
           <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
         </button>;
         let n = 0;
-        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: 'none', boxShadow: `inset 0 0 0 1px ${color}77`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
+        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: 'none', boxShadow: `inset 0 0 0 1px ${theme.accent}99`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div role="button" onClick={() => setOpen(NONE)} style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: theme.text }}>{x.name}</div>
