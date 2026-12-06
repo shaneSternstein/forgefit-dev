@@ -1,8 +1,12 @@
 import React from 'react';
 import { theme } from '../theme.js';
 import { Badge, Divider, Icon, Label, PrimaryButton } from './ui.jsx';
-import { MUSCLE_GROUPS } from '../constants.js';
+import { MUSCLE_TIERS } from '../muscleWeights.js';
+import { primaryGroup } from '../balance.js';
 import { FULL_LIBRARY, enabledEquipment, canon } from '../library.js';
+
+// Same ten groups the Balance ribbon uses.
+const GROUPS = ['All', ...MUSCLE_TIERS.map(t => t[0])];
 
 export function ExerciseListItem({
   ex: e,
@@ -13,11 +17,14 @@ export function ExerciseListItem({
     Chest: theme.push,
     Back: theme.pull,
     Shoulders: theme.pelo,
-    Arms: "#06B6D4",
-    Legs: theme.legs,
-    Core: theme.phase,
-    "Full Body": theme.sub
-  }[e.muscle] || theme.muted;
+    Biceps: "#06B6D4",
+    Triceps: "#06B6D4",
+    Quads: theme.legs,
+    Hamstrings: theme.legs,
+    Glutes: theme.legs,
+    Calves: theme.legs,
+    Core: theme.phase
+  }[primaryGroup(e)] || theme.muted;
   return <div onClick={() => l(e)} style={{
       display: "flex",
       alignItems: "center",
@@ -57,7 +64,7 @@ export function ExerciseListItem({
       flexShrink: 0
     }}>{<Badge color={n} style={{
       fontSize: 8
-    }}>{e.muscle}</Badge>}{t && <span style={{
+    }}>{primaryGroup(e) || e.muscle}</Badge>}{t && <span style={{
       fontSize: 8,
       color: theme.legs
     }}>{"✓ In program"}</span>}</div>}</div>;
@@ -78,7 +85,7 @@ export function ExercisePicker({
     fn = new Set((e || []).map(p => canon(p.name))),
     eq = enabledEquipment(settings),
     m = FULL_LIBRARY.filter(p => {
-      let h = o === "All" || p.muscle === o,
+      let h = o === "All" || primaryGroup(p) === o,
         E = !i || p.name.toLowerCase().includes(i.toLowerCase()) || p.equip.toLowerCase().includes(i.toLowerCase());
       return h && E && (!myEq || eq.has(p.equip));
     }),
@@ -158,7 +165,7 @@ export function ExercisePicker({
       paddingBottom: 10,
       scrollbarWidth: "none",
       WebkitOverflowScrolling: "touch"
-    }}>{MUSCLE_GROUPS.map(p => <button key={p} onClick={() => c(p)} style={{
+    }}>{GROUPS.map(p => <button key={p} onClick={() => c(p)} style={{
       flexShrink: 0,
       padding: "5px 12px",
       borderRadius: 20,

@@ -44,6 +44,15 @@ export function exerciseIndex(days, overrides) {
   return map;
 }
 
+// The balance group an exercise works most (one of the ten MUSCLE_TIERS groups), or null when it has no profile. Cached by id and name.
+const PRIMARY = new Map();
+export function primaryGroup(x) {
+  const k = x.id + '|' + x.name; if (PRIMARY.has(k)) return PRIMARY.get(k);
+  const pr = profileFor(x.id, {}, x.name); let best = null, bv = 0;
+  if (pr && pr.w) MUSCLE_TIERS.forEach(([g, cols]) => { const v = cols.reduce((a, c) => a + (pr.w[c] || 0), 0); if (v > bv) { bv = v; best = g; } });
+  PRIMARY.set(k, best); return best;
+}
+
 export function profileFor(exId, index, nameHint) {
   const direct = byId[exId]; if (direct) return { g: direct.g, w: direct.w, approx: false, name: direct.n };
   const name = nameHint || (index[exId] && index[exId].name) || '';
