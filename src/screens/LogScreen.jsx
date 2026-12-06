@@ -14,6 +14,7 @@ import { consistency, milestones } from '../progress.js';
 import { StreakBlock } from '../components/progress/Consistency.jsx';
 import { RestDay } from '../components/log/RestDay.jsx';
 import { Sheet } from '../components/log/Sheet.jsx';
+import { BackupNudge } from '../components/BackupNudge.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, parseBand, progressionHint, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
 
 export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
@@ -194,6 +195,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     </div>
 
     <div style={{ padding: '6px 16px 0' }}>
+      <BackupNudge />
       {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
 
       {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.steel, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>

@@ -6,7 +6,7 @@ import { EQUIPMENT_TYPES } from '../constants.js';
 import { JUMP_CHOICES, defaultJump, fmtNum } from '../log.js';
 import { enabledEquipment } from '../library.js';
 import { BackupSheet } from './BackupSheet.jsx';
-import { stashUndo } from '../backup.js';
+import { stashUndo, getMeta, daysSince } from '../backup.js';
 
 const Group = ({ label, children }) => <div style={{ marginTop: 18 }}><Label style={{ margin: '0 2px 6px' }}>{label}</Label><div style={{ background: theme.steel, borderRadius: 10, padding: '0 14px' }}>{children}</div></div>;
 const Row = ({ title, sub, first, children, col }) => <div style={{ display: 'flex', flexDirection: col ? 'column' : 'row', alignItems: col ? 'stretch' : 'center', gap: col ? 10 : 12, padding: '13px 0', borderTop: first ? 'none' : `1px solid ${theme.border}` }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}</div>{children}</div>;
@@ -93,7 +93,7 @@ export function SettingsModal({
 
       <PrimaryButton onClick={h} style={{ marginTop: 18 }}>{"Save Changes"}</PrimaryButton>
 
-      <button data-testid="open-backup" onClick={() => setBk(true)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: theme.steel, border: "none", borderRadius: 10, padding: "14px", marginTop: 14, color: theme.text, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"Backup & export"}<Icon name="chevron-right" size={16} color={theme.muted} /></button>
+      <button data-testid="open-backup" onClick={() => setBk(true)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: theme.steel, border: "none", borderRadius: 10, padding: "14px", marginTop: 14, color: theme.text, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}><span>{"Backup & export"}<span data-testid="backup-age" style={{ display: "block", fontSize: 11, fontWeight: 400, marginTop: 2, color: (daysSince(getMeta().lastFileBackup) === null || daysSince(getMeta().lastFileBackup) >= 7) ? theme.accent : theme.sub }}>{daysSince(getMeta().lastFileBackup) === null ? "No backup yet" : daysSince(getMeta().lastFileBackup) <= 0 ? "Last backup: today" : "Last backup: " + daysSince(getMeta().lastFileBackup) + " days ago"}</span></span><Icon name="chevron-right" size={16} color={theme.muted} /></button>
 
       <div style={{ marginTop: 10 }}>{b ? <div style={{ background: theme.steel, boxShadow: `inset 0 0 0 1px ${theme.accent}88`, borderRadius: 10, padding: 14, textAlign: "center" }}>
         <div style={{ fontSize: 13, color: theme.text, marginBottom: 10 }}>{"This will erase all sessions, rides, and settings. Are you sure?"}</div>
