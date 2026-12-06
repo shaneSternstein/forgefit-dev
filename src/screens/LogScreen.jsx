@@ -11,7 +11,7 @@ import { ExerciseMenu, SwapSheet, JumpSheet, HistorySheet, NoteSheet, SetMenu, R
 import { CardioSheet } from '../components/log/CardioSheet.jsx';
 import { RecapSheet, WorkoutPage, coveredLine } from '../components/log/Recap.jsx';
 import { consistency, milestones } from '../progress.js';
-import { StreakChip, StreakBlock } from '../components/progress/Consistency.jsx';
+import { StreakBlock } from '../components/progress/Consistency.jsx';
 import { RestDay } from '../components/log/RestDay.jsx';
 import { Sheet } from '../components/log/Sheet.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, parseBand, progressionHint, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
@@ -171,7 +171,6 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         <div data-testid="log-title" style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
         <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest'}</div>
       </div>
-      {isToday && <StreakChip cons={cons} onClick={onOpenProgress} />}
       <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.sub} /></button>
     </div>
 
