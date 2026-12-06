@@ -228,3 +228,8 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - UI: `components/log/MoveSheet.jsx` (modes move and pull = Train today), Move chip next to Today on Log, Train today on rest days, Undo toast, Move session row in the Program day sheet. Started, finished and past days cannot take part.
 - Tests: `tests/move.test.js`, `tests/move.e2e.py`.
 - Setup wizard, "Your starting plan": each training day has a Move button (sheet of the seven weekdays, rest day takes it, training day swaps). Uses `swapTemplate` from `move.js`; moves are kept on top of `generatePlan` and cleared if you go Back. Test: `tests/wizard.e2e.py`.
+
+## History survives a new program (v18.11)
+- Bug: New program / Run setup again set `startDate` to this week, and streaks, consistency and the "All" ranges only counted from `startDate`, so earlier history looked lost (data was never deleted).
+- Fix: `sinceOf(settings, sessions, rides)` in utils.js = Monday of the earliest of startDate, `settings.since`, first logged workout or ride. App passes a derived `view` settings (with `since`) to every screen; `startDate` still drives week numbers and phases. Days before `startDate` count only if logged, gaps are rest (nothing expected, no streak break); weeks before it count when they hold logged sessions.
+- "Run setup again" now asks to confirm on Replace my program; New program confirm text updated. Tests in `tests/move.test.js` and `tests/wizard.e2e.py`.

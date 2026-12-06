@@ -43,7 +43,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const hasTodayList = !!(overrides[key] && overrides[key].exercises);
   const list = finished && saved && saved.list && !hasTodayList ? saved.list : plan.exercises;
   const sig = listSig(list), exSets = dr.exSets || {}, skipped = dr.skipped || {};
-  const startBound = toDateKey(startOfWeek(parseDateKey(settings.startDate)));
+  const startBound = toDateKey(startOfWeek(parseDateKey(settings.since || settings.startDate)));
 
   const patch = fn => setDraft(prev => { const cur = prev[key] || {}, nx = fn(cur); return nx === cur ? prev : { ...prev, [key]: nx }; });
   // Make sure every exercise on the list has sets (built from last time's warm-ups and the plan; numbers stay empty, ghosts show them).

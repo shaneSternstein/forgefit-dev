@@ -95,6 +95,12 @@ export const getWeekAndDay = (e, t) => {
 
 // A day entry that is a rest day: type 'rest' with nothing planned (the wizard writes these between training days).
 export const isRestEntry = d => !!d && d.type === 'rest' && !(Array.isArray(d.exercises) ? d.exercises.length : Object.values(d.exercises || {}).some(l => l && l.length));
+// History start: the earliest of the program start, an explicit `since`, and the first logged workout or ride, so a new program never hides earlier history or ends a streak.
+export const sinceOf = (settings, sessions, rides) => {
+  let m = settings.startDate; if (settings.since && settings.since < m) m = settings.since;
+  [sessions, rides].forEach(o => Object.keys(o || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k < m) m = k; }));
+  const d = parseDateKey(m), dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return toDateKey(d);
+};
 export const dayAt = (e, t) => e >= 0 && e <= 6 && !isRestEntry(t[e]) ? t[e] : null;
 
 export const loadFromStorage = async e => {

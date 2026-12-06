@@ -71,11 +71,15 @@ export const inPause = (settings, dk) => { const p = settings && settings.pause;
 
 // One week (Monday date): planned lifting days, sessions done, status.
 export function weekInfo(monday, ctx) {
-  const { settings, sessions } = ctx, today = toDateKey(getToday()), mk = toDateKey(monday), sk = settings.startDate;
+  const { settings, sessions } = ctx, today = toDateKey(getToday()), mk = toDateKey(monday), sk = settings.since || settings.startDate;
   const days = []; let planned = 0, done = 0, left = 0, paused = 0;
   for (let i = 0; i < 7; i++) {
     const d = addDays(monday, i), dk = toDateKey(d);
     if (dk < sk) { days.push({ dk, type: null, state: 'before' }); continue; }
+    if (dk < settings.startDate) { // before this program: what was logged counts, nothing is expected
+      if (sessionDone(sessions, dk)) { planned++; done++; days.push({ dk, type: sessions[dk].type || null, state: 'done', label: sessions[dk].label }); } else days.push({ dk, type: null, state: 'rest' });
+      continue;
+    }
     const p = dayPlan(d, ctx), has = !!(p.day && p.exercises.length), did = sessionDone(sessions, dk);
     const pz = inPause(settings, dk);
     if (pz && !did) { paused++; days.push({ dk, type: has ? p.day.type : null, state: 'paused', label: p.day && p.day.label }); continue; }
@@ -92,7 +96,7 @@ export function weekInfo(monday, ctx) {
 
 // Streaks, the last 16 weeks and the week's status. The week streak counts the current week as soon as it counts.
 export function consistency(ctx) {
-  const { settings, days, overrides, sessions, rides, phases } = ctx, today = getToday(), sw = startOfWeek(parseDateKey(settings.startDate)), cur = startOfWeek(today);
+  const { settings, days, overrides, sessions, rides, phases } = ctx, today = getToday(), sw = startOfWeek(parseDateKey(settings.since || settings.startDate)), cur = startOfWeek(today);
   const weeks = []; for (let w = cur; toDateKey(w) >= toDateKey(sw); w = addDays(w, -7)) weeks.unshift(weekInfo(w, ctx));
   let run = 0, best = 0, curRun = 0;
   weeks.forEach(w => { if (w.skipped) return; if (w.counted) { run++; best = Math.max(best, run); } else if (!w.current) run = 0; });

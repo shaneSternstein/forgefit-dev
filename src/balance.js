@@ -68,7 +68,7 @@ export function ffPeriodRange(period, off, e) {
   else if (period === '1M') start = addDays(startOfWeek(today), -21), today = addDays(start, 27);
   else if (period === '3M') start = new Date(today.getFullYear(), today.getMonth() - 2, 1);
   else if (period === '1Y') start = new Date(today.getFullYear(), today.getMonth() - 11, 1);
-  else start = parseDateKey(e.startDate), today = rt;
+  else start = parseDateKey(e.since || e.startDate), today = rt;
   return { start, end: today };
 }
 

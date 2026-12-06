@@ -1,6 +1,6 @@
 import React from 'react';
 import { DEFAULT_PROGRAM_DAYS, PHASE_SUMMARIES } from './constants.js';
-import { loadFromStorage, saveToStorage, getToday } from './utils.js';
+import { loadFromStorage, saveToStorage, getToday, sinceOf } from './utils.js';
 import { theme } from './theme.js';
 import { Onboarding } from './components/Onboarding.jsx';
 import { Icon } from './components/ui.jsx';
@@ -50,6 +50,7 @@ export function App() {
   const saveNotes = async n => { setNotes(n); await saveToStorage('data:exerciseNotes', n); };
   const saveSession = async (k, v) => { const n = { ...sessions, [k]: v }; setSessions(n); await saveToStorage('data:sessions', n); };
   const saveRide = async (k, v) => { const n = { ...rides, [k]: v }; setRides(n); await saveToStorage('data:rides', n); };
+  const view = React.useMemo(() => settings ? { ...settings, since: sinceOf(settings, sessions, rides) } : settings, [settings, sessions, rides]);
   const saveSettings = async s => { setSettings(s); await saveToStorage('settings:user', s); };
   const saveDays = async d => { setDays(d); await saveToStorage('program:days', d); };
   const saveOverrides = async o => { setOverrides(o); await saveToStorage('program:overrides', o); };
@@ -109,9 +110,9 @@ export function App() {
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
-      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
-      {tab === 'program' && <ProgramScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
-      {tab === 'progress' && <ProgressScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} />}
+      {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
+      {tab === 'program' && <ProgramScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
+      {tab === 'progress' && <ProgressScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
@@ -121,7 +122,7 @@ export function App() {
         <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
       </button>; })}
     </div>
-    {showSettings && <SettingsModal settings={settings} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
-    {welcome && <Welcome settings={settings} cons={consistency({ settings, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
+    {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
+    {welcome && <Welcome settings={view} cons={consistency({ settings: view, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings: view, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;
 }
