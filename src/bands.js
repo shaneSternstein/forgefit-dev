@@ -93,3 +93,38 @@ export function suggest(opts) {
   final.forEach(a => { if (a.kind === 'replace') { a.replaceIds = {}; targets.forEach((p, ti) => { const hit = a._slot.lists[ti].find(q => canon(q.name) === canon(a.replaceName)); if (hit) a.replaceIds[p] = hit.id; }); } delete a._slot; delete a._e; });
   return final;
 }
+
+// Which groups one exercise works, as weekly sets from this exercise: [{ group, sets }] (0.5 or more), biggest first.
+export function exerciseGroups(x) {
+  const v = groupVec(profileFor(x.id, {}, x.name)), n = Number(x.sets) || 0;
+  return FOCUS_GROUPS.map(g => ({ group: g, sets: r1(v[g] * n) })).filter(o => o.sets >= 0.5).sort((a, b) => b.sets - a.sets);
+}
+
+// Ways to bring an Above muscle down: drop one set of, or remove, exercises that work it. opts as for suggest().
+// Returns cards { kind:'sets'|'remove', name, equip, sets, newSets, dayIdx, dayLabel, phases, replaceIds, from, to, effects }.
+export function trim(opts) {
+  const { settings, days, overrides, phases, focus, range, targets, target } = opts, rows = weeklyRows(settings, days, overrides, phases, focus, range);
+  if (!rows || !FOCUS_GROUPS.includes(target)) return [];
+  const cur = {}, aimBy = {}; rows.forEach(r => { cur[r.name] = r.value; aimBy[r.name] = r.aim; });
+  const index = exerciseIndex(days, overrides), out = [];
+  days.forEach((day, d) => {
+    if (d >= 6 || !day || !['push', 'pull', 'legs'].includes(day.type)) return;
+    resolveExercises(day, phaseKey(phases[targets[0]])).forEach(e => {
+      const gv = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0, per = gv[target]; if (!n || per * n < 0.5) return;
+      const opt = (kind, k) => { const delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = -gv[g] * k; }); return { kind, delta, k }; };
+      const options = [...(n > 1 ? [opt('sets', 1)] : []), opt('remove', n)];
+      let best = null;
+      options.forEach(o => {
+        const to = cur[target] + o.delta[target]; let sc = -Math.abs(to - aimBy[target][1]) - (to < aimBy[target][0] ? 2 * (aimBy[target][0] - to) : 0);
+        FOCUS_GROUPS.forEach(g => { if (g === target) return; const b0 = cur[g], b1 = b0 + o.delta[g]; if (statusOf(b0, aimBy[g]) !== STATUS.behind && statusOf(b1, aimBy[g]) === STATUS.behind) sc -= 3; else if (statusOf(b0, aimBy[g]) === STATUS.behind && o.delta[g] < -0.4) sc -= 2; });
+        if (o.kind === 'remove') sc -= 0.5;
+        if (!best || sc > best.sc) best = { ...o, sc, to };
+      });
+      if (!best) return;
+      const ids = {}; targets.forEach(p => { const hit = resolveExercises(day, phaseKey(phases[p])).find(q => canon(q.name) === canon(e.name)); if (hit) ids[p] = hit.id; });
+      const fx = FOCUS_GROUPS.filter(g => g !== target && Math.abs(best.delta[g]) >= 0.5).sort((a, b) => Math.abs(best.delta[b]) - Math.abs(best.delta[a])).slice(0, 3).map(g => ({ group: g, from: cur[g], to: r1(cur[g] + best.delta[g]), delta: r1(best.delta[g]) }));
+      out.push({ kind: best.kind, score: best.sc, name: e.name, equip: e.equip, sets: n, newSets: best.kind === 'sets' ? n - 1 : 0, reps: e.reps, dayIdx: d, dayLabel: day.label, phases: targets, replaceIds: ids, from: cur[target], to: r1(best.to), effects: fx });
+    });
+  });
+  return out.sort((a, b) => b.score - a.score).slice(0, 12);
+}

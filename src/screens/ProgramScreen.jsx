@@ -30,8 +30,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const doneDay = edit => { const card = cards[dayIdx]; setDayIdx(null); commit({ days, overrides }, card, edit, 'phase'); };
   const rescope = scope => commit(toast.snap, toast.card, toast.edit, scope, Date.now());
   const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setPlanKey(k => k + 1); setToast(null); };
-  const worst = () => { const b = (balance.rows || []).filter(r => r.status === 'Behind').sort((a, c) => a.gap - c.gap)[0]; return b ? b.name : null; };
-  const fix = () => { setFixGrp(worst()); setShape('balance'); };
+  const fix = () => { setFixGrp(null); setShape('balance'); };
   const saveFocus = f => onSaveSettings({ ...settings, focus: f });
 
   const toRoutine = async () => { const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };

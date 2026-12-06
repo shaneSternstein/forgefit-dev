@@ -55,6 +55,7 @@ export function applyRecActions(days, phases, actions, stamp) {
   actions.forEach(a => a.phases.forEach(p => {
     const key = phaseKey(phases[p]), list = out[a.dayIdx].exercises[key] || (out[a.dayIdx].exercises[key] = []);
     const id = 'custom_' + (stamp || Date.now()) + '_' + (n++);
+    if (a.kind === 'sets' || a.kind === 'remove') { n--; const i = list.findIndex(x => x.id === a.replaceIds[p]); if (i >= 0) { if (a.kind === 'remove') list.splice(i, 1); else list[i] = { ...list[i], sets: a.newSets }; } return; }
     if (a.kind === 'add') list.push({ id, name: a.name, equip: a.equip, sets: a.sets, reps: a.reps, note: a.note });
     else { const i = list.findIndex(x => x.id === a.replaceIds[p]); if (i >= 0) list[i] = { id, name: a.name, equip: a.equip, sets: list[i].sets, reps: a.reps, note: a.note }; }
   }));

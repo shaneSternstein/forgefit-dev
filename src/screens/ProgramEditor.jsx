@@ -9,7 +9,7 @@ import { DayEditorModal } from '../components/DayEditorModal.jsx';
 import { WeekDayPickerModal } from '../components/WeekDayPickerModal.jsx';
 import { normalizeFocus } from '../focus.js';
 import { applyRecActions } from '../recommend.js';
-import { sessionHeavy, SESSION_MAX } from '../bands.js';
+import { sessionHeavy, exerciseGroups, SESSION_MAX } from '../bands.js';
 
 export function ProgramEditor({
   days: e,
@@ -651,7 +651,7 @@ export function ProgramEditor({
         fontSize: 10,
         color: theme.muted,
         marginTop: 1
-      }}>{P.equip}{" · "}{P.sets}{"×"}{P.reps}</div>}</div>}{<div style={{
+      }}>{P.equip}{" · "}{P.sets}{"×"}{P.reps}</div>}{<div data-testid="ex-groups" style={{ fontSize: 10, color: theme.muted, marginTop: 1 }}>{exerciseGroups(P).slice(0, 4).map(o => o.group + " " + o.sets).join(" · ")}</div>}</div>}{<div style={{
         display: "flex",
         gap: 6,
         flexShrink: 0
@@ -690,7 +690,7 @@ export function ProgramEditor({
         fontSize: 12,
         fontFamily: "inherit",
         borderTop: BX.length > 0 ? `1px dashed ${theme.border}` : "none"
-      }}>{<Icon name={"plus"} size={15} color={theme.muted} />}{"Add Exercise"}</button>}{sessionHeavy(BX).slice(0, 1).map(hv => <div key={hv.group} data-testid="session-note" style={{ padding: "6px 12px 10px", fontSize: 11, color: theme.phase }}>{hv.group + ": " + hv.sets + " sets in one session. Gains taper past about " + SESSION_MAX + "."}</div>)}</div>}{<div style={{
+      }}>{<Icon name={"plus"} size={15} color={theme.muted} />}{"Add Exercise"}</button>}{sessionHeavy(BX).length > 0 && <div data-testid="session-note" style={{ padding: "6px 12px 10px", fontSize: 11, color: theme.phase }}>{sessionHeavy(BX).map(hv => hv.group + " " + hv.sets).join(", ") + " sets in one session. Gains taper past about " + SESSION_MAX + "."}</div>}</div>}{<div style={{
         marginTop: 8,
         background: theme.carbon,
         borderRadius: 10,
