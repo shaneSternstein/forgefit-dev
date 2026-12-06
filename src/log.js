@@ -7,6 +7,7 @@ import { FULL_LIBRARY, enabledEquipment, canon } from './library.js';
 import { addDays, toDateKey, parseDateKey, isWorkSet, getWeekAndDay, dayAt, isRoutineMode, makeRoutinePhase, phaseForWeek, phaseKey, resolveExercises, resolveCardio } from './utils.js';
 import { CATEGORY_COLORS } from './theme.js';
 
+import { findPRs } from './lifts.js';
 export { isWorkSet };
 export const workSets = arr => (arr || []).filter(isWorkSet);
 const num = v => parseFloat(v) || 0;
@@ -121,15 +122,7 @@ export function nextSetInfo(list, exSets, currentId, ghosts) {
 
 // ---- PRs, volume, recap ----
 export const topWeight = arr => Math.max(0, ...workSets(arr).map(s => num(s.weight)));
-export function findPRs(list, exSets, sessions, dateKey) {
-  const out = [];
-  list.forEach(ex => {
-    const top = topWeight(exSets[ex.id]); if (!top) return;
-    let prev = 0; Object.keys(sessions || {}).forEach(k => { if (k < dateKey) prev = Math.max(prev, topWeight(sessions[k] && sessions[k].exercises && sessions[k].exercises[ex.id])); });
-    if (top > prev) out.push({ exId: ex.id, name: ex.name, weight: top, prev, timed: exerciseKind(ex) === 'timed' });
-  });
-  return out;
-}
+export { findPRs };
 export function volumeOf(list, exSets) {
   let v = 0;
   list.forEach(ex => { if (exerciseKind(ex) !== 'loaded') return; workSets(exSets[ex.id]).forEach(s => { v += num(s.weight) * num(s.reps); }); });

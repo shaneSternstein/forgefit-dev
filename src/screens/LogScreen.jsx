@@ -10,6 +10,8 @@ import { HoldDock } from '../components/log/Docks.jsx';
 import { ExerciseMenu, SwapSheet, JumpSheet, HistorySheet, NoteSheet, SetMenu, RestSheet, SetAllSheet, RemoveSheet } from '../components/log/Sheets.jsx';
 import { CardioSheet } from '../components/log/CardioSheet.jsx';
 import { RecapSheet, WorkoutPage, coveredLine } from '../components/log/Recap.jsx';
+import { consistency, milestones } from '../progress.js';
+import { StreakChip, StreakBlock } from '../components/progress/Consistency.jsx';
 import { RestDay } from '../components/log/RestDay.jsx';
 import { Sheet } from '../components/log/Sheet.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, parseBand, progressionHint, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
@@ -19,7 +21,7 @@ const NONE = '__none';
 const navBtn = disabled => ({ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 8, padding: 8, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
 const mono = { fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted };
 
-export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, notes, onSaveNotes, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
+export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, notes, onSaveNotes, onOpenProgress, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
   const [r, setR] = React.useState(0), [open, setOpen] = React.useState(null);
   const [menu, setMenu] = React.useState(null), [sheet, setSheet] = React.useState(null), [setMenuFor, setSetMenuFor] = React.useState(null);
   const [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [cardio, setCardio] = React.useState(false);
@@ -28,6 +30,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const unit = settings.unit === 'kg' ? 'kg' : 'lbs';
   const today = getToday(), date = addDays(today, r), key = toDateKey(date), isToday = r === 0;
   const ctx = { settings, days, overrides, phases, sessions };
+  const cons = React.useMemo(() => consistency({ settings, days, overrides, phases, sessions, rides }), [settings, days, overrides, phases, sessions, rides]);
   const plan = dayPlan(date, ctx), dr = draft[key] || {}, saved = sessions[key];
   const finished = !!(dr.finished || (saved && saved.finished)), locked = finished && !dr.editing;
   // A saved workout keeps the exercise list it was logged with (later program edits do not rewrite history), unless today's list was changed on purpose.
@@ -168,6 +171,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         <div data-testid="log-title" style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
         <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest'}</div>
       </div>
+      {isToday && <StreakChip cons={cons} onClick={onOpenProgress} />}
       <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.sub} /></button>
     </div>
 
@@ -284,7 +288,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     {picker && <ExercisePicker settings={settings} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
     {custom && <ExerciseEditorModal exercise={null} onSave={e => doAdd({ ...e, id: 'custom_' + Date.now() })} onClose={() => setCustom(false)} />}
     {cardio && <CardioSheet unit={unit} planned={plan.cardio} existing={ride} onClose={() => setCardio(false)} onSave={v => { onSaveRide(key, v); setCardio(false); }} />}
-    {recap && saved !== undefined && (() => { const s = sessions[key] || { label: plan.day ? plan.day.label : '' }, l = s.list || list, ex = s.exercises || exSets; return <RecapSheet session={s} stats={recapStats(l, ex, sessions, key, s)} next={nextTime(l, ex, jumpOf)} covered={coveredFor(l, ex)} unit={unit} onView={() => { setRecap(false); setPage(key); }} onDone={() => setRecap(false)} />; })()}
+    {recap && saved !== undefined && (() => { const s = sessions[key] || { label: plan.day ? plan.day.label : '' }, l = s.list || list, ex = s.exercises || exSets; return <RecapSheet streak={<StreakBlock cons={cons} ms={milestones({ settings, days, overrides, phases, sessions, rides }, cons)} />} session={s} stats={recapStats(l, ex, sessions, key, s)} next={nextTime(l, ex, jumpOf)} covered={coveredFor(l, ex)} unit={unit} onView={() => { setRecap(false); setPage(key); }} onDone={() => setRecap(false)} />; })()}
     {pageSess && <WorkoutPage dateKey={page} session={pageSess} list={pageList} stats={recapStats(pageList, pageSess.exercises || {}, sessions, page, pageSess)} next={nextTime(pageList, pageSess.exercises || {}, jumpOf)} covered={coveredFor(pageList, pageSess.exercises || {})} unit={unit} notes={notes} onBack={() => setPage(null)} />}
   </div>;
 }

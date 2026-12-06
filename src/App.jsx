@@ -10,6 +10,7 @@ import { ProgressScreen } from './screens/ProgressScreen.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { RestDock } from './components/log/Docks.jsx';
 import { Welcome } from './components/Welcome.jsx';
+import { consistency } from './progress.js';
 import { dayPlan } from './log.js';
 import { getMeta, setMeta, takeSnapshot, persistStorage, todayKey } from './backup.js';
 
@@ -109,9 +110,9 @@ export function App() {
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={18} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
-      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} />}
+      {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
       {tab === 'program' && <ProgramScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
-      {tab === 'progress' && <ProgressScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} />}
+      {tab === 'progress' && <ProgressScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
@@ -123,6 +124,6 @@ export function App() {
       </button>; })}
     </div>
     {showSettings && <SettingsModal settings={settings} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
-    {welcome && <Welcome settings={settings} plan={dayPlan(getToday(), { settings, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
+    {welcome && <Welcome settings={settings} cons={consistency({ settings, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;
 }

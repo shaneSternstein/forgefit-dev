@@ -18,8 +18,8 @@ export function RecapBody({ session, stats, next, covered, unit }) {
       <div style={{ fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.14em', textTransform: 'uppercase', color: theme.muted, marginBottom: 4 }}>{'New PRs'}</div>
       {prs.map(p => <div key={p.exId} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 0', borderBottom: `1px solid ${theme.border}` }}>
         <span style={{ fontSize: 15 }}>{'🏆'}</span><span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: theme.text }}>{p.name}</span>
-        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: theme.text }}>{fmtNum(p.weight) + (p.timed ? ' s' : ' ' + unit)}</span>
-        {p.prev > 0 && <span style={{ fontSize: 11, color: theme.legs, fontFamily: 'monospace' }}>{'+' + fmtNum(Math.round((p.weight - p.prev) * 100) / 100)}</span>}
+        <span style={{ fontFamily: 'monospace', fontWeight: 700, color: theme.text }}>{p.text ? p.text + (p.kind === 'loaded' ? ' ' + unit : '') : fmtNum(p.weight) + (p.timed ? ' s' : ' ' + unit)}</span>
+        {p.est > 0 && <span style={{ fontSize: 11, color: theme.sub, fontFamily: 'monospace' }}>{'est. max ' + fmtNum(Math.round(p.est))}</span>}
       </div>)}
     </>}
     {next && next.length > 0 && <>
@@ -33,9 +33,10 @@ export function RecapBody({ session, stats, next, covered, unit }) {
   </div>;
 }
 
-export function RecapSheet({ session, stats, next, covered, unit, onView, onDone }) {
+export function RecapSheet({ streak, session, stats, next, covered, unit, onView, onDone }) {
   return <Sheet eyebrow="Session saved" title={session.label + (session.dur ? ' · ' + session.dur + ' min' : '')} onClose={onDone}>
     <RecapBody session={session} stats={stats} next={next} covered={covered} unit={unit} />
+    {streak}
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 16 }}>
       <PrimaryButton outline color={theme.sub} onClick={onView}>{'View workout'}</PrimaryButton>
       <PrimaryButton color={theme.phase} onClick={onDone}>{'Done'}</PrimaryButton>

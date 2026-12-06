@@ -5,7 +5,7 @@
 import { STORAGE_PREFIX } from './constants.js';
 import { cardioItems, activityLabel, resolveExercises, resolveCardio, phaseKey, isRestEntry, toDateKey, getToday } from './utils.js';
 
-export const APP_VERSION = '15.10';
+export const APP_VERSION = '16.0';
 export const FORMAT = 1;
 export const KEEP_SNAPSHOTS = 7, KEEP_FILES = 8, DUE_DAYS = 7;
 const META_KEY = 'backup:meta';

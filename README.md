@@ -105,3 +105,6 @@ No behavior changed. This was a structural cleanup only.
 - v15.9: Saved programs (favorites, automatic copies, preview, load).
 - v15.10: First-time setup wizard (equipment first, then goal, focus, days, preview; custom equipment), "Run setup again", ?fresh=1 test mode. Backup & export: daily welcome card, weekly file backup (folder or share sheet), daily in-browser snapshots, import with undo, CSV and program exports.
   Also: strength rep tiers, optional cardio (wizard step, several activities per day, minutes view), focus-aware generator.
+
+## v16 Progress
+Overview (consistency, streaks with pause, milestones, projected week balance, recent PRs), Strength (est. max, PR, pace per exercise), Cardio (weekly bars, 150 min target and projection), History (calendar + list; tap opens the workout page).

@@ -10,6 +10,7 @@ export function ffDayStatus(dt, e, n, ov, t, l, ph) {
   if (dk < sk) return "before";
   let logged = !!t[dk] || !!l[dk];
   if (logged) return "active";
+  if (e.pause && e.pause.from && dk >= e.pause.from && (!e.pause.to || dk <= e.pause.to)) return "rest";
   let {
       weekNum: wn,
       dayIndex: di

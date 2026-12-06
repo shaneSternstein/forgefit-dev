@@ -116,8 +116,9 @@ export const PrimaryButton = ({
 
 export const Card = ({
     children: e,
-    style: t = {}
-  }) => <div style={{
+    style: t = {},
+    ...rest
+  }) => <div {...rest} style={{
       background: theme.steel,
       borderRadius: 12,
       padding: "12px 14px",
