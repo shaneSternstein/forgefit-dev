@@ -42,7 +42,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
 
     <div style={lbl}>{'Restore'}</div>
     <div style={note}>{'Importing replaces everything in the app with the backup. A copy of what is there now is kept so you can undo it once.'}</div>
-    <label style={{ ...btn(false), cursor: 'pointer' }}>{'Import a backup file'}<input data-testid="backup-file" aria-label="Backup file" type="file" accept=".json,application/json" onChange={onFile} style={{ display: 'none' }} /></label>
+    <label style={{ ...btn(false), cursor: 'pointer' }}>{'Import a backup file'}<input data-testid="backup-file" aria-label="Backup file" type="file" accept=".json,.txt,application/json,text/plain" onChange={onFile} style={{ display: 'none' }} /></label>
     {pending && <div data-testid="import-confirm" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', marginTop: 10 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{(pending.info.name ? pending.info.name + "'s backup" : 'Backup') + ' found'}</div>
       <div data-testid="import-summary" style={{ ...note, marginTop: 4 }}>{summary(pending.info)}</div>

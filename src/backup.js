@@ -19,7 +19,7 @@ const isBackupKey = short => short.startsWith('backup:');
 export const isIOS = () => { try { const u = navigator.userAgent || ''; return /iPad|iPhone|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } };
 // The folder picker is off unless meta.folderBeta is set: on a Samsung phone (Chrome 158, Android 10) calling showDirectoryPicker kills the page, so Android uses Downloads or the share sheet.
 export const canPickFolder = () => { try { return typeof window.showDirectoryPicker === 'function' && !isIOS() && getMeta().folderBeta === true; } catch (e) { return false; } };
-const canShareFiles = () => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] })); } catch (e) { return false; } };
+const canShareFile = f => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 
 // ---- meta (small, in localStorage, never part of a backup) ----
 export const getMeta = () => { try { return JSON.parse(ls().getItem(STORAGE_PREFIX + META_KEY)) || {}; } catch (e) { return {}; } };
@@ -115,9 +115,15 @@ export function downloadFile(name, text, mime = 'application/json') {
   const url = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
+// Chrome on Android refuses to share application/json files, so try the real type first, then the same content as plain text.
 export async function shareFile(name, text, mime = 'application/json') {
-  if (!canShareFiles()) return false;
-  try { await navigator.share({ files: [new File([text], name, { type: mime })], title: name }); return true; } catch (e) { return e && e.name === 'AbortError' ? 'cancelled' : false; }
+  const tries = [[name, mime]]; if (mime !== 'text/plain') { tries.push([name, 'text/plain']); if (!/\.txt$/.test(name)) tries.push([name + '.txt', 'text/plain']); }
+  for (const [n, t] of tries) {
+    let f; try { f = new File([text], n, { type: t }); } catch (e) { continue; }
+    if (!canShareFile(f)) { dlog('share: refused ' + n + ' as ' + t); continue; }
+    try { await navigator.share({ files: [f], title: n }); dlog('share: sent ' + n + ' as ' + t); return true; } catch (e) { dlog('share: ' + (e && e.name) + ' ' + (e && e.message)); return e && e.name === 'AbortError' ? 'cancelled' : false; }
+  }
+  return false;
 }
 export const folderName = () => getMeta().folderName || '';
 // Pick a parent folder once; ForgeFit Backups is created inside it.
