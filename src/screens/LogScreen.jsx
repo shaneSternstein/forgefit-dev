@@ -227,6 +227,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
               <div style={{ fontSize: 11, color: theme.sub, marginTop: 3 }}>{x.equip + ' · ' + x.sets + ' × ' + x.reps}</div>
             </div>
             <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, paddingTop: 3 }}>{(idx + 1) + '/' + list.length}</span>
+            <button aria-label={'How to ' + x.name} onClick={() => setSheet({ t: 'guide', id: x.id })} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 28, height: 28, color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'?'}</button>
             {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="more" size={18} color={theme.sub} /></button>}
           </div>
           {notes[x.id] && <div style={{ fontSize: 11, color: theme.sub, fontStyle: 'italic', margin: '6px 0 0' }}>{notes[x.id]}</div>}

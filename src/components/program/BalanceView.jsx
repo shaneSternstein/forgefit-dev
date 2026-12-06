@@ -6,6 +6,7 @@ import { normalizeFocus } from '../../focus.js';
 import { FULL_LIBRARY, enabledEquipment } from '../../library.js';
 import { primaryGroup, profileFor } from '../../balance.js';
 import { dayTypeFor, DAY_TYPES, dayAccepts } from '../../recommend.js';
+import { GuideSheet } from '../log/GuideSheet.jsx';
 import { PhaseChips } from './PhaseChips.jsx';
 import { statusColor } from './BalanceRibbon.jsx';
 
@@ -53,6 +54,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
   const rows = React.useMemo(() => weeklyRows(settings, days, overrides, dp, focus, range), [settings, days, overrides, dp, sc, routine]);
   const [grp, setGrp] = React.useState(startGroup || null);
   const [dismissed, setDismissed] = React.useState([]), [count, setCount] = React.useState(3), [added, setAdded] = React.useState([]), [dayFor, setDayFor] = React.useState({});
+  const [guide, setGuide] = React.useState(null);
   const [browse, setBrowse] = React.useState(false), [q, setQ] = React.useState(''), [bday, setBday] = React.useState(-1);
   const open = g => { setGrp(g); setDismissed([]); setCount(3); setBrowse(false); setQ(''); };
   const sorted = rows ? sortRows(rows) : [], max = rows ? Math.max(28, ...rows.map(r => r.value + 2), ...rows.map(r => r.aim[1] + 2)) : 28;
@@ -92,6 +94,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
           <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.name}</div>
           <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{c.equip + ' · ' + c.sets + ' × ' + c.reps + (c.dayLabel && (c.kind === 'sets' || c.kind === 'remove') ? ' · ' + c.dayLabel : '')}</div>
         </div>
+        <button aria-label={'How to ' + c.name} onClick={() => setGuide({ id: c.libId || (FULL_LIBRARY.find(l => l.name === c.name) || {}).id, name: c.name })} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 28, height: 28, color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'?'}</button>
         <button aria-label={'Not this one: ' + c.name} onClick={() => setDismissed(l => [...l, c.name])} style={{ background: 'none', border: 'none', color: theme.muted, fontSize: 16, cursor: 'pointer', padding: '0 2px', lineHeight: 1 }}>{'✕'}</button>
       </div>
       <div style={{ fontSize: 12, color: theme.text, marginTop: 8 }}>{c.kind === 'sets' ? c.sets + ' → ' + c.newSets + ' sets · ' : c.kind === 'remove' ? 'Removes it · ' : c.kind === 'add' ? 'Adds to ' : 'Swaps in ' + c.dayLabel + ': '}{c.kind === 'replace' && <span style={{ color: theme.sub }}>{'replaces ' + c.replaceName + ' · '}</span>}<b>{grp + ' ' + c.from + ' → ' + c.to + ' sets'}</b></div>
@@ -111,10 +114,12 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
       {lib.length === 0 && <div style={{ fontSize: 12, color: theme.muted, padding: '6px 0' }}>{'Nothing matches.'}</div>}
       {lib.slice(0, 40).map(x => <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: `1px solid ${theme.border}` }}>
         <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13, color: theme.text, fontWeight: 600 }}>{x.name}</div><div style={{ fontSize: 10, color: theme.muted }}>{x.equip + ' · ' + x.sets + ' × ' + x.reps}</div></div>
+        <button aria-label={'How to ' + x.name} onClick={() => setGuide({ id: x.id, name: x.name })} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 28, height: 28, color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'?'}</button>
         {added.some(a => a.name === x.name) ? <span style={{ fontSize: 11, color: theme.text }}>{'✓ In draft'}</span> : <button aria-label={'Add ' + x.name} onClick={() => addLib(x)} style={btn(false, { padding: '6px 10px', fontSize: 12 })}>{'Add'}</button>}
       </div>)}
     </div>}
     {added.length > 0 && <button onClick={onReview} style={btn(true, { width: '100%', padding: '13px 4px', fontSize: 14 })}>{'Review in Plan'}</button>}
+    {guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}
   </div>;
 
   return <div data-testid="balance-view">
