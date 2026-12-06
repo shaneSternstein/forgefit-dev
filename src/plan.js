@@ -4,12 +4,13 @@ import { FULL_LIBRARY, canon } from './library.js';
 import { EQUIPMENT_TYPES } from './constants.js';
 import { profileFor, primaryGroup } from './balance.js';
 import { dayTypeFor, suggestable, applyRecActions, dayAccepts } from './recommend.js';
-import { weeklyRows, suggest, trim, STATUS, aimOf } from './bands.js';
+import { weeklyRows, suggest, trim, STATUS, aimOf, exerciseGroups } from './bands.js';
 import { applyPreset, FOCUS_PRESETS } from './focus.js';
 import { enabledEquipment } from './library.js';
-import { startOfWeek, getToday, toDateKey, addDays } from './utils.js';
+import { startOfWeek, getToday, toDateKey, addDays, phaseKey } from './utils.js';
 
-export const GOALS = [['muscle', 'Build muscle', 'Moderate to high volume, 8–15 reps on most lifts.'], ['strength', 'Get stronger', 'Heavier main lifts, 4–6 reps, plus accessories.'], ['general', 'Stay fit and healthy', 'A balanced plan that is quick to recover from.']];
+export const GOALS = [['muscle', 'Build muscle', 'Moderate to high volume, 8–15 reps on most lifts.'], ['strength', 'Get stronger', 'Main lifts at 4–6 reps, other compound lifts at 6–8, accessories at 8–12.'], ['general', 'Stay fit and healthy', 'A balanced plan that is quick to recover from.']];
+export const CARDIO_PICKS = [['run', 'Run', 'Easy pace, 20–30 min'], ['bike', 'Bike', 'Easy ride, 30 min'], ['swim', 'Swim', 'Steady laps, 20–30 min'], ['walk', 'Walk', 'Brisk walk, 30–45 min'], ['row', 'Row', 'Steady, 20 min'], ['elliptical', 'Elliptical', 'Steady, 25 min']];
 export const WIZARD_FOCI = ['Balanced', 'Upper focus', 'Lower focus', 'Glute focus', 'V-taper', 'Classic physique'];
 export const EQUIPMENT_SETS = [['gym', 'Full gym', 'Barbells, machines, cables, dumbbells', null],
   ['home', 'Home dumbbells', 'Dumbbells, bench, pull-up bar', ['Dumbbells', 'Bodyweight', 'Kettlebells', 'Bands', 'Pull-up bar']],
@@ -74,7 +75,7 @@ function pool(settings) {
     if (!eq.has(x.equip) || !suggestable(x)) return;
     const pr = profileFor(x.id, {}, x.name); if (!pr) return;
     const type = dayTypeFor(x, pr), g = primaryGroup(x); if (!type || !g) return;
-    out.push({ x, type, g, comp: compound(pr), hand: x.imported ? 0 : 1 });
+    out.push({ x, type, g, comp: compound(pr), hand: x.imported ? 0 : 1, cred: Object.fromEntries(exerciseGroups({ id: x.id, name: x.name, sets: 10 }).map(o => [o.group, o.sets / 10])) });
   });
   return out;
 }
@@ -83,17 +84,20 @@ export function generatePlan(a) {
   const dayCount = a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
   const settings = { equipmentOff: equipmentOffFor(a.equip, a.custom), focus: applyPreset(a.focus || 'Balanced') };
   const items = pool(settings), used = new Set(), layout = WEEKDAYS[dayCount] || WEEKDAYS[4];
-  const pick = (slot, dayType, reuse, inDay) => {
+  const pick = (slot, dayType, reuse, inDay, avoid) => {
     const ok = items.filter(it => it.g === slot.g && !(reuse ? inDay.has(canon(it.x.name)) : used.has(canon(it.x.name))) && (!slot.t || it.type === slot.t) && (it.type === 'any' || dayAccepts(dayType, it.type)));
     if (!ok.length) return null;
-    ok.sort((p, q) => prefRank(slot.g, slot.c, p.x.name) - prefRank(slot.g, slot.c, q.x.name) || q.hand - p.hand || (slot.c ? q.comp - p.comp : p.comp - q.comp) || (p.x.lvl || 0) - (q.x.lvl || 0) || p.x.name.length - q.x.name.length);
+    const leak = it => avoid && avoid.length ? (avoid.reduce((t, g) => t + (it.cred[g] || 0), 0) >= 0.25 ? 1 : 0) : 0;
+    ok.sort((p, q) => leak(p) - leak(q) || prefRank(slot.g, slot.c, p.x.name) - prefRank(slot.g, slot.c, q.x.name) || q.hand - p.hand || (slot.c ? q.comp - p.comp : p.comp - q.comp) || (p.x.lvl || 0) - (q.x.lvl || 0) || p.x.name.length - q.x.name.length);
     return ok[0];
   };
   const phases = makePhases(structure);
   const start = startOfWeek(getToday());
   const full = { startDate: toDateKey(start), mode: structure === 'routine' ? 'routine' : 'program', focus: settings.focus, equipmentOff: settings.equipmentOff };
   const range = { start, end: addDays(start, phases[0].weeks * 7 - 1) };
-  const entry = (it, sets, note) => ({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets, reps: it.x.reps, note: note || '', _c: it.comp });
+  // strength goal: tiered reps. Main lifts 4–6 (set when seeded), other compounds 6–8, accessories 8–12.
+  const repsFor = it => a.goal !== 'strength' ? it.x.reps : Object.values(it.cred).filter(v => v >= 0.15).length >= 2 ? '6–8' : '8–12';
+  const entry = (it, sets, note) => ({ id: it.x.id, name: it.x.name, equip: it.x.equip, sets, reps: repsFor(it), note: note || '', _c: it.comp });
   const setsOf = (slot, goal) => goal === 'general' ? 3 : slot.c ? 4 : 3;
   // 1. seed each day with its main lifts from the template (compound slots)
   const dayList = sp.days.map((d, di) => {
@@ -122,13 +126,20 @@ export function generatePlan(a) {
       days.sort((p, q) => cnt(p) - cnt(q) || p.exercises.length - q.exercises.length);
       for (const d of days) {
         const slot = S(r.name, !dayList.some(x => x.exercises.some(e => e._grp === r.name)));
-        const it = pick(slot, d.type) || pick(S(r.name, 0), d.type) || pick(S(r.name, 0), d.type, true, new Set(d.exercises.map(e => canon(e.name))));
+        const avoid = rows.filter(o => o.name !== r.name && o.value >= o.aim[1] * 0.75).map(o => o.name), it = pick(slot, d.type, false, null, avoid) || pick(S(r.name, 0), d.type, false, null, avoid) || pick(S(r.name, 0), d.type, true, new Set(d.exercises.map(e => canon(e.name))));
         if (!it) continue; used.add(canon(it.x.name));
         const gapNow = (lowPass ? r.aim[0] : mid) - r.value, e = entry(it, mid < 6 ? Math.max(2, Math.min(3, Math.round(gapNow))) : (gapNow >= 8 || slot.c) && a.goal !== 'general' ? 4 : 3); e._grp = r.name; d.exercises.push(e); placed = true; break;
       }
       if (placed) break; done.add(r.name);
     }
     if (!placed) break;
+  }
+  // 2b. days are full but a muscle is still short of its aim: add a set to its own exercises (up to four sets each)
+  for (let guard = 0; guard < 12; guard++) {
+    const rows = weeklyRows(full, asDays(), {}, phases, full.focus, range); if (!rows) break;
+    const short = rows.filter(r => r.value < r.aim[0] - 0.5).sort((p, q) => p.value / p.aim[0] - q.value / q.aim[0])[0]; if (!short) break;
+    const cand = dayList.flatMap(d => d.exercises).filter(e => e._grp === short.name && Number(e.sets) < 4).sort((p, q) => q._c - p._c)[0]; if (!cand) break;
+    cand.sets = Number(cand.sets) + 1;
   }
   // 3. thin pools (small equipment lists): make sure every day has at least three exercises
   for (const d of dayList) {
@@ -156,6 +167,15 @@ export function generatePlan(a) {
     const above = rows.filter(r => r.status === STATUS.above && r.gap > 0.5).sort((p, q) => q.gap - p.gap)[0]; if (!above) break;
     const card = trim({ ...base, days: outDays, target: above.name }).find(c => c.kind === 'sets' && c.newSets >= 2); if (!card) break;
     apply(card);
+  }
+  // cardio: sessions a week, on rest days first (spread out), then after lifting on the lightest days; activities rotate
+  const per = Math.max(0, Math.min(3, Number(a.cardio) || 0)), acts = (a.cardioActs && a.cardioActs.length ? a.cardioActs : ['run']).filter(k => CARDIO_PICKS.some(c => c[0] === k));
+  if (per && acts.length) {
+    const restIdx = outDays.map((d, i) => d.type === 'rest' ? i : -1).filter(i => i >= 0), trainIdx = outDays.map((d, i) => d.type === 'rest' ? -1 : i).filter(i => i >= 0);
+    const spread = (arr, k) => k >= arr.length ? arr : Array.from({ length: k }, (_, j) => arr[Math.floor(j * arr.length / k)]);
+    const lightest = [...trainIdx].sort((p, q) => listLen(null, p) - listLen(null, q));
+    const chosen = [...spread(restIdx, Math.min(per, restIdx.length)), ...lightest.slice(0, per - Math.min(per, restIdx.length))].sort((p, q) => p - q);
+    chosen.forEach((di, j) => { const c = CARDIO_PICKS.find(x => x[0] === acts[j % acts.length]); outDays[di] = { ...outDays[di], cardio: Object.fromEntries(phases.map(ph => [phaseKey(ph), { activity: c[0], label: c[2] }])) }; });
   }
   return { days: outDays, phases, settings: full };
 }

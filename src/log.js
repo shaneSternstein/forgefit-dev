@@ -218,7 +218,7 @@ export function dayPlan(date, ctx) {
   let day = base && ovr ? { ...base, ...ovr } : base;
   if (day && saved) day = { ...day, label: saved.label || day.label, type: saved.type || day.type, color: saved.color || day.color };
   const exercises = day ? (ovr && ovr.exercises ? ovr.exercises : resolveExercises(base, phaseKey(phase))) : [];
-  const cardio = ovr && 'cardio' in ovr ? ovr.cardio : (base ? resolveCardio(base, phaseKey(phase)) : resolveCardio(days[6] || { type: 'rest' }, phaseKey(phase)));
+  const cardio = ovr && 'cardio' in ovr ? ovr.cardio : (base ? resolveCardio(base, phaseKey(phase)) : resolveCardio(days[dayIndex] || { type: 'rest' }, phaseKey(phase)));
   return { key, weekNum, dayIndex, routine, phase, base, day, exercises, cardio, color: day ? (day.color || CATEGORY_COLORS[day.type] || null) : null };
 }
 export const listSig = list => (list || []).map(x => x.id + ':' + x.sets + ':' + x.reps).join('|');

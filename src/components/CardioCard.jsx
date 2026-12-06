@@ -13,9 +13,10 @@ export function CardioCard({
     [period, setPeriod] = (0, React.useState)("3M"),
     [open, setOpen] = (0, React.useState)(false),
     [off, setOff] = (0, React.useState)(0),
-    unit = e.unit === "kg" ? "km" : "mi",
-    stats = ffCardioStats(period, cat, l, e, off),
-    buckets = ffCardioBuckets(period, cat, l, e, off),
+    [metric, setMetric] = (0, React.useState)("min"),
+    unit = metric === "min" ? "min" : e.unit === "kg" ? "km" : "mi",
+    stats = ffCardioStats(period, cat, l, e, off, metric),
+    buckets = ffCardioBuckets(period, cat, l, e, off, metric),
     maxV = Math.max(...buckets.map(b => b.total), 1e-3),
     catLbl = activityLabel(cat),
     rangeLbl = `${formatShortDate(stats.start)} \u2013 ${formatShortDate(stats.end)}, ${stats.end.getFullYear()}`,
@@ -31,7 +32,7 @@ export function CardioCard({
       marginBottom: 2
     }}>{<Label style={{
       marginBottom: 0
-    }}>{"Cardio Distance"}</Label>}{<div style={{
+    }}>{metric === "min" ? "Cardio Minutes" : "Cardio Distance"}</Label>}{<div style={{
       position: "relative"
     }}>{<button onClick={() => setOpen(!open)} style={{
       display: "flex",
@@ -62,7 +63,7 @@ export function CardioCard({
       fontSize: 12,
       color: c.k === cat ? theme.pelo : theme.text,
       cursor: "pointer"
-    }}>{c.l}</div>)}</div>}</div>}</div>}{<div style={{
+    }}>{c.l}</div>)}</div>}</div>}</div>}{<div style={{ display: "flex", gap: 6, marginBottom: 8 }}>{[["min", "Minutes"], ["dist", "Distance"]].map(([k, lb]) => <button key={k} aria-pressed={metric === k} onClick={() => setMetric(k)} style={{ border: "none", cursor: "pointer", fontFamily: "monospace", fontSize: 10, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: metric === k ? theme.text : "transparent", color: metric === k ? theme.black : theme.muted }}>{lb}</button>)}</div>}{<div style={{
       display: "flex",
       alignItems: "center",
       justifyContent: canNav ? "center" : "flex-start",

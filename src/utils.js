@@ -1,5 +1,8 @@
 import { CARDIO_ACTIVITIES, DEFAULT_PHASES, STORAGE_PREFIX } from './constants.js';
 
+// One logged cardio day can hold several activities: the first on the entry itself, extras in `more`.
+export const cardioItems = r => r ? [{ type: r.type, duration: r.duration, distance: r.distance, output: r.output }, ...(Array.isArray(r.more) ? r.more : [])] : [];
+export const cardioSummary = r => cardioItems(r).map(i => activityLabel(i.type) + (i.duration ? ' ' + i.duration + ' min' : '') + (i.distance ? ' · ' + i.distance : '')).join(' + ');
 export const activityLabel = e => CARDIO_ACTIVITIES.find(t => t.k === e)?.l || e;
 
 export const resolveCardio = (e, t) => e?.cardio?.[t] ? e.cardio[t] : e?.peloton?.[t] ? {

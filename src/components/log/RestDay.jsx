@@ -1,7 +1,7 @@
 import React from 'react';
 import { theme } from '../../theme.js';
 import { PrimaryButton } from '../ui.jsx';
-import { activityLabel, formatWeekdayShort, parseDateKey } from '../../utils.js';
+import { activityLabel, cardioSummary, formatWeekdayShort, parseDateKey } from '../../utils.js';
 import { dayPlan } from '../../log.js';
 import { addDays } from '../../utils.js';
 
@@ -18,7 +18,7 @@ export function RestDay({ date, ctx, ride, lastWorkout, onLogCardio, onViewLast 
       <div style={{ fontSize: 12, color: theme.sub, marginTop: 4 }}>{'Recovery is part of the plan.'}</div>
     </div>
     <Box label={ride ? 'Cardio logged' : c ? 'Planned cardio' : 'Cardio'}>
-      {ride ? <div style={{ fontSize: 14, color: theme.pelo, fontWeight: 700, marginBottom: 8 }}>{activityLabel(ride.type) + (ride.duration ? ' · ' + ride.duration + ' min' : '') + (ride.distance ? ' · ' + ride.distance : '')}</div>
+      {ride ? <div style={{ fontSize: 14, color: theme.pelo, fontWeight: 700, marginBottom: 8 }}>{cardioSummary(ride)}</div>
         : c ? <div style={{ fontSize: 14, color: theme.pelo, fontWeight: 700, marginBottom: 8 }}>{activityLabel(c.activity) + (c.label ? ' · ' + c.label : '')}</div>
           : <div style={{ fontSize: 12, color: theme.sub, marginBottom: 8 }}>{'Nothing planned. Log a session if you did one.'}</div>}
       <PrimaryButton color={theme.phase} onClick={onLogCardio}>{ride ? 'Edit cardio' : 'Log cardio'}</PrimaryButton>

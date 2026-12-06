@@ -1,5 +1,5 @@
 import React from 'react';
-import { isWorkSet, dayAt, formatWeekdayShort, getToday, getWeekAndDay, parseDateKey, phaseForWeek, phaseKey, resolveExercises } from '../utils.js';
+import { activityLabel, cardioItems, isWorkSet, dayAt, formatWeekdayShort, getToday, getWeekAndDay, parseDateKey, phaseForWeek, phaseKey, resolveExercises } from '../utils.js';
 import { ffExMeta, ffTrainedExercises } from '../stats.js';
 import { ffBalance } from '../balance.js';
 import { BalanceCard } from '../components/BalanceCard.jsx';
@@ -228,10 +228,10 @@ export function ProgressScreen({
         fontSize: 13,
         fontWeight: 700,
         color: theme.text
-      }}>{A.type}</div>}{<div style={{
+      }}>{cardioItems(A).map(i => activityLabel(i.type)).join(' + ')}</div>}{<div style={{
         fontSize: 11,
         color: theme.muted
-      }}>{A.duration}{" min · Effort "}{A.effort}{"/10"}</div>}{A.output && <div style={{
+      }}>{cardioItems(A).reduce((t, i) => t + (parseFloat(i.duration) || 0), 0)}{" min"}</div>}{A.output && <div style={{
         fontSize: 11,
         color: theme.pelo,
         marginTop: 2

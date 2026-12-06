@@ -1,7 +1,7 @@
 import React from 'react';
 import { theme } from '../theme.js';
 import { Icon, PrimaryButton } from '../components/ui.jsx';
-import { activityLabel, addDays, formatWeekdayLong, getToday, parseDateKey, startOfWeek, toDateKey, phaseKey, isWorkSet } from '../utils.js';
+import { activityLabel, cardioSummary, addDays, formatWeekdayLong, getToday, parseDateKey, startOfWeek, toDateKey, phaseKey, isWorkSet } from '../utils.js';
 import { ffDayMuscles } from '../balance.js';
 import { ExercisePicker } from '../components/ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
@@ -258,7 +258,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
 
       {plan.day && <div style={{ marginTop: 14 }}>
         {ride ? <div style={{ background: 'rgba(168,85,247,0.06)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="bike" size={14} color={theme.pelo} /><span style={{ flex: 1, fontSize: 13, color: theme.pelo, fontWeight: 700 }}>{'Cardio · ' + activityLabel(ride.type) + (ride.duration ? ' ' + ride.duration + ' min' : '')}</span>
+          <Icon name="bike" size={14} color={theme.pelo} /><span style={{ flex: 1, fontSize: 13, color: theme.pelo, fontWeight: 700 }}>{'Cardio · ' + cardioSummary(ride)}</span>
           <button onClick={() => setCardio(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button></div>
           : <div style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 14px' }}>
             <div style={{ fontSize: 12, color: plan.cardio ? theme.pelo : theme.sub, marginBottom: 8 }}>{plan.cardio ? activityLabel(plan.cardio.activity) + (plan.cardio.label ? ' · ' + plan.cardio.label : '') : 'Optional cardio, not required today.'}</div>
