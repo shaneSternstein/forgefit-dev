@@ -1,12 +1,22 @@
 import React from 'react';
 import { saveToStorage } from '../utils.js';
-import { theme } from '../theme.js';
-import { Divider, DurationInput, Icon, Label, PrimaryButton } from './ui.jsx';
+import { theme, disp, dispTitle } from '../theme.js';
+import { Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
 import { JUMP_CHOICES, defaultJump, fmtNum } from '../log.js';
 import { enabledEquipment } from '../library.js';
 import { BackupSheet } from './BackupSheet.jsx';
 import { stashUndo } from '../backup.js';
+
+const Group = ({ label, children }) => <div style={{ marginTop: 18 }}><Label style={{ margin: '0 2px 6px' }}>{label}</Label><div style={{ background: theme.steel, borderRadius: 10, padding: '0 14px' }}>{children}</div></div>;
+const Row = ({ title, sub, first, children, col }) => <div style={{ display: 'flex', flexDirection: col ? 'column' : 'row', alignItems: col ? 'stretch' : 'center', gap: col ? 10 : 12, padding: '13px 0', borderTop: first ? 'none' : `1px solid ${theme.border}` }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}</div>{children}</div>;
+const field = { background: theme.carbon, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '10px 12px', fontSize: 15, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box', outline: 'none' };
+const pill = on => ({ border: 'none', boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, height: 30, padding: '0 13px', borderRadius: 7, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 });
+const Seg = ({ opts, value, onPick }) => <div style={{ display: 'flex', gap: 2, background: theme.carbon, borderRadius: 7, padding: 2 }}>{opts.map(o => <button key={o} onClick={() => onPick(o)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', borderRadius: 5, padding: '7px 12px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', background: value === o ? theme.text : 'transparent', color: value === o ? theme.black : theme.sub }}>{o}</button>)}</div>;
+const Toggle = ({ on, onClick, label }) => <button role="switch" aria-checked={on} aria-label={label} onClick={onClick} style={{ width: 40, height: 24, borderRadius: 12, border: 'none', cursor: 'pointer', background: on ? theme.accent : theme.raised, position: 'relative', flexShrink: 0, padding: 0 }}><i style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 18, height: 18, borderRadius: '50%', background: on ? '#fff' : '#6E6E73', transition: 'left 0.15s' }} /></button>;
+// Rest time: minus and plus step by 5 seconds, shown as m:ss.
+const Stepper = ({ value, onChange, label }) => { const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); const b = { width: 34, height: 34, borderRadius: 8, border: 'none', background: theme.carbon, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 };
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><button aria-label={label + ' less'} onClick={() => onChange(Math.max(0, value - 5))} style={b}><Icon name="minus" size={16} color={theme.text} /></button><span style={{ ...disp, fontSize: 22, width: 62, textAlign: 'center', color: theme.text }}>{clock(value)}</span><button aria-label={label + ' more'} onClick={() => onChange(Math.min(3599, value + 5))} style={b}><Icon name="plus" size={16} color={theme.text} /></button></div>; };
 
 export function SettingsModal({
   settings: e,
@@ -47,168 +57,52 @@ export function SettingsModal({
       await stashUndo('before erase');
       await saveToStorage("settings:user", null), await saveToStorage("data:sessions", {}), await saveToStorage("data:rides", {}), window.location.reload();
     };
-  return <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,0.85)",
-      display: "flex",
-      alignItems: "flex-end",
-      zIndex: 200
-    }} onClick={l}>{<div style={{
-      background: theme.carbon,
-      borderRadius: "20px 20px 0 0",
-      padding: "24px 20px 44px",
-      width: "100%",
-      border: `1px solid ${theme.border}`,
-      maxHeight: "90vh",
-      overflowY: "auto"
-    }} onClick={T => T.stopPropagation()}>{<div style={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 20
-    }}>{<div style={{
-      fontSize: 17,
-      fontWeight: 800,
-      color: theme.text
-    }}>{"Settings"}</div>}{<button onClick={l} style={{
-      background: "none",
-      border: "none",
-      color: theme.muted,
-      cursor: "pointer",
-      padding: 4
-    }}>{<Icon name={"x"} size={20} color={theme.muted} />}</button>}</div>}{<Label>{"Name"}</Label>}{<input value={nm} onChange={C => setNm(C.target.value)} placeholder={"Your name"} style={{
-      width: "100%",
-      background: theme.steel,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 10,
-      padding: "12px 14px",
-      fontSize: 15,
-      color: theme.text,
-      marginBottom: 20,
-      boxSizing: "border-box"
-    }} />}{<Label>{"Weight Unit"}</Label>}{<div style={{
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 8,
-      marginBottom: 20
-    }}>{["lbs", "kg"].map(T => <button key={T} onClick={() => { o(T); T !== a && setWj(""); }} style={{
-      background: a === T ? "rgba(233,69,96,0.15)" : theme.steel,
-      border: `1.5px solid ${a === T ? theme.push : theme.border}`,
-      borderRadius: 8,
-      padding: "10px",
-      color: a === T ? theme.push : theme.sub,
-      fontWeight: 700,
-      fontSize: 14,
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }}>{T}</button>)}</div>}{<Label>{"Body Weight (optional)"}</Label>}{<input type={"number"} inputMode={"decimal"} value={bw} onChange={C => setBw(C.target.value)} placeholder={"For bodyweight exercises"} style={{
-      width: "100%",
-      background: theme.steel,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 10,
-      padding: "12px 14px",
-      fontSize: 15,
-      color: theme.text,
-      marginBottom: 20,
-      boxSizing: "border-box", fontFamily: "monospace"
-    }} />}{<DurationInput value={c} onChange={f} label={"Rest Between Sets"} />}{<DurationInput value={m} onChange={y} label={"Rest Between Exercises"} />}{<Label>{"Auto-Start Rest Timer"}</Label>}{<div style={{
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 8,
-      marginBottom: 20
-    }}>{["On", "Off"].map(T => <button key={T} onClick={() => setAsT(T === "On")} style={{
-      background: (asT ? "On" : "Off") === T ? "rgba(233,69,96,0.15)" : theme.steel,
-      border: `1.5px solid ${(asT ? "On" : "Off") === T ? theme.push : theme.border}`,
-      borderRadius: 8,
-      padding: "10px",
-      color: (asT ? "On" : "Off") === T ? theme.push : theme.sub,
-      fontWeight: 700,
-      fontSize: 14,
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }}>{T}</button>)}</div>}{<Label>{"Timer Beep Volume ("}{bpV}{"%)"}</Label>}{<input type={"range"} min={0} max={100} value={bpV} onChange={C => setBpV(Number(C.target.value))} style={{
-      width: "100%",
-      marginBottom: 20,
-      accentColor: theme.push
-    }} />}{<Label>{"Weight jump (progression hint)"}</Label>}{<div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>{[...JUMP_CHOICES[a === "kg" ? "kg" : "lbs"], "custom"].map(c => { const cur = parseFloat(wj) > 0 ? parseFloat(wj) : defaultJump(a), isC = c === "custom", choices = JUMP_CHOICES[a === "kg" ? "kg" : "lbs"], on = isC ? !choices.includes(cur) : cur === c; return <button key={String(c)} onClick={() => isC ? setWj(String(cur)) : setWj(String(c))} style={{ background: on ? "rgba(212,153,61,0.15)" : theme.steel, border: `1.5px solid ${on ? theme.phase : theme.border}`, borderRadius: 8, padding: "9px 14px", color: on ? theme.phase : theme.sub, fontWeight: on ? 700 : 400, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>{isC ? "Custom" : fmtNum(c)}</button>; })}</div>}{!JUMP_CHOICES[a === "kg" ? "kg" : "lbs"].includes(parseFloat(wj) > 0 ? parseFloat(wj) : defaultJump(a)) && <input aria-label="Custom weight jump" type={"text"} inputMode={"decimal"} value={wj} onChange={C => setWj(C.target.value.replace(/[^0-9.]/g, ""))} style={{ width: "100%", background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: "10px 14px", fontSize: 15, color: theme.text, marginBottom: 6, boxSizing: "border-box", fontFamily: "monospace" }} />}{<div style={{ fontSize: 10, color: theme.muted, marginBottom: 20, lineHeight: 1.5 }}>{"How much \u201CTry\u2026\u201D adds to last time\u2019s weight. You can override it per exercise from the exercise menu."}</div>}{typeof navigator !== "undefined" && "wakeLock" in navigator && <><Label>{"Keep screen on during a workout"}</Label><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 20 }}>{["On", "Off"].map(T => <button key={T} onClick={() => setKa(T === "On")} style={{ background: (ka ? "On" : "Off") === T ? "rgba(233,69,96,0.15)" : theme.steel, border: `1.5px solid ${(ka ? "On" : "Off") === T ? theme.push : theme.border}`, borderRadius: 8, padding: "10px", color: (ka ? "On" : "Off") === T ? theme.push : theme.sub, fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>{T}</button>)}</div></>}{<Label>{"Equipment (used by recommendations)"}</Label>}{<div style={{
-      display: "grid",
-      gridTemplateColumns: "repeat(2,1fr)",
-      gap: 6,
-      marginBottom: 20
-    }}>{EQUIPMENT_TYPES.map(T => {
-    let on = eqs.includes(T);
-    return <button key={T} onClick={() => setEqs(on ? (eqs.length > 1 ? eqs.filter(X => X !== T) : eqs) : [...eqs, T])} style={{
-        background: on ? "rgba(212,153,61,0.15)" : theme.steel,
-        border: `1.5px solid ${on ? theme.phase : theme.border}`,
-        borderRadius: 8,
-        padding: "9px 6px",
-        color: on ? theme.phase : theme.muted,
-        fontWeight: on ? 700 : 400,
-        fontSize: 12,
-        cursor: "pointer",
-        fontFamily: "inherit"
-      }}>{(on ? "\u2713 " : "") + T}</button>;
-  })}</div>}{<PrimaryButton onClick={h} style={{
-      marginBottom: 12
-    }}>{"Save Changes"}</PrimaryButton>}{<Divider />}{<button data-testid="open-backup" onClick={() => setBk(true)} style={{
-      width: "100%",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      background: theme.steel,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 10,
-      padding: "12px 14px",
-      marginBottom: 14,
-      color: theme.text,
-      fontSize: 14,
-      fontWeight: 700,
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }}>{"Backup & export"}<span style={{ color: theme.muted }}>{"\u203A"}</span></button>}{b ? <div style={{
-      background: "rgba(233,69,96,0.08)",
-      border: "1px solid rgba(233,69,96,0.3)",
-      borderRadius: 10,
-      padding: "14px",
-      textAlign: "center"
-    }}>{<div style={{
-      fontSize: 13,
-      color: theme.text,
-      marginBottom: 10
-    }}>{"This will erase all sessions, rides, and settings. Are you sure?"}</div>}{<div style={{
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 8
-    }}>{<button onClick={() => p(false)} style={{
-      background: theme.steel,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 8,
-      padding: "9px",
-      color: theme.sub,
-      cursor: "pointer",
-      fontFamily: "inherit",
-      fontSize: 13
-    }}>{"Cancel"}</button>}{<button onClick={E} style={{
-      background: "rgba(233,69,96,0.2)",
-      border: "1px solid rgba(233,69,96,0.4)",
-      borderRadius: 8,
-      padding: "9px",
-      color: theme.push,
-      cursor: "pointer",
-      fontFamily: "inherit",
-      fontSize: 13,
-      fontWeight: 700
-    }}>{"Erase Everything"}</button>}</div>}</div> : <button onClick={() => p(true)} style={{
-      background: "none",
-      border: "1px solid rgba(233,69,96,0.3)",
-      borderRadius: 10,
-      padding: "11px",
-      width: "100%",
-      color: "rgba(233,69,96,0.6)",
-      fontSize: 13,
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }}>{"Reset All Data"}</button>}</div>}{bk && data && <div onClick={ev => ev.stopPropagation()}><BackupSheet settings={e} days={data.days} phases={data.phases} sessions={data.sessions} rides={data.rides} onClose={() => setBk(false)} /></div>}</div>;
-}
+  const jumps = JUMP_CHOICES[a === "kg" ? "kg" : "lbs"], curJ = parseFloat(wj) > 0 ? parseFloat(wj) : defaultJump(a), customJ = !jumps.includes(curJ);
+  return <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "flex-end", zIndex: 200 }} onClick={l}>
+    <div style={{ background: '#121214', borderRadius: "16px 16px 0 0", padding: "20px 16px 40px", width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: theme.font }} onClick={T => T.stopPropagation()}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ ...dispTitle, fontSize: 28, color: theme.text }}>{"Settings"}</div>
+        <button aria-label="Close settings" onClick={l} style={{ background: theme.steel, border: "none", borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: "pointer" }}><Icon name={"x"} size={16} color={theme.sub} /></button>
+      </div>
 
+      <Group label="Profile">
+        <Row first title="Name"><input aria-label="Name" value={nm} onChange={C => setNm(C.target.value)} placeholder={"Your name"} style={{ ...field, width: 150, textAlign: 'right' }} /></Row>
+        <Row title="Weight unit"><Seg opts={["lbs", "kg"]} value={a} onPick={T => { o(T); T !== a && setWj(""); }} /></Row>
+        <Row title="Body weight (optional)" sub="For bodyweight exercises"><input aria-label="Body weight" type="number" inputMode="decimal" value={bw} onChange={C => setBw(C.target.value)} placeholder={"Add"} style={{ ...field, width: 90, textAlign: 'right' }} /></Row>
+      </Group>
+
+      <Group label="Rest and timers">
+        <Row first title="Rest between sets" sub={c + "s total"}><Stepper value={c} onChange={f} label="Rest between sets" /></Row>
+        <Row title="Rest between exercises" sub={m + "s total"}><Stepper value={m} onChange={y} label="Rest between exercises" /></Row>
+        <Row title="Auto-start rest timer" sub="Starts when you check a set"><Toggle on={asT} onClick={() => setAsT(!asT)} label="Auto-start rest timer" /></Row>
+        <Row title={"Timer beep volume"} sub={bpV + "%"} col><input aria-label="Timer beep volume" type="range" min={0} max={100} value={bpV} onChange={C => setBpV(Number(C.target.value))} style={{ width: "100%", accentColor: theme.accent }} /></Row>
+        <Row title="Keep screen on during a workout"><Toggle on={ka} onClick={() => setKa(!ka)} label="Keep screen on" /></Row>
+      </Group>
+
+      <Group label="Progression">
+        <Row first col title="Weight jump (progression hint)" sub="How much Try adds to last time's weight. You can set it per exercise from the exercise menu.">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{[...jumps, "custom"].map(c2 => { const isC = c2 === "custom", on = isC ? customJ : curJ === c2; return <button key={String(c2)} onClick={() => isC ? setWj(String(curJ)) : setWj(String(c2))} style={pill(on)}>{isC ? "Custom" : String(c2)}</button>; })}</div>
+          {customJ && <input aria-label="Custom weight jump" type="number" inputMode="decimal" value={wj} onChange={C => setWj(C.target.value)} style={{ ...field, width: 110 }} />}
+        </Row>
+      </Group>
+
+      <Group label="Equipment (used by recommendations)">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: '13px 0' }}>{EQUIPMENT_TYPES.map(T => { const on = eqs.includes(T);
+          return <button key={T} aria-label={(on ? '\u2713 ' : '') + T} aria-pressed={on} onClick={() => setEqs(on ? (eqs.length > 1 ? eqs.filter(X => X !== T) : eqs) : [...eqs, T])} style={pill(on)}>{on && <Icon name="check" size={12} color={theme.black} />}{T}</button>; })}</div>
+      </Group>
+
+      <PrimaryButton onClick={h} style={{ marginTop: 18 }}>{"Save Changes"}</PrimaryButton>
+
+      <button data-testid="open-backup" onClick={() => setBk(true)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: theme.steel, border: "none", borderRadius: 10, padding: "14px", marginTop: 14, color: theme.text, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"Backup & export"}<Icon name="chevron-right" size={16} color={theme.muted} /></button>
+
+      <div style={{ marginTop: 10 }}>{b ? <div style={{ background: theme.steel, boxShadow: `inset 0 0 0 1px ${theme.accent}88`, borderRadius: 10, padding: 14, textAlign: "center" }}>
+        <div style={{ fontSize: 13, color: theme.text, marginBottom: 10 }}>{"This will erase all sessions, rides, and settings. Are you sure?"}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <button onClick={() => p(false)} style={{ background: theme.carbon, border: "none", borderRadius: 8, padding: 11, color: theme.sub, cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{"Cancel"}</button>
+          <button onClick={E} style={{ background: theme.accent, border: "none", borderRadius: 8, padding: 11, color: theme.white, cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{"Erase Everything"}</button>
+        </div></div>
+        : <button onClick={() => p(true)} style={{ background: "none", border: "none", boxShadow: `inset 0 0 0 1px ${theme.accent}77`, borderRadius: 8, padding: 13, width: "100%", color: theme.accent, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: "pointer", fontFamily: "inherit" }}>{"Reset All Data"}</button>}</div>
+    </div>
+    {bk && data && <div onClick={ev => ev.stopPropagation()}><BackupSheet settings={e} days={data.days} phases={data.phases} sessions={data.sessions} rides={data.rides} onClose={() => setBk(false)} /></div>}
+  </div>;
+}

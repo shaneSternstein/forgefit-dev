@@ -1,5 +1,5 @@
 import React from 'react';
-import { theme } from '../../theme.js';
+import { theme, dispTitle } from '../../theme.js';
 import { weeklyRows, suggest, trim, STATUS } from '../../bands.js';
 import { scopeRange } from '../../program.js';
 import { normalizeFocus } from '../../focus.js';
@@ -11,16 +11,20 @@ import { statusColor } from './BalanceRibbon.jsx';
 
 const ORDER = { [STATUS.behind]: 0, [STATUS.above]: 1, [STATUS.on]: 2 };
 export const sortRows = rows => rows.slice().sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.gap - b.gap);
-const btn = (primary, extra) => ({ background: primary ? theme.phase : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 10, padding: '9px 14px', color: primary ? theme.black : theme.text, fontSize: 13, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
+const btn = (primary, extra) => ({ background: primary ? theme.btn : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 8, padding: '9px 14px', color: primary ? theme.white : theme.text, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
 const sel = { background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '7px 6px', color: theme.text, fontSize: 12, fontFamily: 'inherit', maxWidth: '100%' };
 const sgn = d => (d > 0 ? '+' : '') + d;
 
+// Sets against the aim band. Fill colour says where you are: red below the aim, light grey on it, gold above it.
+const fillOf = s => s === STATUS.behind ? theme.accent : s === STATUS.above ? theme.gold : '#E8E8EA';
+const LABEL = { [STATUS.behind]: 'Below', [STATUS.on]: 'On aim', [STATUS.above]: 'Above' };
+const moreSets = r => { const n = Math.ceil((r.aim[0] - r.value) * 2) / 2; return n + ' more set' + (n === 1 ? '' : 's') + ' gets you on aim'; };
+const noteOf = r => 'aim ' + r.aim[0] + '–' + r.aim[1] + (r.status === STATUS.above ? ' · fine if you are recovering well' : r.status === STATUS.behind ? ' · ' + moreSets(r) : '');
 function Track({ row, max }) {
-  const c = statusColor(row.status), pct = v => Math.min(100, v / max * 100) + '%';
-  return <div style={{ position: 'relative', height: 14, marginTop: 6 }}>
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 6, height: 2, background: theme.border }} />
-    <div style={{ position: 'absolute', left: pct(row.aim[0]), width: (Math.min(100, row.aim[1] / max * 100) - Math.min(100, row.aim[0] / max * 100)) + '%', top: 2, height: 10, border: `1px solid ${theme.legs}88`, background: theme.legs + '18', borderRadius: 4 }} />
-    <div style={{ position: 'absolute', left: pct(row.value), top: 2, width: 10, height: 10, marginLeft: -5, borderRadius: '50%', background: c }} />
+  const pct = v => Math.min(100, v / max * 100) + '%';
+  return <div style={{ position: 'relative', height: 6, marginTop: 9, borderRadius: 3, background: theme.raised }}>
+    <div style={{ position: 'absolute', left: 0, width: pct(row.value), top: 0, bottom: 0, borderRadius: 3, background: fillOf(row.status) }} />
+    <div style={{ position: 'absolute', left: pct(row.aim[0]), width: (Math.min(100, row.aim[1] / max * 100) - Math.min(100, row.aim[0] / max * 100)) + '%', top: -2, bottom: -2, borderRadius: 3, background: 'rgba(245,245,245,0.16)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.4)' }} />
   </div>;
 }
 
@@ -28,16 +32,16 @@ function Track({ row, max }) {
 export function BalanceBars({ rows, testId }) {
   const max = Math.max(28, ...rows.map(r => r.value + 2), ...rows.map(r => r.aim[1] + 2));
   return <div data-testid={testId}>
-    <div style={{ fontSize: 11, color: theme.sub, marginBottom: 6 }}>{'Sets per week, counting indirect work at half. Green box = your aim.'}</div>
+    <div style={{ fontSize: 11, color: theme.sub, marginBottom: 6 }}>{'Sets per week, counting indirect work at half. The band is your aim.'}</div>
     {sortRows(rows).map(r => { const c = statusColor(r.status);
       return <div key={r.name} data-testid="wizard-bar-row" style={{ padding: '9px 0', borderBottom: `1px solid ${theme.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: theme.text }}>{r.name}</span>
-          <span style={{ fontFamily: 'monospace', fontSize: 12, color: theme.sub }}>{r.value + ' sets'}</span>
-          <span style={{ fontSize: 11, fontWeight: 800, color: c, minWidth: 64, textAlign: 'right' }}>{(r.status === STATUS.behind ? '▼ ' : r.status === STATUS.above ? '▲ ' : '') + r.status}</span>
+          <span style={{ fontFamily: theme.fontDisplay, fontWeight: 900, fontSize: 17, color: theme.text }}>{r.value}<span style={{ fontFamily: theme.font, fontWeight: 600, fontSize: 10, color: theme.sub, marginLeft: 3 }}>{'sets'}</span></span>
+          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: c === theme.sub ? theme.text : c, minWidth: 64, textAlign: 'right' }}>{(r.status === STATUS.behind ? '▼ ' : r.status === STATUS.above ? '▲ ' : '') + LABEL[r.status]}</span>
         </div>
         <Track row={r} max={max} />
-        <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{'aim ' + r.aim[0] + '–' + r.aim[1]}</div>
+        <div style={{ fontSize: 11, color: theme.muted, marginTop: 6 }}>{noteOf(r)}</div>
       </div>; })}
   </div>;
 }
@@ -74,15 +78,15 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
   if (!rows) return <div data-testid="balance-empty" style={{ fontSize: 13, color: theme.sub, padding: '16px 0' }}>{'Add exercises in Plan to see how your sets balance.'}</div>;
 
   if (grp) return <div data-testid="fix-view">
-    <button aria-label="Back to Balance" onClick={() => setGrp(null)} style={{ background: 'none', border: 'none', color: theme.phase, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '4px 0 8px' }}>{'‹ Balance'}</button>
+    <button aria-label="Back to Balance" onClick={() => setGrp(null)} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '4px 0 8px' }}>{'‹ Balance'}</button>
     <div style={{ fontSize: 18, fontWeight: 800, color: theme.text }}>{(trimming ? 'Trim ' : 'Fix ') + grp}</div>
     {row && <div data-testid="fix-now" style={{ fontSize: 12, color: theme.sub, margin: '2px 0 12px' }}>{row.value + ' sets a week now · aim ' + row.aim[0] + '–' + row.aim[1] + (rg.label ? ' · ' + rg.label : '')}</div>}
-    {added.map(c => <div key={'a' + c.name} data-testid="fix-card-added" style={{ background: theme.steel, border: `1px solid ${theme.legs}66`, borderRadius: 14, padding: '10px 12px', marginBottom: 8 }}>
+    {added.map(c => <div key={'a' + c.name} data-testid="fix-card-added" style={{ background: theme.steel, borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.name}</div>
-      <div style={{ fontSize: 12, color: theme.legs, marginTop: 3 }}>{(c.kind === 'remove' ? '✓ Removed in your plan draft · ' : c.kind === 'sets' ? '✓ One set fewer in your plan draft · ' : '✓ In your plan draft · ') + c.dayLabel}</div>
+      <div style={{ fontSize: 12, color: theme.text, marginTop: 3 }}>{(c.kind === 'remove' ? '✓ Removed in your plan draft · ' : c.kind === 'sets' ? '✓ One set fewer in your plan draft · ' : '✓ In your plan draft · ') + c.dayLabel}</div>
     </div>)}
     {shown.length === 0 && !browse && <div style={{ fontSize: 13, color: theme.sub, padding: '8px 0 12px' }}>{trimming ? 'Nothing left to trim here.' : fresh.length === 0 && cards.length ? 'No more suggestions. You can browse every exercise below.' : 'No suggestions for this muscle with your equipment. You can browse every exercise below.'}</div>}
-    {shown.map(c => <div key={c.kind + c.name + c.dayIdx + (c.replaceName || '')} data-testid="fix-card" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px', marginBottom: 8 }}>
+    {shown.map(c => <div key={c.kind + c.name + c.dayIdx + (c.replaceName || '')} data-testid="fix-card" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.name}</div>
@@ -101,33 +105,33 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
       {fresh.length > shown.length && <button onClick={() => setCount(n => n + 3)} style={btn(false)}>{'Show more'}</button>}
       {!trimming && <button aria-pressed={browse} onClick={() => setBrowse(b => !b)} style={btn(false)}>{'Browse all ' + grp}</button>}
     </div>
-    {browse && !trimming && <div data-testid="browse-all" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 10, marginBottom: 10 }}>
+    {browse && !trimming && <div data-testid="browse-all" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: 10, marginBottom: 10 }}>
       <input aria-label="Search exercises" value={q} onChange={e => setQ(e.target.value)} placeholder={'Search ' + grp.toLowerCase()} style={{ ...sel, width: '100%', boxSizing: 'border-box', padding: '10px 8px', fontSize: 14, marginBottom: 8 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: 12, color: theme.sub }}><span>{'Add to'}</span><select aria-label="Browse day" value={bday} onChange={e => setBday(Number(e.target.value))} style={{ ...sel, flex: 1 }}><option value={-1}>{'Best day'}</option>{trainDays.map(y => <option key={y.i} value={y.i}>{y.d.label}</option>)}</select></div>
       {lib.length === 0 && <div style={{ fontSize: 12, color: theme.muted, padding: '6px 0' }}>{'Nothing matches.'}</div>}
       {lib.slice(0, 40).map(x => <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderTop: `1px solid ${theme.border}` }}>
         <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13, color: theme.text, fontWeight: 600 }}>{x.name}</div><div style={{ fontSize: 10, color: theme.muted }}>{x.equip + ' · ' + x.sets + ' × ' + x.reps}</div></div>
-        {added.some(a => a.name === x.name) ? <span style={{ fontSize: 11, color: theme.legs }}>{'✓ In draft'}</span> : <button aria-label={'Add ' + x.name} onClick={() => addLib(x)} style={btn(false, { padding: '6px 10px', fontSize: 12 })}>{'Add'}</button>}
+        {added.some(a => a.name === x.name) ? <span style={{ fontSize: 11, color: theme.text }}>{'✓ In draft'}</span> : <button aria-label={'Add ' + x.name} onClick={() => addLib(x)} style={btn(false, { padding: '6px 10px', fontSize: 12 })}>{'Add'}</button>}
       </div>)}
     </div>}
     {added.length > 0 && <button onClick={onReview} style={btn(true, { width: '100%', padding: '13px 4px', fontSize: 14 })}>{'Review in Plan'}</button>}
   </div>;
 
   return <div data-testid="balance-view">
-    <div style={{ fontSize: 15, fontWeight: 800, color: theme.text, marginBottom: 2 }}>{'Is each muscle getting enough?'}</div>
-    <div style={{ fontSize: 11, color: theme.sub, marginBottom: 10 }}>{'Sets per week, counting indirect work at half. Green box = your aim.'}</div>
+    <div style={{ ...dispTitle, fontSize: 19, color: theme.text, marginBottom: 2 }}>{'Is each muscle getting enough?'}</div>
+    <div style={{ fontSize: 11, color: theme.sub, marginBottom: 10 }}>{'Sets per week, counting indirect work at half. The band is your aim.'}</div>
     <PhaseChips phases={dp} sc={sc} onSc={onSc} routine={routine} />
     {sorted.map(r => { const c = statusColor(r.status), behind = r.status !== STATUS.on;
       return <button key={r.name} data-testid="bal-row" aria-label={r.name + ' ' + r.status} disabled={!behind} onClick={() => open(r.name)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: `1px solid ${theme.border}`, padding: '10px 0', cursor: behind ? 'pointer' : 'default', fontFamily: 'inherit' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: theme.text }}>{r.name}</span>
-          <span style={{ fontFamily: 'monospace', fontSize: 12, color: theme.sub }}>{r.value + ' sets'}</span>
-          <span style={{ fontSize: 11, fontWeight: 800, color: c, minWidth: 64, textAlign: 'right' }}>{(r.status === STATUS.behind ? '▼ ' : r.status === STATUS.above ? '▲ ' : '') + r.status}</span>
-          {behind && <span style={{ color: theme.muted }}>{'›'}</span>}
+          <span style={{ fontFamily: theme.fontDisplay, fontWeight: 900, fontSize: 17, color: theme.text }}>{r.value}<span style={{ fontFamily: theme.font, fontWeight: 600, fontSize: 10, color: theme.sub, marginLeft: 3 }}>{'sets'}</span></span>
+          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: c === theme.sub ? theme.text : c, minWidth: 64, textAlign: 'right' }}>{(r.status === STATUS.behind ? '▼ ' : r.status === STATUS.above ? '▲ ' : '') + LABEL[r.status]}</span>
+          
         </div>
         <Track row={r} max={max} />
-        <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{'aim ' + r.aim[0] + '–' + r.aim[1] + (r.status === STATUS.above ? ' · fine if you are recovering well' : '')}</div>
+        <div style={{ fontSize: 11, color: r.status === STATUS.behind ? theme.text : theme.muted, marginTop: 6 }}>{noteOf(r)}</div>
       </button>; })}
-    <button onClick={onFocus} style={{ background: 'none', border: 'none', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '10px 0' }}>{'Change aims in Focus ›'}</button>
+    <button onClick={onFocus} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '10px 0' }}>{'Change aims in Focus ›'}</button>
   </div>;
 }

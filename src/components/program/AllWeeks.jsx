@@ -13,14 +13,14 @@ export function AllWeeks({ ctx, phases, current, viewing, onJump, onAdd, onRemov
   return <Sheet eyebrow="Program" title="All weeks" onClose={onClose} full>
     {phases.map((p, pi) => { const ws = start; start += p.weeks;
       return <div key={p.id} style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted, margin: '6px 0' }}>{p.name + ' · weeks ' + ws + '–' + (ws + p.weeks - 1)}</div>
+        <div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted, margin: '6px 0' }}>{p.name + ' · weeks ' + ws + '–' + (ws + p.weeks - 1)}</div>
         {Array.from({ length: p.weeks }, (_, k) => ws + k).map(w => {
           const cards = Array.from({ length: 6 }, (_, i) => dayCard(ctx, w, i)), s = weekStartOf(ctx.settings, w), isCur = w === current;
           return <button key={w} aria-label={'Go to week ' + w} onClick={() => onJump(w)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: w === viewing ? theme.steel : 'transparent', border: `1px solid ${w === viewing ? theme.border : 'transparent'}`, borderRadius: 10, padding: '10px 10px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
             <span style={{ width: 62, fontSize: 14, fontWeight: 700, color: isCur ? theme.text : w < current ? theme.sub : theme.muted }}>{'Week ' + w}</span>
             <span style={{ flex: 1, fontSize: 11, color: theme.muted }}>{formatShortDate(s) + ' – ' + formatShortDate(addDays(s, 6))}</span>
-            {isCur && <span style={{ fontSize: 9, fontFamily: 'monospace', color: theme.phase }}>{'NOW'}</span>}
-            <span style={{ display: 'flex', gap: 3 }}>{cards.map(c => <i key={c.i} style={{ width: 8, height: 8, borderRadius: '50%', background: c.logged ? theme.legs : 'transparent', border: `1.5px solid ${c.logged ? theme.legs : theme.border}` }} />)}</span>
+            {isCur && <span style={{ fontSize: 9, fontFamily: theme.font, color: theme.phase }}>{'NOW'}</span>}
+            <span style={{ display: 'flex', gap: 3 }}>{cards.map(c => <i key={c.i} style={{ width: 8, height: 8, borderRadius: '50%', background: c.logged ? theme.text : 'transparent', border: `1.5px solid ${c.logged ? theme.text : theme.border}` }} />)}</span>
           </button>; })}
       </div>; })}
     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>

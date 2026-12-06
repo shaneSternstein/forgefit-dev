@@ -38,7 +38,7 @@ export function CalCard({
       alignItems: "center",
       justifyContent: "center",
       fontSize: 11,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       margin: "0 auto"
     };
   return <Card style={{
@@ -63,7 +63,7 @@ export function CalCard({
       display: "flex"
     }}>{<Icon name={"chevron-left"} size={14} color={theme.sub} />}</button>}{<span style={{
       fontSize: 11,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       color: theme.text,
       minWidth: 76,
       textAlign: "center"
@@ -82,7 +82,7 @@ export function CalCard({
       textAlign: "center",
       fontSize: 9,
       color: theme.muted,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       marginBottom: 4
     }}>{d}</div>)}</div>}{rows.map((row, ri) => <div key={ri} style={{
       display: "grid",
@@ -152,7 +152,7 @@ export function CalCard({
   }, {
     val: weekStreak,
     label: "Week Streak",
-    color: theme.legs
+    color: theme.text
   }].map(st => <div key={st.label} style={{
       background: theme.carbon,
       borderRadius: 10,
@@ -162,7 +162,7 @@ export function CalCard({
     }}>{<div style={{
       fontSize: 20,
       fontWeight: 800,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       color: st.color
     }}>{st.val}</div>}{<div style={{
       fontSize: 9,

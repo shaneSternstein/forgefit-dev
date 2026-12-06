@@ -101,13 +101,12 @@ export function App() {
     return () => { dead = true; document.removeEventListener('visibilitychange', vis); try { lock && lock.release(); } catch (e) {} };
   }, [keepAwake]);
 
-  if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui,sans-serif' }}><div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
+  if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.font }}><div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
   if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setMeta({ lastWelcomeDate: todayKey() }); setSettings(s); }} />;
 
-  return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: 'system-ui,sans-serif', width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(13,13,15,0.95)', borderBottom: `1px solid ${theme.border}`, backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56 }}>
-      <div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.18em', color: theme.push, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
-      <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={18} color={theme.sub} /></button>
+  return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: theme.font, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(11,11,12,0.94)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
+      <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
       {tab === 'log' && <LogScreen settings={settings} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
@@ -116,11 +115,10 @@ export function App() {
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
-    <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.carbon, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
+    <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.black, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
       {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
-        <Icon name={t.icon} size={22} color={on ? theme.push : theme.muted} strokeWidth={on ? 2 : 1.5} />
-        <span style={{ fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.06em', textTransform: 'uppercase', color: on ? theme.push : theme.muted }}>{t.label}</span>
-        <div style={{ width: on ? 20 : 0, height: 2, background: theme.push, borderRadius: 1, transition: 'width 0.2s' }} />
+        <Icon name={t.icon} size={22} color={on ? theme.text : theme.muted} />
+        <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
       </button>; })}
     </div>
     {showSettings && <SettingsModal settings={settings} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}

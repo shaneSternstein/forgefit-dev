@@ -18,7 +18,7 @@ export function WeekDayPickerModal({
       zIndex: 400
     }} onClick={n}>{<div style={{
       background: theme.carbon,
-      borderRadius: 16,
+      borderRadius: 10,
       padding: "24px 20px",
       width: "100%",
       border: `1px solid ${theme.border}`
@@ -37,8 +37,8 @@ export function WeekDayPickerModal({
       flexDirection: "column",
       gap: 8
     }}>{<button onClick={() => l("template")} style={{
-      background: "rgba(59,130,246,0.1)",
-      border: `1.5px solid ${theme.pull}`,
+      background: theme.steel,
+      border: "none",
       borderRadius: 10,
       padding: "12px 16px",
       cursor: "pointer",
@@ -47,14 +47,14 @@ export function WeekDayPickerModal({
     }}>{<div style={{
       fontSize: 13,
       fontWeight: 700,
-      color: theme.pull,
+      color: theme.text,
       marginBottom: 2
     }}>{"All future weeks (template)"}</div>}{<div style={{
       fontSize: 11,
       color: theme.muted
     }}>{"Changes apply to every unlogged session of this day going forward."}</div>}</button>}{<button onClick={() => l("week")} style={{
-      background: "rgba(245,158,11,0.08)",
-      border: `1.5px solid ${theme.phase}`,
+      background: theme.steel,
+      border: "none",
       borderRadius: 10,
       padding: "12px 16px",
       cursor: "pointer",
@@ -63,7 +63,7 @@ export function WeekDayPickerModal({
     }}>{<div style={{
       fontSize: 13,
       fontWeight: 700,
-      color: theme.phase,
+      color: theme.text,
       marginBottom: 2
     }}>{"Week "}{e}{" only"}</div>}{<div style={{
       fontSize: 11,

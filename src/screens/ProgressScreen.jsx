@@ -1,5 +1,5 @@
 import React from 'react';
-import { theme } from '../theme.js';
+import { theme, dispTitle } from '../theme.js';
 import { Label } from '../components/ui.jsx';
 import { ffBalance } from '../balance.js';
 import { BalanceDrill } from '../components/BalanceDrill.jsx';
@@ -32,10 +32,10 @@ export function ProgressScreen({ settings, sessions, rides, days, overrides, pha
   if (drill && bal) return <BalanceDrill data={bal} group={drill} onBack={() => setDrill(null)} />;
   const cur = exId && ex.find(e => e.id === exId);
   if (cur) return <><ExercisePage x={cur} settings={settings} sessions={sessions} onBack={() => setExId(null)} onOpenWorkout={k => setPage(k)} onSaveSettings={onSaveSettings} />{workout}</>;
-  return <div style={{ padding: '16px 16px 0', fontFamily: 'system-ui,sans-serif' }}>
+  return <div style={{ padding: '16px 16px 0', fontFamily: theme.font }}>
     <Label style={{ marginBottom: 2 }}>{'Progress'}</Label>
-    <div style={{ fontSize: 20, fontWeight: 800, color: theme.text, marginBottom: 12 }}>{'Your Gains'}</div>
-    <div role="tablist" style={{ display: 'flex', gap: 4, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 11, padding: 3, marginBottom: 12 }}>{TABS.map(([k, l]) => <button key={k} role="tab" data-testid={'seg-' + k} aria-selected={seg === k} onClick={() => setSeg(k)} style={{ flex: 1, border: 'none', borderRadius: 8, padding: '8px 0', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: seg === k ? theme.text : 'transparent', color: seg === k ? theme.black : theme.sub }}>{l}</button>)}</div>
+    <div style={{ ...dispTitle, fontSize: 30, color: theme.text, marginBottom: 12 }}>{'Your Gains'}</div>
+    <div role="tablist" style={{ display: 'flex', gap: 4, background: theme.steel, border: 'none', borderRadius: 8, padding: 3, marginBottom: 12 }}>{TABS.map(([k, l]) => <button key={k} role="tab" data-testid={'seg-' + k} aria-selected={seg === k} onClick={() => setSeg(k)} style={{ flex: 1, border: 'none', borderRadius: 6, padding: '9px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: seg === k ? theme.text : 'transparent', color: seg === k ? theme.black : theme.muted }}>{l}</button>)}</div>
     {seg === 'overview' && <Overview ctx={ctx} cons={cons} ms={mil} proj={proj} exName={exName} onMilestones={() => setMs(true)} onDrill={g => setDrill(g)} onProgram={onOpenProgram} onSaveSettings={onSaveSettings} />}
     {seg === 'strength' && <StrengthTab ctx={ctx} ex={ex} onOpen={setExId} passProps={{ settings, sessions, days, overrides, phases }} />}
     {seg === 'cardio' && <CardioTab ctx={ctx} onSaveSettings={onSaveSettings} />}

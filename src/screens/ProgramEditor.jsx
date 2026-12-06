@@ -495,7 +495,7 @@ export function ProgramEditor({
       cursor: "pointer",
       fontSize: 11,
       fontWeight: 700,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       letterSpacing: "0.04em",
       textTransform: "uppercase",
       color: O === B ? theme.white : theme.muted,
@@ -516,8 +516,8 @@ export function ProgramEditor({
       flexWrap: "wrap"
     }}>{lp.map((P, Pi) => <button key={P.id} onClick={() => sap(Pi)} style={{
       background: ap === Pi ? theme.phase + "22" : "transparent",
-      border: `1.5px solid ${ap === Pi ? theme.phase : theme.border}`,
-      color: ap === Pi ? theme.phase : theme.sub,
+      border: `1.5px solid ${ap === Pi ? theme.text : theme.border}`,
+      color: ap === Pi ? theme.text : theme.sub,
       borderRadius: 8,
       padding: "6px 12px",
       fontSize: 11,
@@ -565,7 +565,7 @@ export function ProgramEditor({
         justifyContent: "center",
         fontSize: 9,
         fontWeight: 800,
-        fontFamily: "monospace",
+        fontFamily: theme.font,
         color: L,
         flexShrink: 0
       }}>{(B.dayName || WEEKDAY_NAMES[U] || "").slice(0, 3).toUpperCase()}</div>}{<div style={{
@@ -607,7 +607,7 @@ export function ProgramEditor({
         marginLeft: 6
       }}>{<Icon name={"x"} size={12} color={theme.push} />}</button>}</div>}{<div style={{
         background: theme.steel,
-        borderRadius: 12,
+        borderRadius: 10,
         overflow: "hidden",
         border: `1px solid ${theme.border}`
       }}>{BX.length === 0 && <div style={{
@@ -647,7 +647,7 @@ export function ProgramEditor({
         overflow: "hidden",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap"
-      }}>{P.name}{nw.some(q => String(P.id).startsWith(q)) && <span data-testid="new-tag" style={{ marginLeft: 6, fontSize: 9, fontFamily: "monospace", fontWeight: 800, color: theme.black, background: theme.phase, borderRadius: 4, padding: "1px 5px", verticalAlign: "middle" }}>{"NEW"}</span>}</div>}{<div style={{
+      }}>{P.name}{nw.some(q => String(P.id).startsWith(q)) && <span data-testid="new-tag" style={{ marginLeft: 6, fontSize: 9, fontFamily: theme.font, fontWeight: 800, color: theme.white, background: theme.btn, borderRadius: 4, padding: "1px 5px", verticalAlign: "middle" }}>{"NEW"}</span>}</div>}{<div style={{
         fontSize: 10,
         color: theme.muted,
         marginTop: 1
@@ -745,7 +745,7 @@ export function ProgramEditor({
       Ql = !L && !N;
     return <div key={B} style={{
         marginBottom: 8,
-        borderRadius: 12,
+        borderRadius: 10,
         overflow: "hidden",
         border: `1px solid ${L ? theme.pull + "55" : theme.border}`,
         background: L ? theme.steel : theme.carbon
@@ -768,7 +768,7 @@ export function ProgramEditor({
         fontSize: 9
       }}>{"Current"}</Badge>}{N && <Badge color={theme.muted} style={{
         fontSize: 9
-      }}>{"Past"}</Badge>}{Z > 0 && <Badge color={theme.phase} style={{
+      }}>{"Past"}</Badge>}{Z > 0 && <Badge color={theme.accent} style={{
         fontSize: 9
       }}>{Z}{" override"}{Z > 1 ? "s" : ""}</Badge>}</div>}{<div style={{
         display: "flex",
@@ -827,7 +827,7 @@ export function ProgramEditor({
           fontSize: 10,
           color: theme.muted,
           marginLeft: 6
-        }}>{formatShortDate(addDays(U, ml))}</span>}</div>}{Kt && <Badge color={theme.phase} style={{
+        }}>{formatShortDate(addDays(U, ml))}</span>}</div>}{Kt && <Badge color={theme.accent} style={{
           fontSize: 8
         }}>{"Custom"}</Badge>}{pn && <Badge color={theme.muted} style={{
           fontSize: 8
@@ -854,7 +854,7 @@ export function ProgramEditor({
           fontFamily: "inherit"
         }}>{"Reset"}</button>}</div>}</div>}{<div style={{
           fontSize: 10,
-          color: Kt ? theme.phase : theme.sub,
+          color: Kt ? theme.text : theme.sub,
           lineHeight: 1.7,
           marginTop: 4
         }}>{ha.length > 0 ? ha.map(io => io.name).join(" \xB7 ") : <span style={{
@@ -998,7 +998,7 @@ export function ProgramEditor({
       gap: 8,
       background: "none",
       border: `1.5px dashed ${theme.border}`,
-      borderRadius: 12,
+      borderRadius: 10,
       padding: "14px",
       cursor: "pointer",
       color: theme.muted,
@@ -1269,6 +1269,6 @@ export function ProgramEditor({
       dayIdx: B
     } = M;
     return <DayEditorModal day={f[B]} onSave={U => Le(B, U)} onClose={() => d(null)} />;
-  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}{embedded && p && <div data-testid="unsaved-bar" style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", background: theme.steel, borderTop: `1px solid ${theme.border}` }}><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{chg > 0 ? chg + (chg === 1 ? " change" : " changes") + " not saved" : "Changes not saved"}</span><button aria-label="Discard changes" onClick={() => onDiscard && onDiscard()} style={{ background: "transparent", border: `1px solid ${theme.border}`, borderRadius: 10, padding: "9px 14px", color: theme.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{"Discard"}</button><button aria-label="Save changes" onClick={ma} style={{ background: theme.phase, border: "none", borderRadius: 10, padding: "9px 14px", color: theme.black, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>{"Save changes"}</button></div>}</div>;
+  })()}{r && <WeekDayPickerModal weekNum={r.weekNum} dayLabel={Ut[r.dayIdx]?.label || ""} onPick={Vt} onClose={() => v(null)} />}{embedded && p && <div data-testid="unsaved-bar" style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", background: theme.steel, borderTop: `1px solid ${theme.border}` }}><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{chg > 0 ? chg + (chg === 1 ? " change" : " changes") + " not saved" : "Changes not saved"}</span><button aria-label="Discard changes" onClick={() => onDiscard && onDiscard()} style={{ background: "transparent", border: `1px solid ${theme.border}`, borderRadius: 10, padding: "9px 14px", color: theme.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{"Discard"}</button><button aria-label="Save changes" onClick={ma} style={{ background: theme.btn, border: "none", borderRadius: 10, padding: "9px 14px", color: theme.white, fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>{"Save changes"}</button></div>}</div>;
 }
 

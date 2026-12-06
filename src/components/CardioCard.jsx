@@ -63,7 +63,7 @@ export function CardioCard({
       fontSize: 12,
       color: c.k === cat ? theme.pelo : theme.text,
       cursor: "pointer"
-    }}>{c.l}</div>)}</div>}</div>}</div>}{<div style={{ display: "flex", gap: 6, marginBottom: 8 }}>{[["min", "Minutes"], ["dist", "Distance"]].map(([k, lb]) => <button key={k} aria-pressed={metric === k} onClick={() => setMetric(k)} style={{ border: "none", cursor: "pointer", fontFamily: "monospace", fontSize: 10, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: metric === k ? theme.text : "transparent", color: metric === k ? theme.black : theme.muted }}>{lb}</button>)}</div>}{<div style={{
+    }}>{c.l}</div>)}</div>}</div>}</div>}{<div style={{ display: "flex", gap: 6, marginBottom: 8 }}>{[["min", "Minutes"], ["dist", "Distance"]].map(([k, lb]) => <button key={k} aria-pressed={metric === k} onClick={() => setMetric(k)} style={{ border: "none", cursor: "pointer", fontFamily: theme.font, fontSize: 10, fontWeight: 700, padding: "4px 10px", borderRadius: 7, background: metric === k ? theme.text : "transparent", color: metric === k ? theme.black : theme.muted }}>{lb}</button>)}</div>}{<div style={{
       display: "flex",
       alignItems: "center",
       justifyContent: canNav ? "center" : "flex-start",
@@ -94,7 +94,7 @@ export function CardioCard({
       fontSize: 34,
       fontWeight: 800,
       color: theme.text,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{stats.total}</span>}{<span style={{
       fontSize: 14,
       color: theme.muted
@@ -109,7 +109,7 @@ export function CardioCard({
       flex: 1,
       border: `1px solid ${theme.border}`
     }}>{<div style={{
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 15,
       fontWeight: 700,
       color: theme.text
@@ -141,7 +141,7 @@ export function CardioCard({
       textAlign: "center",
       fontSize: 9,
       color: theme.muted,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{b.label}</div>)}</div>}{<div style={{
       display: "flex",
       gap: 6
@@ -150,11 +150,11 @@ export function CardioCard({
     }} style={{
       border: "none",
       cursor: "pointer",
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 11,
       fontWeight: 700,
       padding: "6px 11px",
-      borderRadius: 999,
+      borderRadius: 7,
       background: p === period ? theme.text : "transparent",
       color: p === period ? theme.black : theme.muted
     }}>{p}</button>)}</div>}</Card>;

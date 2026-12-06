@@ -4,8 +4,8 @@ import { Sheet } from './log/Sheet.jsx';
 import { loadFromStorage } from '../utils.js';
 import * as B from '../backup.js';
 
-const btn = (primary, danger) => ({ display: 'block', width: '100%', textAlign: 'center', background: primary ? theme.phase : 'transparent', border: primary ? 'none' : `1px solid ${danger ? 'rgba(233,69,96,0.4)' : theme.border}`, borderRadius: 12, padding: '12px 14px', marginTop: 8, color: primary ? theme.black : danger ? theme.push : theme.text, fontSize: 14, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit' });
-const lbl = { fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.14em', textTransform: 'uppercase', color: theme.muted, margin: '18px 0 4px' };
+const btn = (primary, danger) => ({ display: 'block', width: '100%', textAlign: 'center', background: primary ? theme.btn : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${danger ? theme.accent + '88' : theme.border}`, borderRadius: 8, padding: '13px 14px', marginTop: 8, color: primary ? theme.white : danger ? theme.accent : theme.text, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' });
+const lbl = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '18px 0 4px' };
 const note = { fontSize: 12, color: theme.sub, lineHeight: 1.5 };
 const when = iso => { const d = B.daysSince(iso); return d === null ? 'never' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
 const pl = (n, w, ws) => n + ' ' + (n === 1 ? w : ws || w + 's');
@@ -28,7 +28,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
   const cur = { days, phases, settings };
   return <Sheet title="Backup & export" onClose={onClose} z={320} full showClose>
     <div data-testid="backup-status" style={note}>{'Last file backup: ' + when(meta.lastFileBackup) + (meta.lastBackupVia ? ' (' + B.where(meta.lastBackupVia, meta) + ')' : '') + '. Your data lives only in this browser, so a backup file is what protects it if the phone is lost or its data is cleared.'}</div>
-    {msg && <div data-testid="backup-msg" role="status" style={{ ...note, color: theme.text, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '9px 12px', marginTop: 10 }}>{msg}</div>}
+    {msg && <div data-testid="backup-msg" role="status" style={{ ...note, color: theme.text, background: theme.steel, border: 'none', borderRadius: 10, padding: '9px 12px', marginTop: 10 }}>{msg}</div>}
     <button data-testid="backup-now" onClick={backupNow} style={btn(true)}>{ios ? 'Back up now (share sheet)' : 'Back up now'}</button>
 
     <div style={lbl}>{'Where backups go'}</div>
@@ -43,7 +43,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
     <div style={lbl}>{'Restore'}</div>
     <div style={note}>{'Importing replaces everything in the app with the backup. A copy of what is there now is kept so you can undo it once.'}</div>
     <label style={{ ...btn(false), cursor: 'pointer' }}>{'Import a backup file'}<input data-testid="backup-file" aria-label="Backup file" type="file" accept=".json,.txt,application/json,text/plain" onChange={onFile} style={{ display: 'none' }} /></label>
-    {pending && <div data-testid="import-confirm" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', marginTop: 10 }}>
+    {pending && <div data-testid="import-confirm" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '12px 14px', marginTop: 10 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{(pending.info.name ? pending.info.name + "'s backup" : 'Backup') + ' found'}</div>
       <div data-testid="import-summary" style={{ ...note, marginTop: 4 }}>{summary(pending.info)}</div>
       <button data-testid="import-go" onClick={doImport} style={btn(true)}>{'Replace everything with this backup'}</button>
@@ -62,7 +62,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
 
     <div style={lbl}>{'Diagnostics'}</div>
     <button data-testid="diag-toggle" onClick={() => setDiag(!diag)} style={btn(false)}>{diag ? 'Hide the step log' : 'Show the step log'}</button>
-    {diag && <div><pre data-testid="diag-log" style={{ whiteSpace: 'pre-wrap', fontSize: 10, color: theme.sub, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 10, marginTop: 8 }}>{B.logText()}</pre>
+    {diag && <div><pre data-testid="diag-log" style={{ whiteSpace: 'pre-wrap', fontSize: 10, color: theme.sub, background: theme.steel, border: 'none', borderRadius: 10, padding: 10, marginTop: 8 }}>{B.logText()}</pre>
       <button onClick={() => { B.clearLog(); setDiag(false); }} style={btn(false)}>{'Clear the log'}</button></div>}
 
     <div style={lbl}>{'Export programs'}</div>
@@ -71,7 +71,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
       <div style={{ display: 'flex', gap: 8 }}><button data-testid="export-program-text" onClick={() => out('forgefit-program.txt', B.programText({ ...cur, title: 'Current program' }), 'text/plain')} style={btn(false)}>{'Readable text'}</button>
         <button data-testid="export-program-csv" onClick={() => out('forgefit-program.csv', B.programCsv(cur), 'text/csv')} style={btn(false)}>{'CSV'}</button></div></div>
     {saved.map(s => <div key={s.id} data-testid="export-saved-row" style={{ padding: '8px 0', borderBottom: `1px solid ${theme.border}` }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{(s.starred ? '★ ' : '') + s.name}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{(s.starred ? 'Favorite · ' : '') + s.name}</div>
       <div style={{ display: 'flex', gap: 8 }}><button aria-label={'Export ' + s.name + ' as text'} onClick={() => out('forgefit-' + B.slug(s.name) + '.txt', B.programText({ title: s.name, days: s.days || [], phases: s.phases || [], settings: { focus: s.focus, aims: s.aims } }), 'text/plain')} style={btn(false)}>{'Readable text'}</button>
         <button aria-label={'Export ' + s.name + ' as CSV'} onClick={() => out('forgefit-' + B.slug(s.name) + '.csv', B.programCsv({ days: s.days || [], phases: s.phases || [] }), 'text/csv')} style={btn(false)}>{'CSV'}</button></div></div>)}
     <div style={{ height: 12 }} />

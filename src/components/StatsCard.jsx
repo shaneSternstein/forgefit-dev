@@ -28,11 +28,11 @@ export function StatsCard({
     }}>{["7D", "30D", "90D", "All"].map(p => <button key={p} onClick={() => setPeriod(p)} style={{
       border: "none",
       cursor: "pointer",
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 11,
       fontWeight: 700,
       padding: "5px 10px",
-      borderRadius: 999,
+      borderRadius: 7,
       background: p === period ? theme.text : "transparent",
       color: p === period ? theme.black : theme.muted
     }}>{p}</button>)}</div>}</div>}{<div style={{

@@ -6,8 +6,8 @@ import { JUMP_CHOICES, fmtNum, swapCandidates, weeksAgo, lastSessions, exerciseK
 import { formatShortDate, parseDateKey } from '../../utils.js';
 
 const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', background: on ? theme.pull : 'transparent', color: on ? theme.white : theme.sub });
-const chip = on => ({ padding: '8px 16px', borderRadius: 999, border: `1px solid ${on ? theme.phase : theme.border}`, background: on ? theme.phase : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
-const segWrap = { display: 'flex', gap: 4, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: 4, marginBottom: 12 };
+const chip = on => ({ padding: '8px 16px', borderRadius: 7, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const segWrap = { display: 'flex', gap: 4, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 4, marginBottom: 12 };
 
 export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, onNote }) {
   const wrap = f => () => { onClose(); f(); };
@@ -54,17 +54,17 @@ export function JumpSheet({ ex, unit, current, isOverride, defaultJump, last, on
       {choices.map(c => <button key={c} style={chip(!custom && Number(val) === c)} onClick={() => { setVal(c); setCustom(false); }}>{fmtNum(c)}</button>)}
       <button style={chip(custom)} onClick={() => setCustom(true)}>{'Custom'}</button>
     </div>
-    {custom && <input aria-label="Custom jump" type="text" inputMode="decimal" value={val} onChange={e => setVal(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: 'monospace', marginBottom: 12, boxSizing: 'border-box' }} />}
+    {custom && <input aria-label="Custom jump" type="text" inputMode="decimal" value={val} onChange={e => setVal(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: theme.font, marginBottom: 12, boxSizing: 'border-box' }} />}
     <div style={segWrap}>
       <button style={seg(scope === 'one')} onClick={() => setScope('one')}>{'This exercise only'}</button>
       <button style={seg(scope === 'all')} onClick={() => setScope('all')}>{'All exercises (default)'}</button>
     </div>
-    <div style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
+    <div style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: theme.sub, marginBottom: 6 }}><span>{'Last time'}</span><b style={{ color: theme.text }}>{last ? fmtNum(last) + ' ' + unit : '–'}</b></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: theme.sub }}><span>{'Next hint'}</span><b style={{ color: theme.legs }}>{last ? fmtNum(last + (Number(val) || 0)) + ' ' + unit : '–'}</b></div>
     </div>
     <div style={{ fontSize: 10, color: theme.muted, marginBottom: 12, lineHeight: 1.5 }}>{'The default also lives in Settings. Without any setting it is ' + fmtNum(defaultJump) + ' ' + unit + '.'}</div>
-    <PrimaryButton onClick={() => { const n = Number(val); if (n > 0) onSave(n, scope); }} color={theme.phase} style={{ width: '100%' }}>{'Save'}</PrimaryButton>
+    <PrimaryButton onClick={() => { const n = Number(val); if (n > 0) onSave(n, scope); }} color={theme.accent} style={{ width: '100%' }}>{'Save'}</PrimaryButton>
   </Sheet>;
 }
 
@@ -74,7 +74,7 @@ export function HistorySheet({ ex, sessions, dateKey, onClose }) {
     {!hist.length && <div style={{ fontSize: 13, color: theme.sub, padding: '12px 0' }}>{'No history for this exercise yet.'}</div>}
     {hist.map(h => <div key={h.date} style={{ padding: '11px 0', borderBottom: `1px solid ${theme.border}` }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: theme.text, marginBottom: 4 }}>{formatShortDate(parseDateKey(h.date))}</div>
-      <div style={{ fontSize: 13, fontFamily: 'monospace', color: theme.sub, lineHeight: 1.6 }}>{h.sets.map(s => timed ? s.weight + ' s' : (s.weight ? fmtNum(parseFloat(s.weight)) : 'BW') + '×' + (s.reps || '?')).join('  ·  ')}</div>
+      <div style={{ fontSize: 13, fontFamily: theme.font, color: theme.sub, lineHeight: 1.6 }}>{h.sets.map(s => timed ? s.weight + ' s' : (s.weight ? fmtNum(parseFloat(s.weight)) : 'BW') + '×' + (s.reps || '?')).join('  ·  ')}</div>
       {h.warm.length > 0 && <div style={{ fontSize: 10, color: theme.muted, marginTop: 2 }}>{h.warm.length + ' warm-up set' + (h.warm.length === 1 ? '' : 's') + ' not shown'}</div>}
     </div>)}
   </Sheet>;
@@ -84,7 +84,7 @@ export function NoteSheet({ ex, value, onClose, onSave }) {
   const [t, setT] = React.useState(value || '');
   return <Sheet eyebrow="Note" title={ex.name} onClose={onClose}>
     <textarea aria-label="Exercise note" value={t} onChange={e => setT(e.target.value)} rows={4} placeholder={'Seat height, grip, how it felt…'} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 12, color: theme.text, fontSize: 14, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box', marginBottom: 12 }} />
-    <PrimaryButton onClick={() => onSave(t.trim())} color={theme.phase} style={{ width: '100%' }}>{'Save note'}</PrimaryButton>
+    <PrimaryButton onClick={() => onSave(t.trim())} color={theme.accent} style={{ width: '100%' }}>{'Save note'}</PrimaryButton>
   </Sheet>;
 }
 
@@ -101,11 +101,11 @@ export function RestSheet({ presets, onClose, onStart }) {
   const fmt = n => n % 60 === 0 ? (n / 60) + ' min' : n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : n + ' s';
   return <Sheet eyebrow="Rest timer" title="Start a rest" onClose={onClose}>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
-      {presets.map(n => <button key={n} aria-label={'Start rest ' + n + ' seconds'} onClick={() => go(n)} style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '14px 4px', color: theme.text, fontSize: 16, fontWeight: 800, fontFamily: 'monospace', cursor: 'pointer' }}>{fmt(n)}</button>)}
+      {presets.map(n => <button key={n} aria-label={'Start rest ' + n + ' seconds'} onClick={() => go(n)} style={{ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '14px 4px', color: theme.text, fontSize: 16, fontWeight: 800, fontFamily: theme.font, cursor: 'pointer' }}>{fmt(n)}</button>)}
     </div>
     <div style={{ display: 'flex', gap: 8 }}>
-      <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onFocus={e => e.target.select()} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '16px 12px', color: theme.text, fontSize: 24, fontWeight: 800, textAlign: 'center', fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 }} />
-      <PrimaryButton onClick={() => go(Number(c))} color={theme.phase} disabled={!(Number(c) > 0)} style={{ width: 'auto', flexShrink: 0, padding: '0 24px', fontSize: 15 }}>{'Start'}</PrimaryButton>
+      <input aria-label="Custom rest seconds" type="text" inputMode="numeric" placeholder="Custom seconds" value={c} onFocus={e => e.target.select()} onChange={e => setC(e.target.value.replace(/[^0-9]/g, ''))} style={{ flex: 1, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '16px 12px', color: theme.text, fontSize: 24, fontWeight: 800, textAlign: 'center', fontFamily: theme.font, boxSizing: 'border-box', minWidth: 0 }} />
+      <PrimaryButton onClick={() => go(Number(c))} color={theme.accent} disabled={!(Number(c) > 0)} style={{ width: 'auto', flexShrink: 0, padding: '0 24px', fontSize: 15 }}>{'Start'}</PrimaryButton>
     </div>
   </Sheet>;
 }
@@ -114,8 +114,8 @@ export function SetAllSheet({ ex, unit, count, initial, onClose, onApply }) {
   const [w, setW] = React.useState(initial || '');
   return <Sheet eyebrow="Set all weights" title={ex.name} onClose={onClose}>
     <div style={{ fontSize: 12, color: theme.sub, marginBottom: 10, lineHeight: 1.5 }}>{count ? 'Fills ' + count + ' set' + (count === 1 ? '' : 's') + ' that are not checked yet. Warm-ups and checked sets stay as they are.' : 'Every working set is already checked.'}</div>
-    <input aria-label="Weight for all sets" type="text" inputMode="decimal" autoFocus placeholder={unit} value={w} onChange={e => setW(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '12px', color: theme.text, fontSize: 20, fontFamily: 'monospace', fontWeight: 700, textAlign: 'center', marginBottom: 12, boxSizing: 'border-box' }} />
-    <PrimaryButton disabled={!count || !(Number(w) >= 0) || w === ''} onClick={() => onApply(w)} color={theme.phase} style={{ width: '100%' }}>{'Apply to ' + count + ' set' + (count === 1 ? '' : 's')}</PrimaryButton>
+    <input aria-label="Weight for all sets" type="text" inputMode="decimal" autoFocus placeholder={unit} value={w} onChange={e => setW(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '12px', color: theme.text, fontSize: 20, fontFamily: theme.font, fontWeight: 700, textAlign: 'center', marginBottom: 12, boxSizing: 'border-box' }} />
+    <PrimaryButton disabled={!count || !(Number(w) >= 0) || w === ''} onClick={() => onApply(w)} color={theme.accent} style={{ width: '100%' }}>{'Apply to ' + count + ' set' + (count === 1 ? '' : 's')}</PrimaryButton>
   </Sheet>;
 }
 
@@ -127,8 +127,8 @@ export function RemoveSheet({ ex, mode, logged, onClose, onConfirm }) {
       {logged > 0 ? ' The ' + logged + ' set' + (logged === 1 ? '' : 's') + ' you logged for it today will be dropped.' : ''}
     </div>
     <div style={{ display: 'flex', gap: 8 }}>
-      <button onClick={onClose} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: '13px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Cancel'}</button>
-      <button aria-label="Confirm remove" onClick={onConfirm} style={{ flex: 1, background: theme.push, border: 'none', borderRadius: 12, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Remove'}</button>
+      <button onClick={onClose} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: '13px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Cancel'}</button>
+      <button aria-label="Confirm remove" onClick={onConfirm} style={{ flex: 1, background: theme.accent, border: 'none', borderRadius: 8, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Remove'}</button>
     </div>
   </Sheet>;
 }

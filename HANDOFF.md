@@ -1,0 +1,214 @@
+# ForgeFit handoff (v18)
+
+## v18: new design (current)
+Full visual redesign, built as real code (tokens, components), not CSS overrides.
+- Tokens in `src/theme.js`: page #0B0B0C, cards #161618 borderless, accent #E0263A (primary buttons use the red-to-orange gradient), gold #F4BF3F only for wins, cardio is neutral (no special color).
+- Radii: card 10, button 8, chip 7. Selected chips/segments are white fill, black text. Done sets show a white check.
+- Fonts: Fira Sans 400/600/700 (`FF`) for text, Fira Sans Black Italic (`FD`) for titles and big numbers, inlined as base64 by `build.js` (`src/fonts/*.woff`, `/*FONT_CSS*/` in the template). Helpers: `disp`, `dispTitle` in theme.js.
+- Icons: solid Material set in `src/matIcons.js`, used via `Icon` / `GradIcon` in `src/components/ui.jsx` (gold trophy/medal, flame that warms with streak). No emoji.
+- Balance states: on aim = neutral, above aim = gold up-arrow, below aim = red down-arrow "Below". Red only means below aim or danger.
+- Week-tile strip on Log, no wordmark on tab headers (kept on Welcome and first launch), grouped-card Settings with steppers.
+- Design reference: `docs/forgefit-v18-all.html` (30 screens).
+- `APP_VERSION` is 18.0. All unit tests (`node tests/*.test.js`) and e2e tests (`python3 tests/*.e2e.py`) pass.
+- Not yet restyled by hand (only bulk-converted, check visually): `ProgramEditor.jsx` (some leftover tinted backgrounds), a few smaller modals.
+
+## Older notes (v9)
+
+Base is the LIVE ForgeFit site (old theme, NOT Asteria). Ignore any Asteria rebrand notes; I don't want any of it.
+
+Source is `src/`, built with `node build.js` from `index_template.html` into `index.html`
+(needs `npm install` for esbuild, or the sandbox esbuild path as a fallback). A first build should
+reproduce the committed `index.html` byte for byte.
+
+Workflow: discuss tradeoffs before writing code, test with Playwright, deliver a versioned
+`forgefit-vN.html` plus changed source files, and run `node --check` after edits.
+
+## Done in v8/v9
+- Progress charts no longer reset on rest-timer ticks (page body was a component defined inside render).
+- Onboarding: name, unit, optional body weight, then Program/Routine choice (select + Continue), then week picker. Back buttons on every step.
+- Settings: Name and Body Weight fields. Home greeting uses `settings.name` (no name = "Good morning.").
+- 1W charts are calendar weeks (Mon-Sun); 1M is 4 whole weeks. Applied to Strength and Cardio cards.
+- Farmer's Carry logs Weight | Ft (distance stored in the reps field, pre-filled from last time or the 40 ft target).
+- Strength Output is a relative INOL-style score per set (see `ffStrengthScores` in `src/stats.js`):
+  load / best estimated 1RM (Epley, up to that day); bodyweight = body weight x per-exercise fraction + added weight;
+  planks = seconds / 3 reps; carries = feet / 10 reps; score = reps / (10 x (1 - intensity)).
+- Bodyweight rep exercises can be marked done from reps alone (weight box is "+lbs").
+
+## Open
+- Confirm v9 loads on the dev site (it once showed "Loading ForgeFit..." - likely the wrong file was committed;
+  correct index.html is 360,699 bytes and must not contain `BUNDLE_JS`).
+- Old bodyweight entries (body weight typed into the weight box) score too high; old carries (set count in reps) score too low.
+- Conversion constants (3 s per rep, 10 ft per rep, bodyweight fractions) are estimates and may need tuning.
+- Cardio still uses distance/duration stats.
+
+## New features
+[add your list]
+
+## v10 — Muscle Balance (Progress tab)
+- New: `src/balance.js` (plan/actual weighted-set math), `src/muscleWeights.js` (generated), `src/components/{Radar,BalanceCard,BalanceDrill}.jsx`; `ProgressScreen.jsx` wires them in.
+- Weights come from `data/forgefit-muscle-weights.xlsx`. Edit the sheet, then `python3 tools/build-muscle-weights.py` and rebuild.
+- Metric: weighted sets (1.0 main muscle, 0.5 helpers). Plan = program for each day in range (override first, else phase template) using today's program, not a per-week snapshot.
+- Custom exercises: resolved by library id, then by name; otherwise a keyword fallback (shown as "approximate"); otherwise reported as not counted.
+- Tests: `node tests/balance.test.js` (math) and `python3 tests/progress.e2e.py` (Playwright on the built index.html).
+- Not in v10: Focus presets/dials, recommendations, Sessions additions, restyle, free-exercise-db import (tools/ draft is separate).
+
+## v11 — Focus and Muscles today
+- Program editor Focus tab (presets, dials, Plan vs Focus radar, gaps, group drill-down); focus stored in `settings:user.focus`, saved with the editor's Save.
+- Sessions: collapsed "Muscles today" card. History unchanged.
+- Tests: `tests/focus.test.js`, `tests/program-focus.e2e.py` (plus v10 suites).
+- Not in v11: recommendations, equipment setting, Sessions tags, restyle, free-exercise-db import.
+
+## v12 — Recommendations and equipment
+- Focus tab: Add / Replace / Full routine suggestions that respect push/pull/legs and enabled equipment; applying edits the editor draft (Save to keep).
+- Settings: Equipment toggles (`settings:user.equipment`).
+- Tests: `tests/recommend.test.js`, `tests/recommend.e2e.py`.
+- Next: v13 backup and exports.
+
+## v13 — Target groups and the imported library
+- Recommendations: target-group chips; arm-exercise bug from v12 fixed (day type from primary muscle group); Core allowed on any day.
+- free-exercise-db import (677 exercises) merged via `src/library.js`; picker uses it; equipment list is 11 types with `equipmentOff` storage.
+- Tests: `tests/library.test.js`, `tests/library.e2e.py`; recommend tests extended.
+- Next: v14 was re-planned as the Log tab redesign (see below); backup and exports come later.
+
+## UX audit and Program wireframes (no app change)
+- `docs/forgefit-ux-wireframe.html`: 20 clickable wireframes (Today v14, Program v15, Progress v16, states). See CONTINUE-v15.md for the audit and the plan.
+
+## Wireframes v4 and color study (no app change)
+- `docs/forgefit-ux-wireframe.html` updated (Log tab, Focus radar, flat calendar); `docs/forgefit-color-study.html` compares six palettes. Awaiting Shane's choices. See CONTINUE-v15.md.
+
+
+## v14 — Log tab (workout screen redesign)
+- Tabs Log / Program / Progress, opens on Log. Home and Sessions removed.
+- Per set: explicit check; grey last-time numbers (ghost placeholders, stored only on check); warm-up sets (W) excluded from PRs, volume, Strength Output and muscle balance; swipe left or tap the set label to delete; label tap toggles warm-up/working; + Set, + Warm-up.
+- Progression hint (all working sets at the top of the rep range -> last weight + jump; missed reps -> repeat; no hint without a numeric range or for holds), tap to fill, never automatic. Jump: Settings default (`weightJump`, 5 lbs / 2.5 kg when unset), per-exercise `exJump` map.
+- Docked rest timer (end-time clock, -15/+15/Pause/Skip, "Next: ..." line). Hold dock for timed exercises (any rep target in seconds; seconds stored in `weight` with `hold: true`). Beeps at the band edges use the existing beep volume.
+- Exercise menu: Swap (Just today = per-date override; Replace in program = template for the current phase), Skip, History, Weight jump, Move up/down, Add exercise (today), Add note.
+- Recap sheet, minimal workout page (from the recap and the rest-day "Last workout"), rest-day screen, Log cardio sheet (same ride fields), empty day state.
+- Storage (no migration): sets may carry `warm`, `hold`, `k`; settings `weightJump`, `exJump`, `keepAwake`; saved sessions add `list`, `skipped`, `dur` and richer `prs`; drafts add `startedAt`, `skipped`; today-only swaps/adds/moves write `program:overrides[date].exercises`.
+- Tests: `tests/log.test.js`, `tests/log.e2e.py`; `tests/program-focus.e2e.py` updated.
+- Not in v14: Program redesign (v15), Progress segments and History (v16), backup/exports, how-to guides, palette work (current palette kept).
+
+## v14.1 — Log tab follow-ups (from Shane's phone test)
+- Docks sit flush on the tab bar: App.jsx measures the bar (`tabRef`, ResizeObserver) and passes `dockBottom` to the rest and hold docks (was a fixed 58 px guess that left a gap on Android).
+- Rest button in the Log header (`RestSheet`: 1, 1.5, 2, 3, 4, 5 min presets and custom seconds) starts the docked timer with no set checked.
+- Remove exercise: `Remove from today` (override list) and `Remove from program` (`removeFromTemplate`, current phase of this day only, confirm sheet that warns about logged sets). An exercise added for today only gets a single `Remove exercise`. `templateHas` decides which to show.
+- `Add exercise` moved out of the card menu to a dashed button under the list.
+- `Set all weights` (card menu): one weight for every unchecked working set.
+- Hint card: green `Go up` badge with the +jump and why ("All 4 sets hit 10 reps at 135"), or neutral `Repeat` with why ("2 of 3 sets hit 10 ... hit 10 on every set to go up"). Checked sets show ▲ / = / ▼ against last time (`trendOf`).
+- Top arrows now move a week (same weekday); `Today` chip jumps back (disabled while on today); the week strip still picks the day.
+- Tests: `log.test.js` (hint reasons, removeFromTemplate, templateHas, trendOf), `log.e2e.py` (v14.1 block).
+
+## v15 — Program board (part 1 of 2)
+- New `src/screens/ProgramScreen.jsx`: week board (‹ › change week, title opens All weeks), the weekly coaching line (moved here from Home, program mode only), a plain-words balance strip with a Fix button, seven day cards (exercises and cardio, EDITED tag, logged check, today).
+- Tap a day -> `DaySheet` (`src/components/program/`): tap a row to edit sets, reps/time and note in place, Replace exercise, swipe left to delete, Reorder mode with up/down arrows (no drag), + Add exercise (library picker or custom), cardio inside the day (add, edit, remove). A logged day is read-only. Nothing saves until Done.
+- Scope toast (`src/program.js` `applyDayEdit`): Done saves at once as "This phase" (routine mode: "Every week"); the toast moves it to "This week only" (a per-date override) or "All phases", and Undo restores the exact snapshot. 8 s, one level. A template scope clears that date's own exercise/cardio override so the edit is visible. No storage migration: same `program:days` lists (a shared list splits per phase on first phase edit), same `program:overrides`.
+- All weeks sheet: one line per week with six dots (green = logged), jump, + Add week, Remove last week (only if it has not started). Edits `program:phases`.
+- Menu (⋯): Phases & structure and Focus open the previous editor (`ProgramEditor`, now with an `initialTab` prop), Equipment opens Settings, Routine mode, New program. Fix and the day sheet's Balance button open the Focus view.
+- Not in part 1 (v15.1): the redesigned Balance sheet (plain Light/On/Heavy tags, Details, Top picks, More options paging) and the Focus sheet changes. Day name/colour editing stays in Phases & structure.
+- Tests: `tests/program.test.js`, `tests/program.e2e.py`; `program-focus.e2e.py` opens the editor through the menu.
+
+## v15.1 — Balance and Focus sheets, countdown beeps
+- `BalanceSheet` (`src/components/program/`): headline in plain words ("Hamstrings and chest are light vs focus: Balanced"), `Focus: <preset> ▾` button, scope chips (Whole program / each phase), Light / On / Heavy tag per group (threshold 2 points, within-group expand), Details (Shape and Vs focus radars), Top picks (3 best moves, Apply all), More options (group chips, Add / Replace / Full routine, 6 per page, 24 per mode). Applying saves at once with an Undo toast (template of the chosen scope).
+- `FocusSheet`: presets with one-line description, radar (dashed focus, faint plan), Show numbers, Dials by group (Low / Normal / High). Saves on every change.
+- Entry points: balance strip (tap or Fix), ⋯ menu (Balance, Focus), day sheet Balance link. The old Focus tab and `FocusView`/`RecommendPanel` are removed from the editor (now Template/Routine and Week overrides only).
+- `src/program.js`: `tagOf`, `plainLine`, `scopeRange`. `recommend()` accepts `limit` and `perDay`.
+- Countdown beeps (sound only, no vibration, uses the beep volume; 0 = silent): rest timer ticks (1000 Hz) over the last 5 s then a three-tone chime at 0. Holds (planks) tick over the last 5 s before the low end of the target, chime at the low end, one soft beep (660 Hz) at the high end.
+- Limits: beeps do not play while the phone is locked or the app is backgrounded; swipe only tested with a simulated mouse (needs on-device check).
+- Tests: `program.test.js` (+tagOf/plainLine/scopeRange), `program.e2e.py`, `program-focus.e2e.py`, `recommend.e2e.py` rewritten for the sheets, `log.e2e.py` beep block with a fake AudioContext.
+
+## v15.2 — Balance/Focus follow-ups (from Shane's phone test)
+- Focus and Balance sheets have navigation: Focus opened from Balance shows `‹ Balance` (back), a standalone Focus and Balance show ✕. (`Sheet` props `onBack`, `backLabel`, `showClose`.)
+- Add suggestions have a day picker (defaults to the best-fit day; any non-rest day). The chosen `dayIdx` is passed to `applyRecActions`.
+- The balance line names every light group (no longer cut at two).
+- Focus sheet: presets and description first; the radar and Show numbers sit under "Show shape" (folded); Dials by group stay folded.
+- Rest sheet: custom field prefilled with 30 s, selects on focus, larger input.
+- "More options" kept as is (Shane chose to keep it). Swipe-delete confirmed working on Android.
+- v15.2.1: the Start button on the rest sheet was width 100% and squeezed the custom field to nothing; now auto width (test checks the field is at least 150 px wide).
+
+## v15.3 — Shape program page (Plan · Focus · Balance)
+- One full-screen page `src/screens/ShapeProgram.jsx` with three tabs: **Plan** (the old `ProgramEditor`, now `embedded`: no own header, a "Save changes" button when dirty), **Focus** (shape and dials shown by default), **Balance** (Light/On/Heavy, Top picks, More options). One ✕ closes it. No nested sheets any more.
+- Entry points: balance strip and Fix and the day sheet's Balance link open Balance; menu rows "Phases & structure" (Plan), "Balance", "Focus" open their tab. `Focus: <preset>` on Balance jumps to the Focus tab.
+- Plan stays mounted, so unsaved edits survive tab switches (tab shows a dot). Balance shows "Unsaved changes in Plan" (Save changes / Discard) instead of suggestions until resolved, because it reads the saved program. Closing with unsaved edits asks Save and close / Discard.
+- `planKey` remounts the Plan editor after Balance Apply or Undo so it never saves stale data. The editor no longer writes `settings.focus` (Focus tab owns it).
+- `Sheet` has `inline` (content only), used by `BalanceSheet` and `FocusSheet` inside the page.
+- Next agreed: guided first-time setup (goal, days and split, equipment, starting plan), then v16 Progress.
+
+## v15.4 — Balance ribbon
+- `src/components/program/BalanceRibbon.jsx`: ten segments (Ch Ba Sh Bi Tr Co Qu Ha Gl Ca), ▼ light (amber), ▲ heavy (blue), plain green on focus (threshold 2 points via `tagOf`). Tap a segment for its detail ("Hamstrings: light, 3.1 pts under your focus"); caption line and a `Balance ›` button (`onOpen`).
+- Shown in three places: Plan tab (pinned, **live with unsaved edits**, computed from the editor's draft days/overrides/phases; caption says "(with your unsaved edits)"), day sheet (replaces the old Balance text link; saved data, not the day's draft), and Program board strip (under the sentence).
+- `balanceCmp(settings, days, overrides, phases, routine)` in `src/program.js`.
+- Tests: `program.e2e.py` (board ribbon, arrows, segment detail, day sheet ribbon opens Balance tab), `program-focus.e2e.py` (Plan ribbon pinned, unsaved-edits caption).
+- Alternatives mocked and not built: one score, mini radar, "needs" chips, expanding bars, up/down bars, change toast. Shane chose the original ribbon.
+
+## v15.5 — Exercise picker uses the Balance groups
+- The Add Exercise picker's filter chips are now All plus the ten Balance groups (Chest, Back, Shoulders, Biceps, Triceps, Core, Quads, Hamstrings, Glutes, Calves) instead of the old Arms / Legs / Full Body. Each exercise's group is its heaviest-weighted Balance group (`primaryGroup` in `src/balance.js`, cached); the row badge shows the same group.
+- Still on the old categories: the Progress screen's strength-by-muscle list (`MUSCLE_GROUPS` in `src/constants.js`). Move it to the ten groups in v16.
+
+## v15.6 — Weekly-set Balance, Fix cards, radar in Focus
+- Balance is now **sets per week per muscle vs an aim range** (`src/bands.js`), not share of total. Fractional counting (direct 1, indirect 0.5, already in `muscleWeights.js`). Aim ranges: Low 4–9, Normal 10–16, High 17–24 (`AIM`). These are **adjustable defaults, my reading of the research** (Pelland et al. 2025 fractional sets; growth detectable from about 4 sets, diminishing returns; per-session taper past about 11), not published thresholds. Status wording: Behind / On aim / Above.
+- Balance tab: rows sorted Behind, Above, On aim, with a track (aim box + dot). Phase chips default to the current phase (routine mode = one week). Tap a Behind muscle for **Fix**.
+- Fix: cards from `suggest()` (3 at a time, ✕ dismiss, Show more, Browse all with search). Each card shows from → to sets and side effects; adds have a day picker. **Add to plan edits the Plan draft** (nothing saved). Added cards flip to "In your plan draft"; Review in Plan.
+- Plan tab: ribbon pinned from the live draft, NEW tags on rows added from Fix, bottom bar "N changes not saved" with Discard / Save changes, per-day note when one muscle passes 11 sets in a session. `ShapeProgram` holds the draft (`onDraft`) and calls `applyRef` into the editor.
+- Focus tab: radar shown by default (dashed aim band low/high, solid plan), Show numbers, dials with aim ranges. Presets reworded to "aim".
+- Removed: Top picks, Apply all, More options, Whole program scope, the save-first gate on Balance, BalanceSheet/FocusSheet. `recommend.js` is kept (tests; for the future setup wizard's full routine) but the UI no longer uses it.
+- Ribbon: ▼ Behind (amber), ▲ Above (blue), plain green On aim; takes `rows`. `program.js`: `balanceRows`, `behindLine`, `currentPhaseIndex`.
+- Tests: new `tests/bands.test.js`; program.test.js and the program, program-focus, recommend, library e2e files rewritten for the new flow.
+- Next: Saved programs (favorites, automatic snapshots, preview/restore), then setup wizard, then v16 Progress (move its muscle list to the ten groups).
+
+## v15.7 — Feedback on v15.6
+- Fix on the Program board opens the full Balance list (not the worst muscle).
+- Above muscles are tappable too: **Trim** view (`trim()` in `src/bands.js`) lists exercises that work the muscle with Drop a set / Remove, showing from → to and side effects. `applyRecActions` handles `kind:'sets'|'remove'`.
+- Plan rows show the muscles each exercise works with weekly sets (`exerciseGroups`), e.g. "Chest 4 · Triceps 2".
+- The per-session note now lists every muscle over 11 sets.
+
+## v15.8 — Per-muscle aim ranges (adjustable)
+- Normal aim is now per muscle (`DEFAULT_AIMS` in `src/bands.js`): Chest 10–20, Back 14–26, Shoulders 12–26, Biceps 8–18, Triceps 8–18, Core 4–12, Quads 8–16, Hamstrings 6–12, Glutes 6–15, Calves 6–12 (weekly sets, half credit for secondary work). Low = half the floor up to floor−1; High = ceiling+1 up to 1.5× ceiling.
+- Basis: tally of three published PPL routines (Nippard, Built With Science, Athlean-X) plus the 10–20 middle position (Stronger By Science, Henselmans). My reading, not a published standard.
+- Editable in Focus > Edit aim ranges (steppers per muscle, Reset to defaults), saved as `settings.aims`; invalid values fall back to defaults. `aimOf(settings, focus, g)` / `aimFor` / `normalAim`.
+- Above rows say "fine if you are recovering well". E2E seeds set `aims` (Hamstrings/Calves 10–16, Chest 8–12) so Behind and Above exist for the test program.
+
+## v15.9 — Saved programs
+- Program menu > Saved programs (`SavedPrograms.jsx`, pure logic in `src/saved.js`, storage key `forgefit:program:saved`).
+- Favorites (★, named, kept until deleted) and automatic copies (latest 10; favorites never count toward the 10). A copy holds days, phases, date overrides, focus and aims.
+- Automatic copies are taken before: Save changes in Shape program, Load, New program, switching to Routine mode. Skipped when the program is identical to the newest saved one.
+- Preview is read-only: phase chips, balance ribbon (with that copy's focus and aims), days and exercises. Favorites: Load, Rename, Delete. Automatic: Restore, Save as favorite, Delete.
+- Loading confirms first, saves the current program as an automatic copy, replaces days/phases/focus/aims, keeps date overrides before today and takes overrides from today on from the copy. Logged sessions are never touched.
+- Quick edits from the day sheet are not snapshotted (too frequent); only the big changes above.
+- Tests: `tests/saved.test.js`, `tests/saved.e2e.py`.
+- Next: setup wizard (goal/focus, days and split, equipment, starting plan via recommend.js full routine), then v16 Progress.
+
+## v15.10 — Setup wizard (equipment first)
+- `src/plan.js`: `generatePlan(answers)` → `{days, phases, settings}`. Answers: goal, focus, days (3–6), split, time (45/60/75), equip (gym/home/body), structure (phases/routine). Slot templates per day type, PREF ranking so main lifts come first, a fill loop (≤3 Fix add cards for Behind muscles) and trim loop (≤4 Trim cards for muscles >1.5 above aim). Thin pools (bodyweight) relax push/pull, borrow nearby muscles, then repeat exercises across days.
+- `src/components/SetupWizard.jsx`: 5 steps (Goal, Focus, Days+split+length, Equipment, Preview+Structure). Used by Onboarding (basics → wizard; "Use the default program" skips) and by Program ⋯ → "Run setup again" (saves an automatic saved-program copy first, then replaces days/phases/settings, week 1).
+- Day types now push/pull/legs/upper/lower/full (`dayAccepts`); mid-week rest days are `{type:'rest'}` entries (`isRestEntry`, `dayAt` returns null).
+- Test mode: open index.html with `?fresh=1` (or `#fresh`) → storage prefix `forgefit-test:` (empty store, shows first-time setup, real data untouched). `?fresh=reset` also empties the test store. Fallback: in-app "Run setup again".
+- Tests: `tests/plan.test.js`, `tests/wizard.e2e.py`. All suites pass.
+- Wizard order: Equipment, Goal, Focus, Days/split/length, Preview. Equipment has a Custom option (tick types; Bodyweight always on; `equip:'custom'` + `custom:[]`, `equipmentOffFor(key, custom)`). `limitedEquip()` (no barbell/machine/cable/smith/levergym) shows a note on the Days step, preselects full-body splits and defaults to 3 days.
+- Generator rework (focus-aware): main lifts seeded only for muscles whose aim midpoint ≥ 9; then a greedy fill adds exercises to the muscle furthest below its aim (first to the aim minimum, up to n+1 per day, then toward the middle; 2–4 sets scaled to the gap), on the day with least of that muscle; thin-pool pass prefers muscles lowest vs aim; trim loop (≤16) cuts sets from muscles >0.5 above aim. Preview notes when capacity (days × minutes) leaves a muscle Behind. Reported bug: V-taper 4-day UL had back/shoulders low and biceps/calves high; fixed and covered in tests/plan.test.js.
+- Cardio (light): wizard step 5 "Do you want cardio?" (0–3 sessions a week; pick one or more of run/bike/swim/walk/row/elliptical; activities rotate). `generatePlan` puts `cardio:{phKey:{activity,label}}` on rest days first (spread out), then on the lightest lifting days; goal "Stay fit" defaults to 2 until the user touches it. `dayPlan` now reads planned cardio from the day's own entry (was Sunday's).
+- Logging: CardioSheet has no effort/calories; one day can hold several activities (`rides[key]` = first activity + `more:[{type,duration,distance}]`; old entries still read via `cardioItems`/`cardioSummary` in utils.js). Progress Cardio card toggles Minutes (default) / Distance; stats use `ffCatVal`.
+- Strength goal reps: main lifts 4–6, other compounds 6–8, accessories 8–12 (goal description says so).
+- V-taper: fill avoids exercises that leak credit into muscles near their aim ceiling; sets are added to short muscles after days fill (≤4 sets each); upper days can reach n+2 exercises in the first pass.
+- Matrix hardening (v15.10): `tests/plan-matrix.test.js` runs 792 plans (11 focus presets × 3 equipment × 3–6 days × 3 lengths × 2 goals). Found and fixed: full-body days could not take core/glutes/calves (core was 0 sets on every 3-day plan). Low aim ceiling is now max(Normal min − 1, 55% of Normal max) (biceps 4–10, calves 3–7), because pulling work gives biceps credit that the old 4–7 ceiling could not absorb. Wizard preview: all seven days (rest shown), weekly sets per muscle with change vs Balanced, equipment-limit note (few exercises for shoulders/biceps with bodyweight). Known limits: bodyweight-only has too few shoulder/biceps exercises; heavy-emphasis presets (Upper, Classic, V-taper) cannot fit in 3–4 days; Lower focus on a 6-day gym split leaves biceps ~4 above (pulling credit).
+- Splits added: 4-day Push/Pull/Legs/Arms (`ppla`); 5-day Push/Pull/Legs/Upper/Lower (`pplul`); 6-day Upper/Lower ×3 (`ul3`), Arnold ×2 (`arnold`), Body-part (`bro6`), PPL+Upper/Lower+Arms (`hybrid`). New slot templates `chestback`, `sharms`.
+- High-dial muscles now fill to the top of their aim (V-taper 6d/75 min: back 39, shoulders 38.5–39); trim cuts anything >0.25 above. Cardio 0–7 sessions; Sunday entry (`rest_6`, index 6) is added when cardio is chosen. Wizard preview is the balance bars only (no per-muscle list).
+- `tests/plan-matrix.test.js` also covers all 13 split options and the V-taper top-of-aim check. Thresholds: de-emphasized muscles fewer sets ≥75%; 3–4 day gym/home Behind ≤25% of presets.
+- Wizard preview now uses BalanceBars (BalanceView.jsx), the same per-muscle bars as the Balance list (read-only); Sunday is no longer listed twice when the plan already has a Sunday entry.
+- Build my own plan: Days step button "Build my own plan instead" (`blankPlan` in plan.js): N empty full-body days (Day 1..N) as a weekly routine, equipment and focus kept; user adds exercises in Shape program, Fix suggests. Also works from Run setup again.
+
+- Backup & export (v15.10): `src/backup.js` (logic), `src/components/BackupSheet.jsx` (Settings > Backup & export), `src/components/Welcome.jsx` (daily welcome card). Backup file = `{app:'forgefit', format:1, appVersion, exportedAt, data:{shortKey: rawJson}}`, named `forgefit-backup-YYYY-MM-DD.json`; the `backup:meta` bookkeeping key is never included. Import = replace everything (with summary, one-step undo kept in IndexedDB). Daily snapshot of all data on the first load of the day (IndexedDB `<prefix>-backup`, keeps 7; restore from the sheet). Welcome card shows once per day: Android/desktop Start saves the weekly file backup when none exists or the last is 7+ days old (folder -> share sheet -> download); iPhone shows Back up now (share sheet to Files/iCloud) or Skip (pauses 7 days). Folder: `showDirectoryPicker` (Chrome Android 132+) creates "ForgeFit Backups" inside the chosen parent, keeps the newest 8 files; permission may need a re-tap, Samsung Internet support is unconfirmed (falls back to Downloads). Exports: workouts CSV (a row per set), cardio CSV, program as readable text and CSV for the current and each saved program. `navigator.storage.persist()` is requested on load. Test flags: automated browsers (navigator.webdriver) skip the welcome unless `welcome` is in the URL search or hash (`index.html#welcome`); `?fresh=1` keeps its own `forgefit-test:` prefix and IndexedDB, so backups never touch real data. Tests: `tests/backup.test.js`, `tests/backup.e2e.py`.
+- Backup folder picker is OFF by default (v15.10): on a Samsung phone (Chrome 158, Android 10) `showDirectoryPicker` killed the page (diagnostics log ended at "folder: opening picker"). `canPickFolder()` now needs `backup:meta.folderBeta === true`. Android/desktop backups go to Downloads or, with "Use the share sheet instead", to Drive via the share sheet. Settings > Backup & export > Diagnostics shows a step log (`backup:log`, never in backups); `main.jsx` has a crash screen. Tests: `tests/crashlog.e2e.py`.
+- Share sheet (v15.10): Chrome on Android refuses to share `application/json` files, so `shareFile` tries the real type, then `text/plain` with the same name, then `<name>.txt`; each refusal is written to the step log. Import accepts .json and .txt.
+- Share sheet order (v15.10): the device log showed `navigator.share` of the JSON file throwing NotAllowedError on Chrome 158/Android 10 even though `canShare` said yes. Non-iPhone now tries `<name>.json` as text/plain, then `<name>.json.txt`, then the JSON type, continuing after any non-abort error; failures are logged with file name and type.
+- Share sheet (final, v15.10): device log showed Android allows ONE navigator.share per tap (later tries fail with "Must be handling a user gesture") and Chrome refuses a `.json` name even as text/plain ("Permission denied"). Non-iPhone now sends a single file `<name>.json.txt` as text/plain; iPhone sends the real JSON file. Import accepts .json and .txt.
+
+## v16: Progress rebuild
+Progress is four segments: Overview, Strength, Cardio, History (`src/screens/ProgressScreen.jsx`, parts in `src/components/progress/`). Logic is in `src/progress.js` (+ `src/lifts.js`), tested by `tests/progress.test.js` and `tests/progress.e2e.py`. Mockups: `docs/forgefit-v16-mockups.html`.
+- **Est. max** = Epley, weight x (1 + min(reps,12)/30), always labelled "est. max" in the UI (help sheet explains). **PR** = a set whose est. max beats every earlier session; the row shows the actual set (e.g. 115 x 8), est. max is secondary. First time an exercise is logged is the baseline, not a PR. No separate "log a max" feature (decided).
+- **Streaks**: a week counts at >= 75% of planned sessions (`COUNT_AT`); the current week counts as soon as it qualifies. Day streak = planned days in a row; rest days never break it. **Pause** (`settings.pause = {from,to?}`) freezes both; paused days show as rest (`ffDayStatus`).
+- **Projections**: projected week balance (done + still planned vs each muscle's aim), consistency, strength pace (needs >= 4 sessions over >= 21 days, always shown as a range), optional exercise targets (`settings.targets`), weekly cardio target `settings.cardioTarget` (default 150 min, 0 = off).
+- **Surfaces**: Welcome card streak block (no streak on the Log page, by choice), finish recap streak/next-milestone block.
+- `Card` in `ui.jsx` now forwards extra props (data-testid etc.).
+- Removed from use: CalCard, CardioCard, StatsCard, BalanceCard on Progress (files remain). Muscle balance drill-down is reached from the Overview balance card.
+- Version 16.0 (`APP_VERSION` in `src/backup.js`).
+- Later queue: how-to guides.

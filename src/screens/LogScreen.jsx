@@ -1,5 +1,5 @@
 import React from 'react';
-import { theme } from '../theme.js';
+import { theme, dispTitle } from '../theme.js';
 import { Icon, PrimaryButton } from '../components/ui.jsx';
 import { activityLabel, cardioSummary, addDays, formatWeekdayLong, getToday, parseDateKey, startOfWeek, toDateKey, phaseKey, isWorkSet } from '../utils.js';
 import { ffDayMuscles } from '../balance.js';
@@ -18,8 +18,9 @@ import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerc
 
 export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
 const NONE = '__none';
-const navBtn = disabled => ({ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 8, padding: 8, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
-const mono = { fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted };
+const navBtn = disabled => ({ background: theme.steel, border: 'none', borderRadius: 8, padding: 9, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
+export const chipS = on => ({ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 7, border: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'inherit', cursor: 'pointer', background: on ? theme.text : theme.steel, color: on ? theme.black : theme.text, whiteSpace: 'nowrap' });
+const mono = { fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted };
 
 export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, notes, onSaveNotes, onOpenProgress, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
   const [r, setR] = React.useState(0), [open, setOpen] = React.useState(null);
@@ -158,81 +159,83 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const pageList = pageSess ? (pageSess.list || dayPlan(parseDateKey(page), ctx).exercises) : [];
 
   const ride = rides[key];
+  const plan0 = dt => { try { const p = dayPlan(dt, ctx); return p.day ? p.color : null; } catch (e) { return null; } };
   const stripMonday = startOfWeek(date), color = plan.color || theme.sub;
   const muscles = plan.day ? ffDayMuscles(list, {}, days, overrides).groups.slice(0, 3).map(g => g.name) : [];
   const dockPad = restActive || hold ? 210 : 24;
 
   const lastWorkout = (() => { const ks = Object.keys(sessions).filter(k => k < key && sessions[k] && sessions[k].finished).sort(); const k = ks[ks.length - 1]; return k ? { key: k, session: sessions[k], sets: Object.values(sessions[k].exercises || {}).reduce((a, arr) => a + (arr || []).filter(isWorkSet).length, 0) } : null; })();
 
-  return <div style={{ fontFamily: 'system-ui,sans-serif', paddingTop: 8, paddingBottom: dockPad }}>
+  return <div style={{ fontFamily: theme.font, paddingTop: 8, paddingBottom: dockPad }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px 0', gap: 8 }}>
-      <button aria-label="Previous week" disabled={toDateKey(stripMonday) <= startBound} onClick={() => setR(v => v - 7)} style={navBtn(toDateKey(stripMonday) <= startBound)}><Icon name="chevron-left" size={18} color={theme.sub} /></button>
+      <button aria-label="Previous week" disabled={toDateKey(stripMonday) <= startBound} onClick={() => setR(v => v - 7)} style={navBtn(toDateKey(stripMonday) <= startBound)}><Icon name="chevron-left" size={18} color={theme.text} /></button>
       <div style={{ textAlign: 'center', flex: 1 }}>
-        <div data-testid="log-title" style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
+        <div data-testid="log-title" style={{ ...dispTitle, fontSize: 21, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
         <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest'}</div>
       </div>
-      <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.sub} /></button>
+      <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.text} /></button>
     </div>
 
     <div data-testid="week-strip" style={{ display: 'flex', gap: 4, padding: '10px 16px 4px' }}>
       {WEEK_LETTERS.map((L, i) => {
         const d = addDays(stripMonday, i), k = toDateKey(d), s = sessions[k], sel = k === key, isT = k === toDateKey(today), rd = rides[k];
-        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 38, borderRadius: 7, background: sel ? theme.steel : 'transparent', border: `1px solid ${isT ? theme.phase : sel ? theme.border : 'transparent'}`, color: sel ? theme.text : theme.sub, fontSize: 10, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0 }}>
-          <span style={{ display: 'block', marginTop: 5 }}>{L}</span>
-          {s && s.finished && <i style={{ position: 'absolute', left: 6, right: 6, bottom: 5, height: 3, borderRadius: 2, background: s.color || theme.sub }} />}
-          {rd && <i style={{ position: 'absolute', right: 3, top: 3, width: 5, height: 5, borderRadius: 1, background: theme.pelo }} />}
+        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: sel ? '#1E1E21' : theme.steel, border: 'none', boxShadow: isT ? `inset 0 0 0 1.5px ${theme.phase}` : sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+          <span style={{ fontSize: 9.5, letterSpacing: '0.06em' }}>{L}</span>
+          {s && s.finished ? <Icon name="check" size={13} color={theme.text} /> : <span style={{ height: 13 }} />}
+          {(s && s.finished) || (plan0(d)) ? <i style={{ position: 'absolute', left: 7, right: 7, bottom: 5, height: 3, borderRadius: 2, background: (s && s.finished ? (s.color || plan0(d)) : plan0(d)) || theme.sub, opacity: s && s.finished ? 1 : 0.4 }} /> : null}
+          {rd && <i style={{ position: 'absolute', right: 5, top: 5, width: 5, height: 5, borderRadius: 1.5, background: theme.sub }} />}
         </button>;
       })}
     </div>
 
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 16px 0' }}>
-      <button aria-label="Go to today" disabled={isToday} onClick={() => setR(0)} style={{ background: isToday ? 'transparent' : theme.steel, border: `1px solid ${isToday ? 'transparent' : theme.phase}`, borderRadius: 999, padding: '6px 14px', fontSize: 12, fontWeight: 700, color: isToday ? theme.muted : theme.phase, cursor: isToday ? 'default' : 'pointer', fontFamily: 'inherit' }}>{isToday ? 'Today' : '↩ Today'}</button>
-      <button aria-label="Rest timer" onClick={() => setRestOpen(true)} style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 999, padding: '6px 14px', fontSize: 12, fontWeight: 700, color: theme.pelo, cursor: 'pointer', fontFamily: 'inherit' }}>{'⏱ Rest'}</button>
+      <button aria-label="Go to today" disabled={isToday} onClick={() => setR(0)} style={{ ...chipS(false), background: 'transparent', boxShadow: isToday ? 'none' : `inset 0 0 0 1px ${theme.border}`, color: isToday ? theme.muted : theme.text, cursor: isToday ? 'default' : 'pointer' }}>{isToday ? 'Today' : '↩ Today'}</button>
+      <button aria-label="Rest timer" onClick={() => setRestOpen(true)} style={{ ...chipS(false), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="timer" size={14} color={theme.text} />{'Rest'}</button>
     </div>
 
     <div style={{ padding: '6px 16px 0' }}>
       {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
 
-      {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 12, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ flex: 1, fontSize: 13, color: theme.legs, fontWeight: 700 }}>{'Workout saved'}</span>
+      {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.steel, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Icon name="check" size={16} color={theme.text} /><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Workout saved'}</span>
         <button onClick={() => setRecap(true)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Recap'}</button>
         <button onClick={() => patch(d => ({ ...d, editing: true }))} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button>
       </div>}
 
-      {plan.day && list.length === 0 && <div data-testid="empty-day" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '20px 16px', textAlign: 'center', marginBottom: 10 }}>
+      {plan.day && list.length === 0 && <div data-testid="empty-day" style={{ background: theme.steel, borderRadius: 10, padding: '20px 16px', textAlign: 'center', marginBottom: 10 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{'Nothing planned for ' + plan.day.label}</div>
         <div style={{ fontSize: 12, color: theme.sub, margin: '6px 0 14px', lineHeight: 1.5 }}>{'Add an exercise for today, or build the whole routine in the Program tab.'}</div>
-        <PrimaryButton color={theme.phase} onClick={() => setPicker(true)}>{'Add exercise'}</PrimaryButton>
+        <PrimaryButton onClick={() => setPicker(true)}>{'Add exercise'}</PrimaryButton>
       </div>}
 
       {plan.day && list.map((x, idx) => {
         const sets = exSets[x.id] || [], kind = exerciseKind(x), isOpen = openId === x.id, sk = !!skipped[x.id], done = workDone(x), g = ghosts[x.id] || [];
         const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
         const last = lastOf[x.id], jump = jumpOf(x.id), hint = !locked && !sk && !wdone.length ? progressionHint(x, last, jump) : null;
-        if (!isOpen) return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : done ? 0.8 : 1, textAlign: 'left' }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: done ? theme.legs : theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{(done ? '✓ ' : '') + x.name}</span>
-          <span style={{ fontSize: 11, color: theme.sub, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
+        if (!isOpen) return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: 'none', borderRadius: 10, padding: '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{done && <Icon name="check" size={15} color={theme.text} />}{x.name}</span>
+          <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
         </button>;
         let n = 0;
-        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: `1px solid ${color}66`, borderRadius: 14, padding: '12px 12px 10px', marginBottom: 10 }}>
+        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: 'none', boxShadow: `inset 0 0 0 1px ${color}77`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div role="button" onClick={() => setOpen(NONE)} style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: theme.text }}>{x.name}</div>
+              <div style={{ fontSize: 17, fontWeight: 700, color: theme.text }}>{x.name}</div>
               <div style={{ fontSize: 11, color: theme.sub, marginTop: 3 }}>{x.equip + ' · ' + x.sets + ' × ' + x.reps}</div>
             </div>
-            <span style={{ fontSize: 11, color: theme.sub, fontFamily: 'monospace', paddingTop: 3 }}>{(idx + 1) + '/' + list.length}</span>
-            {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer' }}>{'⋯'}</button>}
+            <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, paddingTop: 3 }}>{(idx + 1) + '/' + list.length}</span>
+            {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="more" size={18} color={theme.sub} /></button>}
           </div>
           {notes[x.id] && <div style={{ fontSize: 11, color: theme.sub, fontStyle: 'italic', margin: '6px 0 0' }}>{notes[x.id]}</div>}
-          {sk && <div style={{ fontSize: 12, color: theme.phase, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
-          {hint && (() => { const up = hint.kind === 'up', c = up ? theme.legs : theme.sub;
+          {sk && <div style={{ fontSize: 12, color: theme.sub, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
+          {hint && (() => { const up = hint.kind === 'up', c = up ? theme.gold : theme.sub;
             const reason = up ? 'All ' + hint.n + ' sets hit ' + hint.top + ' reps at ' + fmtNum(hint.from) + ' ' + unit + ' last time.'
               : (hint.n < hint.planned ? 'Only ' + hint.n + ' of ' + hint.planned + ' sets last time.' : hint.hit + ' of ' + hint.n + ' sets hit ' + hint.top + ' reps last time.') + ' Hit ' + hint.top + ' on every set to go up.';
-            return <div data-testid="hint" data-kind={hint.kind} style={{ background: up ? 'rgba(16,185,129,0.08)' : theme.carbon, border: `1px solid ${up ? 'rgba(16,185,129,0.4)' : theme.border}`, borderRadius: 10, padding: '9px 10px', margin: '10px 0 2px' }}>
+            return <div data-testid="hint" data-kind={hint.kind} style={{ background: theme.carbon, border: 'none', borderRadius: 8, padding: '9px 10px', margin: '10px 0 2px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: up ? theme.black : theme.text, background: up ? theme.legs : theme.border, borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>{up ? '▲ Go up' : '= Repeat'}</span>
-                <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: c, fontFamily: 'monospace' }}>{fmtNum(hint.weight) + ' ' + unit}{up && <span style={{ fontSize: 11, color: theme.sub, fontWeight: 600 }}>{'  +' + fmtNum(Math.round((hint.weight - hint.from) * 100) / 100)}</span>}</span>
-                <button onClick={() => useHint(x, hint.weight)} style={{ background: theme.phase, border: 'none', borderRadius: 8, padding: '7px 11px', fontSize: 12, fontWeight: 800, color: theme.black, cursor: 'pointer', fontFamily: 'inherit' }}>{'Use ' + fmtNum(hint.weight)}</button>
+                <span style={{ fontSize: 11, fontWeight: 800, color: up ? theme.black : theme.text, background: up ? theme.gold : theme.raised, borderRadius: 5, padding: '3px 7px', whiteSpace: 'nowrap' }}>{up ? '▲ Go up' : '= Repeat'}</span>
+                <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: c, fontFamily: theme.font }}>{fmtNum(hint.weight) + ' ' + unit}{up && <span style={{ fontSize: 11, color: theme.sub, fontWeight: 600 }}>{'  +' + fmtNum(Math.round((hint.weight - hint.from) * 100) / 100)}</span>}</span>
+                <button onClick={() => useHint(x, hint.weight)} style={{ background: theme.btn, border: 'none', borderRadius: 8, padding: '8px 12px', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{'Use ' + fmtNum(hint.weight)}</button>
               </div>
               <div style={{ fontSize: 11, color: theme.sub, marginTop: 6, lineHeight: 1.45 }}>{reason}</div>
             </div>; })()}
@@ -252,7 +255,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         </div>;
       })}
 
-      {plan.day && list.length > 0 && !locked && <button aria-label="Add exercise" onClick={() => setPicker(true)} style={{ width: '100%', background: 'transparent', border: `1px dashed ${theme.border}`, borderRadius: 12, padding: '12px 4px', color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 10 }}>{'+ Add exercise'}</button>}
+      {plan.day && list.length > 0 && !locked && <button aria-label="Add exercise" onClick={() => setPicker(true)} style={{ width: '100%', background: 'transparent', border: `1px dashed ${theme.border}`, borderRadius: 10, padding: '13px 4px', color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 10 }}>{'+ Add exercise'}</button>}
 
       {plan.day && list.length > 0 && !locked && <div style={{ marginTop: 6 }}>
         <PrimaryButton disabled={!anyDone} color={color} onClick={finish}>{finished ? 'Save changes' : 'Finish workout'}</PrimaryButton>
@@ -260,12 +263,12 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       </div>}
 
       {plan.day && <div style={{ marginTop: 14 }}>
-        {ride ? <div style={{ background: 'rgba(168,85,247,0.06)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="bike" size={14} color={theme.pelo} /><span style={{ flex: 1, fontSize: 13, color: theme.pelo, fontWeight: 700 }}>{'Cardio · ' + cardioSummary(ride)}</span>
+        {ride ? <div style={{ background: theme.steel, borderRadius: 10, padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Icon name="bike" size={16} color={theme.text} /><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Cardio · ' + cardioSummary(ride)}</span>
           <button onClick={() => setCardio(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button></div>
-          : <div style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 14px' }}>
-            <div style={{ fontSize: 12, color: plan.cardio ? theme.pelo : theme.sub, marginBottom: 8 }}>{plan.cardio ? activityLabel(plan.cardio.activity) + (plan.cardio.label ? ' · ' + plan.cardio.label : '') : 'Optional cardio, not required today.'}</div>
-            <PrimaryButton outline color={theme.pelo} small onClick={() => setCardio(true)}>{'Log cardio'}</PrimaryButton></div>}
+          : <div style={{ background: theme.steel, borderRadius: 10, padding: '12px 14px' }}>
+            <div style={{ fontSize: 12, color: theme.sub, marginBottom: 10 }}>{plan.cardio ? activityLabel(plan.cardio.activity) + (plan.cardio.label ? ' · ' + plan.cardio.label : '') : 'Optional cardio, not required today.'}</div>
+            <PrimaryButton outline color={theme.text} small onClick={() => setCardio(true)}>{'Log cardio'}</PrimaryButton></div>}
       </div>}
     </div>
 

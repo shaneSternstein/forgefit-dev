@@ -1,6 +1,6 @@
 import React from 'react';
 import { addDays, formatShortDate, getToday, saveToStorage, startOfWeek, staticPhaseForWeek, toDateKey } from '../utils.js';
-import { CATEGORY_COLORS, theme } from '../theme.js';
+import { CATEGORY_COLORS, theme, dispTitle } from '../theme.js';
 import { Badge, Card, Icon, Label, PrimaryButton } from './ui.jsx';
 import { SetupWizard } from './SetupWizard.jsx';
 import { canPickFolder, chooseFolder, getMeta, isIOS } from '../backup.js';
@@ -29,8 +29,8 @@ const inputStyle = {
 
 function Header({ title, subtitle }) {
   return <div style={{ textAlign: "center", marginBottom: 28 }}>
-    <div style={{ fontSize: 11, fontFamily: "monospace", letterSpacing: "0.2em", color: theme.push, textTransform: "uppercase", marginBottom: 12 }}>ForgeFit</div>
-    <div style={{ fontSize: 28, fontWeight: 800, color: theme.text, lineHeight: 1.1, marginBottom: 8 }}>{title}</div>
+    <div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: "0.2em", color: theme.accent, textTransform: "uppercase", marginBottom: 12 }}>ForgeFit</div>
+    <div style={{ ...dispTitle, fontSize: 38, color: theme.text, lineHeight: 1.02, marginBottom: 8 }}>{title}</div>
     <div style={{ fontSize: 14, color: theme.sub, lineHeight: 1.5 }}>{subtitle}</div>
   </div>;
 }
@@ -94,11 +94,11 @@ export function Onboarding({
     <Label>Weight unit</Label>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 18 }}>
       {["lbs", "kg"].map(u => <button key={u} onClick={() => setUnit(u)} style={{
-        background: unit === u ? "rgba(233,69,96,0.15)" : theme.steel,
-        border: `1.5px solid ${unit === u ? theme.push : theme.border}`,
+        background: unit === u ? theme.text : theme.steel,
+        border: "none",
         borderRadius: 8,
         padding: "10px",
-        color: unit === u ? theme.push : theme.sub,
+        color: unit === u ? theme.black : theme.sub,
         fontWeight: 700,
         fontSize: 14,
         cursor: "pointer",
@@ -106,12 +106,12 @@ export function Onboarding({
       }}>{u}</button>)}
     </div>
     <Label>Body weight ({unit}) · optional</Label>
-    <input type="number" inputMode="decimal" value={bodyWeight} onChange={ev => setBodyWeight(ev.target.value)} placeholder="Used for bodyweight exercises" style={{ ...inputStyle, fontFamily: "monospace", marginBottom: 8 }} />
+    <input type="number" inputMode="decimal" value={bodyWeight} onChange={ev => setBodyWeight(ev.target.value)} placeholder="Used for bodyweight exercises" style={{ ...inputStyle, fontFamily: theme.font, marginBottom: 8 }} />
     <div style={{ fontSize: 11, color: theme.muted, lineHeight: 1.5, marginBottom: 24 }}>Rest timers, beep volume and the rest of the settings can be changed any time from the gear icon.</div>
     <Label>Backups</Label>
     <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginBottom: 8 }}>{canPickFolder() ? (folder ? 'Backups will be saved to ' + folder + '.' : 'Your data lives only on this phone. Pick a folder for weekly backups (a ForgeFit Backups folder is created inside it), or skip and they go to Downloads.') : isIOS() ? 'Your data lives only on this phone. Once a week the app offers to save a backup to Files (iCloud Drive works well).' : 'Your data lives only in this browser. Weekly backups are saved to your Downloads folder.'}</div>
-    {canPickFolder() && <button data-testid="onboard-folder" onClick={async () => { const r = await chooseFolder(); if (r.ok) { setFolder(r.name); setFolderMsg(''); } else if (!r.cancelled) setFolderMsg('That folder could not be used. You can choose one later in Settings.'); }} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 16 }}>{folder ? 'Change backup folder' : 'Choose backup folder (optional)'}</button>}
-    {folderMsg && <div style={{ fontSize: 12, color: theme.push, marginBottom: 10 }}>{folderMsg}</div>}
+    {canPickFolder() && <button data-testid="onboard-folder" onClick={async () => { const r = await chooseFolder(); if (r.ok) { setFolder(r.name); setFolderMsg(''); } else if (!r.cancelled) setFolderMsg('That folder could not be used. You can choose one later in Settings.'); }} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 16 }}>{folder ? 'Change backup folder' : 'Choose backup folder (optional)'}</button>}
+    {folderMsg && <div style={{ fontSize: 12, color: theme.accent, marginBottom: 10 }}>{folderMsg}</div>}
     <PrimaryButton onClick={() => setStep("wizard")}>Continue</PrimaryButton>
   </div></div>;
 

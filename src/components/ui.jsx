@@ -1,11 +1,22 @@
 import React from 'react';
-import { theme } from '../theme.js';
+import { theme, disp } from '../theme.js';
+import { MAT } from '../matIcons.js';
+
+// Solid Material glyphs for the main icons; the rest stay as drawn strokes (see switch below).
+const MAPN = { sessions: 'log', log: 'log', program: 'program', progress: 'progress', gear: 'settings', settings: 'settings', 'chevron-left': 'left', 'chevron-right': 'right', timer: 'timer', bike: 'bike', trophy: 'trophy', flame: 'flame', medal: 'medal', run: 'run', check: 'check', 'check-circle': 'checkcircle', more: 'more', options: 'options' };
+
+// Gradient-filled win/streak glyph (gold for wins, heat for streaks).
+export const GradIcon = ({ name, size = 22, ramp = ['#C98A1A', '#F4BF3F', '#FFE7A0'], style }) => {
+  const g = MAT[name]; if (!g) return null;
+  const id = 'gi' + name + ramp[0].slice(1);
+  return <svg width={size} height={size} viewBox={g[0]} style={{ display: 'block', flexShrink: 0, ...style }}><defs><linearGradient id={id} x1="0" y1="1" x2="0" y2="0">{ramp.map((c, i) => <stop key={i} offset={i / (ramp.length - 1)} stopColor={c} />)}</linearGradient></defs><g fill={'url(#' + id + ')'} dangerouslySetInnerHTML={{ __html: g[1] }} /></svg>;
+};
 
 export const Icon = ({
     name: e,
     size: t = 22,
     color: l = theme.sub,
-    strokeWidth: n = 1.5
+    strokeWidth: n = 2
   }) => {
     let i = {
         width: t,
@@ -20,6 +31,7 @@ export const Icon = ({
         strokeLinecap: "round",
         strokeLinejoin: "round"
       };
+    if (MAPN[e] && MAT[MAPN[e]]) { const [vb, body] = MAT[MAPN[e]]; return <svg width={t} height={t} viewBox={vb} fill={l} style={{ display: 'block', flexShrink: 0, transform: MAPN[e] === 'log' ? 'rotate(-45deg)' : undefined }} dangerouslySetInnerHTML={{ __html: body }} />; }
     switch (e) {
       case "home":
         return <svg viewBox={"0 0 24 24"} style={i}>{<path {...a} d={"M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H15v-5h-6v5H4a1 1 0 01-1-1V9.5z"} />}</svg>;
@@ -79,11 +91,11 @@ export const Badge = ({
     style: n = {}
   }) => <span style={{
       display: "inline-block",
-      padding: "2px 8px",
-      borderRadius: 6,
-      fontSize: 10,
+      padding: "3px 8px",
+      borderRadius: 5,
+      fontSize: 9.5,
       fontWeight: 700,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       color: e,
       background: t || e + "22",
       letterSpacing: "0.06em",
@@ -92,22 +104,23 @@ export const Badge = ({
 
 export const PrimaryButton = ({
     onClick: e,
-    color: t = theme.push,
+    color: t = theme.accent,
     children: l,
     style: n = {},
     outline: i = false,
     disabled: a = false,
     small: o = false
   }) => <button onClick={e} disabled={a} style={{
-      background: i ? "transparent" : a ? "#2a2a35" : t,
+      background: i ? "transparent" : a ? theme.raised : t === theme.accent ? theme.btn : t,
       color: i ? t : a ? theme.muted : theme.white,
       border: i ? `1.5px solid ${t}` : "none",
-      borderRadius: 10,
-      padding: o ? "7px 12px" : "11px 16px",
+      borderRadius: 8,
+      padding: o ? "8px 12px" : "14px 16px",
       fontWeight: 700,
-      fontSize: o ? 11 : 13,
+      fontSize: o ? 10.5 : 12.5,
+      textTransform: "uppercase",
       cursor: a ? "not-allowed" : "pointer",
-      letterSpacing: "0.02em",
+      letterSpacing: "0.09em",
       fontFamily: "inherit",
       width: "100%",
       opacity: a ? 0.5 : 1,
@@ -120,10 +133,10 @@ export const Card = ({
     ...rest
   }) => <div {...rest} style={{
       background: theme.steel,
-      borderRadius: 12,
-      padding: "12px 14px",
+      borderRadius: 10,
+      padding: "13px 14px",
       marginBottom: 8,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       ...t
     }}>{e}</div>;
 
@@ -131,9 +144,10 @@ export const Label = ({
     children: e,
     style: t = {}
   }) => <div style={{
-      fontSize: 9,
-      fontFamily: "monospace",
-      letterSpacing: "0.14em",
+      fontSize: 9.5,
+      fontWeight: 700,
+      fontFamily: theme.font,
+      letterSpacing: "0.09em",
       textTransform: "uppercase",
       color: theme.muted,
       marginBottom: 6,
@@ -164,8 +178,7 @@ export function DurationInput({
         alignItems: "center",
         gap: 0,
         background: theme.steel,
-        borderRadius: 10,
-        border: `1px solid ${theme.border}`,
+        borderRadius: 8,
         overflow: "hidden",
         width: 70
       }}>{<button onClick={() => m(f + 1)} style={{
@@ -180,12 +193,12 @@ export function DurationInput({
       }}>{"▲"}</button>}{<div style={{
         fontSize: 24,
         fontWeight: 800,
-        fontFamily: "monospace",
-        color: theme.pelo,
+        fontFamily: theme.font,
+        color: theme.text,
         padding: "6px 0",
         textAlign: "center",
         width: "100%",
-        background: "rgba(168,85,247,0.1)",
+        background: theme.carbon,
         borderTop: `1px solid ${theme.border}`,
         borderBottom: `1px solid ${theme.border}`
       }}>{String(f).padStart(2, "0")}</div>}{<button onClick={() => m(f - 1)} style={{
@@ -209,7 +222,7 @@ export function DurationInput({
       fontSize: 24,
       fontWeight: 800,
       color: theme.muted,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{":"}</span>}{c(i, o, 59)}{<div style={{
       fontSize: 12,
       color: theme.muted,
@@ -240,7 +253,7 @@ export function StatRow({
       fontSize: sub ? 14 : 18,
       fontWeight: sub ? 500 : 700,
       color: sub ? theme.muted : theme.text,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{value}</span>}</div>;
 }
 

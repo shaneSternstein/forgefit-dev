@@ -1,11 +1,11 @@
 import React from 'react';
-import { theme } from '../theme.js';
+import { theme, disp, dispTitle } from '../theme.js';
 import { activityLabel, formatWeekdayLong } from '../utils.js';
 import * as B from '../backup.js';
 import { StreakBlock } from './progress/Consistency.jsx';
 
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const btn = primary => ({ display: 'block', width: '100%', background: primary ? theme.phase : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 14, padding: '15px 14px', marginTop: 10, color: primary ? theme.black : theme.text, fontSize: 16, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' });
+const btn = primary => ({ display: 'block', width: '100%', background: primary ? theme.btn : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${theme.border}`, borderRadius: 8, padding: '16px 14px', marginTop: 10, color: theme.white, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 
 // First open of the day: today's plan, and the weekly backup. Android: Start saves the backup (a tap is what the browser needs). iPhone: Back up now (share sheet) or Skip.
 export function Welcome({ settings, plan, today, cons, onDone }) {
@@ -23,16 +23,16 @@ export function Welcome({ settings, plan, today, cons, onDone }) {
   const pickFolder = async () => { const r = await B.chooseFolder(); setMeta(B.getMeta()); setStatus(r.ok ? '' : r.cancelled ? '' : 'That folder could not be used. Backups will go to Downloads.'); };
   const canFolder = B.canPickFolder() && !ios && !meta.useShare, noFolder = canFolder && !meta.folderName;
   const skip = () => { B.skipBackup(); finish(); };
-  return <div role="dialog" aria-label="Welcome" data-testid="welcome" style={{ position: 'fixed', inset: 0, zIndex: 900, background: theme.black, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px 22px', fontFamily: 'system-ui,sans-serif', maxWidth: 520, margin: '0 auto' }}>
-    <div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.18em', color: theme.push, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
-    <h1 style={{ fontSize: 28, margin: '8px 0 2px', color: theme.text }}>{greet() + (settings.name ? ', ' + settings.name : '') + '.'}</h1>
+  return <div role="dialog" aria-label="Welcome" data-testid="welcome" style={{ position: 'fixed', inset: 0, zIndex: 900, background: theme.black, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px 22px', fontFamily: theme.font, maxWidth: 520, margin: '0 auto' }}>
+    <div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.18em', color: theme.accent, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
+    <h1 style={{ ...dispTitle, fontSize: 36, lineHeight: 1.02, margin: '8px 0 4px', color: theme.text }}>{greet() + (settings.name ? ', ' + settings.name : '') + '.'}</h1>
     <div style={{ fontSize: 13, color: theme.sub, marginBottom: 18 }}>{formatWeekdayLong(new Date())}</div>
-    <div data-testid="welcome-plan" style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 16, padding: '14px 16px' }}>
-      <div style={{ fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.14em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{'Today'}</div>
-      {day ? <><div style={{ fontSize: 18, fontWeight: 800, color: theme.text }}>{day.label}</div>
+    <div data-testid="welcome-plan" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '14px 16px' }}>
+      <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{'Today'}</div>
+      {day ? <><div style={{ ...dispTitle, fontSize: 26, color: theme.text }}>{day.label}</div>
         <div style={{ fontSize: 12, color: theme.sub, marginTop: 4, lineHeight: 1.5 }}>{ex.length ? ex.slice(0, 4).map(x => x.name).join(', ') + (ex.length > 4 ? ' +' + (ex.length - 4) + ' more' : '') : 'No exercises planned yet. Add some in Program.'}</div></>
-        : <div style={{ fontSize: 18, fontWeight: 800, color: theme.text }}>{'Rest day'}</div>}
-      {cd && <div style={{ fontSize: 12, color: theme.pelo, marginTop: 6 }}>{'Cardio · ' + activityLabel(cd.activity) + (cd.label ? ' · ' + cd.label : '')}</div>}
+        : <div style={{ ...dispTitle, fontSize: 26, color: theme.text }}>{'Rest day'}</div>}
+      {cd && <div style={{ fontSize: 12, color: theme.sub, marginTop: 6 }}>{'Cardio · ' + activityLabel(cd.activity) + (cd.label ? ' · ' + cd.label : '')}</div>}
     </div>
     {cons && <StreakBlock cons={cons} testid="welcome-streak" />}
     <div data-testid="welcome-backup" style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginTop: 14 }}>

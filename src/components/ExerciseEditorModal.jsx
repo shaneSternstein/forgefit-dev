@@ -68,12 +68,12 @@ export function ExerciseEditorModal({
       gap: 6,
       marginBottom: 14
     }}>{EQUIPMENT_TYPES.map(E => <button key={E} onClick={() => o(E)} style={{
-      background: a === E ? "rgba(59,130,246,0.15)" : theme.steel,
-      border: `1.5px solid ${a === E ? theme.pull : theme.border}`,
+      background: a === E ? theme.text : theme.steel,
+      border: "none",
       borderRadius: 8,
       padding: "9px 6px",
       cursor: "pointer",
-      color: a === E ? theme.pull : theme.sub,
+      color: a === E ? theme.black : theme.sub,
       fontSize: 12,
       fontFamily: "inherit",
       fontWeight: a === E ? 700 : 400
@@ -90,7 +90,7 @@ export function ExerciseEditorModal({
       padding: "11px 12px",
       fontSize: 15,
       color: theme.text,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       boxSizing: "border-box"
     }} />}</div>}{<div>{<Label>{"Target Reps"}</Label>}{<input value={m} onChange={E => y(E.target.value)} placeholder={"e.g. 8\u201312"} style={{
       width: "100%",
@@ -100,7 +100,7 @@ export function ExerciseEditorModal({
       padding: "11px 12px",
       fontSize: 15,
       color: theme.text,
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       boxSizing: "border-box"
     }} />}</div>}</div>}{<Label>{"Coaching Note (optional)"}</Label>}{<input value={b} onChange={E => p(E.target.value)} placeholder={"e.g. Keep elbows tight"} style={{
       width: "100%",

@@ -12,8 +12,8 @@ export function SwipeRow({ children, onDelete, label, disabled }) {
     setX(Math.max(-OPEN, Math.min(0, d.base + dx)));
   };
   const up = () => { const d = drag.current; drag.current = null; if (d && d.on) setX(x < -OPEN / 2 ? -OPEN : 0); };
-  return <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 12, marginBottom: 8 }}>
-    <button aria-label={'Delete ' + label} onClick={onDelete} tabIndex={x < 0 ? 0 : -1} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: OPEN, background: theme.push, border: 'none', color: theme.white, fontWeight: 800, fontSize: 13, cursor: 'pointer', visibility: x < 0 ? 'visible' : 'hidden' }}>{'Delete'}</button>
+  return <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 10, marginBottom: 8 }}>
+    <button aria-label={'Delete ' + label} onClick={onDelete} tabIndex={x < 0 ? 0 : -1} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: OPEN, background: theme.accent, border: 'none', color: theme.white, fontWeight: 800, fontSize: 13, cursor: 'pointer', visibility: x < 0 ? 'visible' : 'hidden' }}>{'Delete'}</button>
     <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onClickCapture={e => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } else if (x < 0) { setX(0); e.stopPropagation(); e.preventDefault(); } }}
       style={{ transform: `translateX(${x}px)`, transition: drag.current && drag.current.on ? 'none' : 'transform 0.18s', touchAction: 'pan-y', background: theme.steel }}>{children}</div>

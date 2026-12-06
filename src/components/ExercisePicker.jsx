@@ -1,6 +1,6 @@
 import React from 'react';
-import { theme } from '../theme.js';
-import { Badge, Divider, Icon, Label, PrimaryButton } from './ui.jsx';
+import { theme, dispTitle } from '../theme.js';
+import { Divider, Icon, Label, PrimaryButton } from './ui.jsx';
 import { MUSCLE_TIERS } from '../muscleWeights.js';
 import { primaryGroup } from '../balance.js';
 import { FULL_LIBRARY, enabledEquipment, canon } from '../library.js';
@@ -16,14 +16,14 @@ export function ExerciseListItem({
   let n = {
     Chest: theme.push,
     Back: theme.pull,
-    Shoulders: theme.pelo,
-    Biceps: "#06B6D4",
-    Triceps: "#06B6D4",
+    Shoulders: theme.push,
+    Biceps: theme.pull,
+    Triceps: theme.push,
     Quads: theme.legs,
     Hamstrings: theme.legs,
     Glutes: theme.legs,
     Calves: theme.legs,
-    Core: theme.phase
+    Core: theme.full
   }[primaryGroup(e)] || theme.muted;
   return <div onClick={() => l(e)} style={{
       display: "flex",
@@ -34,11 +34,11 @@ export function ExerciseListItem({
       borderRadius: 10,
       marginBottom: 6,
       cursor: "pointer",
-      border: `1px solid ${t ? "rgba(16,185,129,0.25)" : theme.border}`,
-      opacity: t ? 0.8 : 1
+      border: "none",
+      opacity: t ? 0.85 : 1
     }}>{<div style={{
-      width: 4,
-      height: 36,
+      width: 3,
+      height: 34,
       borderRadius: 3,
       background: n,
       flexShrink: 0
@@ -62,12 +62,10 @@ export function ExerciseListItem({
       alignItems: "flex-end",
       gap: 3,
       flexShrink: 0
-    }}>{<Badge color={n} style={{
-      fontSize: 8
-    }}>{primaryGroup(e) || e.muscle}</Badge>}{t && <span style={{
-      fontSize: 8,
-      color: theme.legs
-    }}>{"✓ In program"}</span>}</div>}</div>;
+    }}>{<span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.text }}>{primaryGroup(e) || e.muscle}</span>}{t && <span style={{
+      fontSize: 9,
+      color: theme.sub
+    }}>{"In program"}</span>}</div>}</div>;
 }
 
 export function ExercisePicker({
@@ -102,8 +100,8 @@ export function ExercisePicker({
       flexDirection: "column",
       fontFamily: "system-ui,sans-serif"
     }}>{<div style={{
-      background: "rgba(13,13,15,0.97)",
-      borderBottom: `1px solid ${theme.border}`,
+      background: theme.black,
+      borderBottom: "none",
       padding: "14px 16px",
       display: "flex",
       justifyContent: "space-between",
@@ -118,33 +116,38 @@ export function ExercisePicker({
       gap: 6,
       padding: 0
     }}>{<Icon name={"chevron-left"} size={20} color={theme.muted} />}{<span style={{
-      fontSize: 13,
-      color: theme.muted
+      fontSize: 10,
+      fontWeight: 700,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      color: theme.sub
     }}>{"Back"}</span>}</button>}{<div style={{
-      fontSize: 15,
-      fontWeight: 800,
+      ...dispTitle,
+      fontSize: 19,
       color: theme.text
     }}>{"Add Exercise"}</div>}{<button onClick={l} style={{
       background: "none",
       border: "none",
       cursor: "pointer",
-      fontSize: 12,
-      color: theme.pull,
+      fontSize: 10,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      color: theme.text,
       fontWeight: 700,
       fontFamily: "inherit"
     }}>{"Custom"}</button>}</div>}{<div style={{
-      background: theme.carbon,
-      borderBottom: `1px solid ${theme.border}`,
-      padding: "10px 16px 0",
+      background: theme.black,
+      borderBottom: "none",
+      padding: "2px 16px 0",
       flexShrink: 0
     }}>{<div style={{
       display: "flex",
       alignItems: "center",
       gap: 8,
       background: theme.steel,
-      borderRadius: 10,
-      border: `1px solid ${theme.border}`,
-      padding: "8px 12px",
+      borderRadius: 8,
+      border: "none",
+      padding: "10px 12px",
       marginBottom: 10
     }}>{<Icon name={"search"} size={16} color={theme.muted} />}{<input value={i} onChange={p => a(p.target.value)} placeholder={"Search exercises..."} autoFocus={true} style={{
       flex: 1,
@@ -167,34 +170,39 @@ export function ExercisePicker({
       WebkitOverflowScrolling: "touch"
     }}>{GROUPS.map(p => <button key={p} onClick={() => c(p)} style={{
       flexShrink: 0,
-      padding: "5px 12px",
-      borderRadius: 20,
+      height: 30,
+      padding: "0 12px",
+      borderRadius: 7,
       cursor: "pointer",
-      background: o === p ? "rgba(59,130,246,0.2)" : theme.steel,
-      border: `1.5px solid ${o === p ? theme.pull : theme.border}`,
-      color: o === p ? theme.pull : theme.sub,
-      fontSize: 11,
-      fontWeight: o === p ? 700 : 400,
+      background: o === p ? theme.text : theme.steel,
+      border: "none",
+      color: o === p ? theme.black : theme.sub,
+      fontSize: 10,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      fontWeight: 700,
       fontFamily: "inherit"
     }}>{p}</button>)}{<button onClick={() => { setMyEq(!myEq); setLim(60); }} style={{
       flexShrink: 0,
-      padding: "5px 12px",
-      borderRadius: 20,
+      height: 30,
+      padding: "0 12px",
+      borderRadius: 7,
       cursor: "pointer",
       marginLeft: 6,
-      background: myEq ? "rgba(212,153,61,0.18)" : theme.steel,
-      border: `1.5px solid ${myEq ? theme.phase : theme.border}`,
-      color: myEq ? theme.phase : theme.sub,
-      fontSize: 11,
-      fontWeight: myEq ? 700 : 400,
+      background: myEq ? theme.text : theme.steel,
+      border: "none",
+      color: myEq ? theme.black : theme.sub,
+      fontSize: 10,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      fontWeight: 700,
       fontFamily: "inherit"
     }}>{"My equipment"}</button>}</div>}</div>}{<div style={{
       flex: 1,
       overflowY: "auto",
       padding: "10px 16px 40px"
     }}>{y.length > 0 && <>{<Label style={{
-      marginBottom: 6,
-      color: theme.legs
+      marginBottom: 6
     }}>{"Already in your program"}</Label>}{y.map(p => <ExerciseListItem key={p.id} ex={p} inProgram={true} onSelect={t} />)}{<Divider style={{
       margin: "10px 0"
     }} />}</>}{b.length > 0 && <>{<Label style={{
@@ -217,7 +225,7 @@ export function ExercisePicker({
       fontSize: 14,
       color: theme.muted,
       marginBottom: 16
-    }}>{"No exercises match \""}{i}{"\""}</div>}{<PrimaryButton onClick={l} outline={true} color={theme.pull} style={{
+    }}>{"No exercises match \""}{i}{"\""}</div>}{<PrimaryButton onClick={l} outline={true} color={theme.text} style={{
       maxWidth: 220,
       margin: "0 auto"
     }}>{"Create Custom Exercise"}</PrimaryButton>}</div>}{m.length > 0 && <button onClick={l} style={{

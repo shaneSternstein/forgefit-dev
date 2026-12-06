@@ -1,5 +1,6 @@
 import React from 'react';
 import { theme } from '../../theme.js';
+import { Icon } from '../ui.jsx';
 import { Card, Label } from '../ui.jsx';
 import { StrengthCard } from '../StrengthCard.jsx';
 import { MUSCLE_TIERS } from '../../muscleWeights.js';
@@ -18,7 +19,7 @@ export function rowText(x, unit) {
 }
 function trend(x, unit) {
   if (x.stalled) return { t: 'Stalled · no new best in 5 weeks', c: theme.phase };
-  if (x.pace.enough && x.kind === 'loaded') return x.pace.perMonth > 0.05 ? { t: '+' + fmt(x.pace.perMonth) + ' ' + unit + '/mo', c: theme.legs } : x.pace.perMonth < -0.05 ? { t: fmt(x.pace.perMonth) + ' ' + unit + '/mo', c: theme.sub } : { t: 'Holding steady', c: theme.sub };
+  if (x.pace.enough && x.kind === 'loaded') return x.pace.perMonth > 0.05 ? { t: '+' + fmt(x.pace.perMonth) + ' ' + unit + '/mo', c: theme.good } : x.pace.perMonth < -0.05 ? { t: fmt(x.pace.perMonth) + ' ' + unit + '/mo', c: theme.sub } : { t: 'Holding steady', c: theme.sub };
   return { t: x.count + (x.count === 1 ? ' session' : ' sessions'), c: theme.muted };
 }
 
@@ -29,18 +30,18 @@ export function StrengthTab({ ctx, ex, onOpen, passProps }) {
     {ex.length === 0 && <Card><div style={{ fontSize: 13, color: theme.sub }}>{'Log your first workout to see trends and PRs here.'}</div></Card>}
     {ex.length > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '2px 0 6px' }}>
       <Label style={{ marginBottom: 0 }}>{'Exercises'}</Label>
-      <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 99, color: theme.sub, fontSize: 11, padding: '2px 9px', cursor: 'pointer', fontFamily: 'inherit' }}>{'What is est. max? ?'}</button></div>}
+      <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: theme.steel, border: 'none', borderRadius: 7, color: theme.sub, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', height: 26, padding: '0 10px', cursor: 'pointer', fontFamily: 'inherit' }}>{'What is est. max? ?'}</button></div>}
     {help && <EstHelp />}
     {GROUPS.filter(g => by[g]).map(g => <div key={g}><Label style={{ margin: '12px 0 4px' }}>{g}</Label>
       <Card style={{ padding: '2px 14px' }}>{by[g].map((x, i) => { const t = trend(x, unit), pts = x.hist.slice(-8).map(h => h.best.value);
         return <button key={x.id} data-testid="strength-row" onClick={() => onOpen(x.id)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: i ? `1px solid ${theme.border}` : 'none', padding: '11px 0', cursor: 'pointer', fontFamily: 'inherit' }}>
           <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{x.name}</div><div style={{ fontSize: 11, color: theme.sub, marginTop: 1 }}>{rowText(x, unit)}</div><div style={{ fontSize: 11, color: t.c, marginTop: 1 }}>{t.t}</div></div>
-          <Spark pts={pts} color={t.c === theme.phase ? theme.phase : theme.legs} /><span style={{ color: theme.muted }}>{'›'}</span></button>; })}</Card></div>)}
+          <Spark pts={pts} color={t.c === theme.phase ? theme.text : theme.gold} /><Icon name="chevron-right" size={14} color={theme.muted} /></button>; })}</Card></div>)}
     <Label style={{ margin: '18px 0 6px' }}>{'Overall output'}</Label>
     <StrengthCard {...passProps} />
   </>;
 }
 export function EstHelp() {
-  return <Card data-testid="est-help" style={{ borderColor: theme.phase }}><div style={{ fontSize: 13, fontWeight: 800, color: theme.text }}>{'Estimated max'}</div>
+  return <Card data-testid="est-help"><div style={{ fontSize: 13, fontWeight: 800, color: theme.text }}>{'Estimated max'}</div>
     <div style={{ fontSize: 12, color: theme.sub, marginTop: 4, lineHeight: 1.55 }}>{'The most you could lift for one rep, worked out from your best set: weight × (1 + reps ÷ 30). 135 × 8 comes out near 171. It is a floor, not a ceiling, because most sets stop a few reps short of failure. It is only used to compare sets with different weights and reps, and to draw your trend. Your PRs always show the real set you did.'}</div></Card>;
 }

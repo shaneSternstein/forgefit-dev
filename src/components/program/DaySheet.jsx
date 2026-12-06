@@ -9,8 +9,8 @@ import { ExerciseEditorModal } from '../ExerciseEditorModal.jsx';
 import { CARDIO_ACTIVITIES } from '../../constants.js';
 import { activityLabel, formatWeekdayLong } from '../../utils.js';
 
-const inp = { width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 9, padding: '10px 8px', fontSize: 14, color: theme.text, fontFamily: 'monospace', boxSizing: 'border-box', minWidth: 0 };
-const lbl = { fontSize: 9, fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.muted, marginBottom: 4 };
+const inp = { width: '100%', background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 9, padding: '10px 8px', fontSize: 14, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box', minWidth: 0 };
+const lbl = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 4 };
 const ghost = { background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
 const arrow = dis => ({ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, width: 38, height: 34, color: theme.text, fontSize: 14, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1 });
 
@@ -34,13 +34,13 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
   const setLabel = t => { setCardio(c => ({ activity: (c && c.activity) || 'bike', label: t })); setCc(true); };
   const done = () => dirty ? onDone({ list: lc ? list : null, cardio, cardioChanged: cc }) : onClose();
   return <Sheet eyebrow={formatWeekdayLong(card.date)} title={card.label} onClose={onClose} full>
-    {ro && <div style={{ fontSize: 12, color: theme.legs, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
+    {ro && <div style={{ fontSize: 12, color: theme.sub, background: theme.steel, borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
     {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon rows={ribbon} caption={balance.line} onOpen={onFix} /></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
-      {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.phase : 'none', color: reorder ? theme.black : theme.text, borderColor: reorder ? theme.phase : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
+      {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.text : 'none', color: reorder ? theme.black : theme.text, borderColor: reorder ? theme.text : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
       {list.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '10px 0 14px' }}>{'No exercises yet. Add one below.'}</div>}
       {list.map((x, i) => <SwipeRow key={x.id} label={x.name} disabled={ro || reorder} onDelete={() => del(x.id)}>
-        <div style={{ border: `1px solid ${open === x.id ? card.color || theme.border : theme.border}`, borderRadius: 12, padding: '10px 12px' }}>
+        <div style={{ border: `1px solid ${open === x.id ? card.color || theme.border : theme.border}`, borderRadius: 10, padding: '10px 12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button aria-label={'Edit ' + x.name} disabled={ro || reorder} onClick={() => setOpen(open === x.id ? null : x.id)} style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: ro || reorder ? 'default' : 'pointer', fontFamily: 'inherit' }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{x.name}</div>
@@ -59,21 +59,21 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
           </div>}
         </div>
       </SwipeRow>)}
-      {!ro && <button aria-label="Add exercise" onClick={() => { setRepl(null); setPicker(true); }} style={{ width: '100%', background: 'transparent', border: `1px dashed ${theme.border}`, borderRadius: 12, padding: '12px 4px', color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 12 }}>{'+ Add exercise'}</button>}
+      {!ro && <button aria-label="Add exercise" onClick={() => { setRepl(null); setPicker(true); }} style={{ width: '100%', background: 'transparent', border: `1px dashed ${theme.border}`, borderRadius: 10, padding: '12px 4px', color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 12 }}>{'+ Add exercise'}</button>}
     </>}
-    <div style={{ background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 14 }}>
+    <div style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ flex: 1, fontSize: 13, color: cardio ? theme.pelo : theme.sub }}>{cardio ? 'Cardio · ' + activityLabel(cardio.activity) + (cardio.label ? ' · ' + cardio.label : '') : 'No cardio planned'}</div>
         {!ro && <button aria-label="Edit cardio" onClick={() => { if (!cardio) { setCardio({ activity: 'bike', label: '' }); setCc(true); } setCEdit(v => !v); }} style={ghost}>{cardio ? (cEdit ? 'Close' : 'Edit') : '+ Cardio'}</button>}
       </div>
       {cEdit && cardio && <div style={{ marginTop: 10 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{CARDIO_ACTIVITIES.map(a => <button key={a.k} aria-pressed={cardio.activity === a.k} onClick={() => setAct(a.k)} style={{ background: cardio.activity === a.k ? theme.pelo : 'transparent', border: `1px solid ${cardio.activity === a.k ? theme.pelo : theme.border}`, borderRadius: 999, padding: '6px 12px', color: cardio.activity === a.k ? theme.white : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{a.l}</button>)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{CARDIO_ACTIVITIES.map(a => <button key={a.k} aria-pressed={cardio.activity === a.k} onClick={() => setAct(a.k)} style={{ background: cardio.activity === a.k ? theme.pelo : 'transparent', border: `1px solid ${cardio.activity === a.k ? theme.pelo : theme.border}`, borderRadius: 7, padding: '6px 12px', color: cardio.activity === a.k ? theme.white : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{a.l}</button>)}</div>
         <input aria-label="Cardio description" type="text" value={cardio.label || ''} onChange={e => setLabel(e.target.value)} placeholder="e.g. 30 min Zone 2" style={{ ...inp, fontFamily: 'inherit', marginBottom: 8 }} />
         <button aria-label="Remove cardio" onClick={() => { setCardio(null); setCc(true); setCEdit(false); }} style={{ ...ghost, color: theme.push }}>{'Remove cardio'}</button>
       </div>}
     </div>
-    {!ro && <PrimaryButton onClick={done} color={theme.phase} style={{ width: '100%' }}>{'Done'}</PrimaryButton>}
-    {ro && <PrimaryButton onClick={onClose} color={theme.sub} style={{ width: '100%' }}>{'Close'}</PrimaryButton>}
+    {!ro && <PrimaryButton onClick={done} color={theme.accent} style={{ width: '100%' }}>{'Done'}</PrimaryButton>}
+    {ro && <PrimaryButton onClick={onClose} style={{ width: '100%' }}>{'Close'}</PrimaryButton>}
     {picker && <ExercisePicker settings={settings} currentExercises={list} onSelect={pick} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => { setPicker(false); setRepl(null); }} />}
     {custom && <ExerciseEditorModal exercise={null} onSave={e => pick({ ...e, id: 'custom_' + Date.now() })} onClose={() => { setCustom(false); setRepl(null); }} />}
   </Sheet>;

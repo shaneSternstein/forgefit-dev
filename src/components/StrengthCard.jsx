@@ -68,7 +68,7 @@ export function StrengthCard({
       fontSize: 34,
       fontWeight: 800,
       color: theme.text,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{stats.total.toLocaleString()}</span>}{<span style={{
       fontSize: 14,
       color: theme.muted
@@ -83,7 +83,7 @@ export function StrengthCard({
       flex: 1,
       border: `1px solid ${theme.border}`
     }}>{<div style={{
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 15,
       fontWeight: 700,
       color: theme.text
@@ -105,7 +105,7 @@ export function StrengthCard({
       fontSize: 11,
       color: theme.sub
     }}>{picked.title}</span><span style={{
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 13,
       fontWeight: 700,
       color: picked.total > 0 ? theme.push : theme.muted
@@ -141,7 +141,7 @@ export function StrengthCard({
       textAlign: "center",
       fontSize: 9,
       color: theme.muted,
-      fontFamily: "monospace"
+      fontFamily: theme.font
     }}>{b.label}</div>)}</div>}{<div style={{
       display: "flex",
       gap: 6
@@ -150,11 +150,11 @@ export function StrengthCard({
     }} style={{
       border: "none",
       cursor: "pointer",
-      fontFamily: "monospace",
+      fontFamily: theme.font,
       fontSize: 11,
       fontWeight: 700,
       padding: "6px 11px",
-      borderRadius: 999,
+      borderRadius: 7,
       background: p === period ? theme.text : "transparent",
       color: p === period ? theme.black : theme.muted
     }}>{p}</button>)}</div>}{<div style={{

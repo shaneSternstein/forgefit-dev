@@ -19,7 +19,9 @@ async function build() {
   const bundleCode = result.outputFiles[0].text;
 
   const template = fs.readFileSync('index_template.html', 'utf8');
-  const finalHtml = template.replace('/*BUNDLE_JS*/', () => bundleCode);
+  const face = (fam, w, f) => `@font-face{font-family:${fam};font-weight:${w};font-style:normal;font-display:swap;src:url(data:font/woff;base64,${fs.readFileSync('src/fonts/' + f).toString('base64')}) format('woff')}`;
+  const fontCss = [face('FF', 400, 'fira-400.woff'), face('FF', 600, 'fira-600.woff'), face('FF', 700, 'fira-700.woff'), face('FD', 900, 'fira-900i.woff')].join('\n');
+  const finalHtml = template.replace('/*FONT_CSS*/', () => fontCss).replace('/*BUNDLE_JS*/', () => bundleCode);
   fs.writeFileSync('index.html', finalHtml);
   console.log('Built index.html —', finalHtml.length, 'bytes');
 }
