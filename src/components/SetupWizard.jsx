@@ -5,6 +5,8 @@ import { GOALS, WIZARD_FOCI, CARDIO_PICKS, blankPlan, EQUIPMENT_SETS, limitedEqu
 import { FOCUS_PRESETS } from '../focus.js';
 import { balanceRows, behindLine } from '../program.js';
 import { BalanceBars } from './program/BalanceView.jsx';
+import { swapTemplate } from '../move.js';
+import { Sheet } from './log/Sheet.jsx';
 import { resolveExercises, resolveCardio, activityLabel, phaseKey } from '../utils.js';
 import { EQUIPMENT_TYPES } from '../constants.js';
 
@@ -21,7 +23,10 @@ const Opt = ({ on, title, sub, rec, onClick, id }) => <button data-testid={id} a
 export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the default program', startLabel = 'Start this program', note }) {
   const [step, setStep] = React.useState(0), [a, setA] = React.useState({ goal: 'muscle', focus: 'Balanced', days: 4, split: 'ul', equip: 'gym', custom: ['Dumbbells'], time: 60, cardio: 0, cardioActs: ['run'], structure: 'phases' });
   const set = p => setA(x => { const n = { ...x, ...p }; if ('equip' in p || 'custom' in p) { const was = limitedEquip(x.equip, x.custom), now = limitedEquip(n.equip, n.custom); if (now && !was) { n.days = 3; n.split = 'fb'; } else if (was && !now) { n.days = 4; n.split = 'ul'; } } return n; });
-  const plan = React.useMemo(() => step === LAST ? generatePlan(a) : null, [step, a]);
+  const [moves, setMoves] = React.useState([]), [mv, setMv] = React.useState(null);
+  React.useEffect(() => { if (step !== LAST) setMoves([]); }, [step]);
+  const basePlan = React.useMemo(() => step === LAST ? generatePlan(a) : null, [step, a]);
+  const plan = React.useMemo(() => basePlan && moves.length ? { ...basePlan, days: moves.reduce((d, [i, j]) => swapTemplate(d, i, j), basePlan.days) } : basePlan, [basePlan, moves]);
   const rows = plan ? balanceRows(plan.settings, plan.days, {}, plan.phases, a.structure === 'routine', 0) : null;
   const sp = splitFor(a.days, a.split), gl = GOALS.find(g => g[0] === a.goal), eq = a.equip === 'custom' ? ['custom', 'Custom: ' + ['Bodyweight', ...a.custom.filter(t => t !== 'Bodyweight')].join(', ')] : EQUIPMENT_SETS.find(e => e[0] === a.equip), limited = limitedEquip(a.equip, a.custom);
   return <div role="dialog" aria-label="Setup" style={{ position: 'fixed', inset: 0, zIndex: 700, background: theme.black, display: 'flex', flexDirection: 'column', fontFamily: theme.font, maxWidth: 520, margin: '0 auto' }}>
@@ -64,7 +69,7 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         </div>}
         <div style={lbl}>{'Days'}</div>
         <div data-testid="wizard-days">{(plan.days.length < 7 ? [...plan.days, { type: 'rest', label: 'Rest', exercises: [] }] : plan.days).map((d, i) => { const ex = resolveExercises(d, phaseKey(plan.phases[0])); const cd = resolveCardio(d, phaseKey(plan.phases[0])); return <div key={i} data-testid="wizard-day" style={{ padding: '9px 0', borderBottom: `1px solid ${theme.border}` }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: theme.text, display: 'flex', alignItems: 'center', gap: 8 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: CATEGORY_COLORS[d.type] || theme.muted }} />{d.label}<span style={{ fontSize: 10, color: theme.muted, fontWeight: 400 }}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}</span></div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: theme.text, display: 'flex', alignItems: 'center', gap: 8 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: CATEGORY_COLORS[d.type] || theme.muted }} />{d.label}<span style={{ fontSize: 10, color: theme.muted, fontWeight: 400 }}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}</span><span style={{ flex: 1 }} />{d.type !== 'rest' && <button data-testid={'wizard-move-' + i} aria-label={'Move ' + d.label} onClick={() => setMv(i)} style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 26, padding: '0 10px', display: 'inline-flex', alignItems: 'center', gap: 5, color: theme.text, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'inherit', cursor: 'pointer' }}><Icon name="swap" size={13} color={theme.text} />{'Move'}</button>}</div>
           {ex.length > 0 && <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.6, paddingLeft: 16 }}>{ex.map(x => x.name + ' ' + x.sets).join(' · ')}</div>}{cd && <div data-testid="wizard-cardio-line" style={{ fontSize: 11, color: theme.pelo, lineHeight: 1.6, paddingLeft: 16 }}>{'Cardio · ' + activityLabel(cd.activity) + (cd.label ? ' · ' + cd.label : '')}</div>}{!ex.length && !cd && <div style={{ fontSize: 11, color: theme.muted, paddingLeft: 16 }}>{'Recovery'}</div>}</div>; })}</div>
         <div style={lbl}>{'Structure'}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button aria-pressed={a.structure === 'phases'} onClick={() => set({ structure: 'phases' })} style={chip(a.structure === 'phases')}>{'3 phases · 12 weeks'}</button><button aria-pressed={a.structure === 'routine'} onClick={() => set({ structure: 'routine' })} style={chip(a.structure === 'routine')}>{'Routine · repeats weekly'}</button></div>
@@ -72,6 +77,12 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         <div style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '4px 14px', marginBottom: 12 }}>{[['Goal', gl[1]], ['Focus', a.focus], ['Schedule', a.days + ' days · ' + a.time + ' min · ' + sp.name], ['Equipment', eq[1]], ['Cardio', a.cardio ? a.cardio + ' a week · ' + a.cardioActs.map(activityLabel).join(', ') : 'None']].map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 0', borderBottom: k === 'Equipment' ? 'none' : `1px solid ${theme.border}`, fontSize: 13 }}><span style={{ color: theme.sub }}>{k}</span><b style={{ color: theme.text, textAlign: 'right' }}>{v}</b></div>)}</div>
         <div style={{ fontSize: 12, color: theme.sub, background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', lineHeight: 1.5 }}>{note || 'Anything off? Edit it later in Shape program, or use Fix on the Program tab.'}</div></>}
     </div>
+    {mv !== null && plan && <Sheet eyebrow="Move session" title={plan.days[mv].label} onClose={() => setMv(null)} z={800}>
+      <div style={{ fontSize: 13, color: theme.sub, margin: '-6px 0 10px' }}>{'Pick a weekday. A rest day takes the session; a training day swaps with it.'}</div>
+      {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((n, k) => { const d = plan.days[k], isRest = !d || d.type === 'rest', me = k === mv; return <button key={k} data-testid={'wizard-moveto-' + k} disabled={me} onClick={() => { setMoves(m => [...m, [mv, k]]); setMv(null); }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, height: 48, marginBottom: 5, borderRadius: 10, border: 'none', padding: '0 12px', textAlign: 'left', fontFamily: 'inherit', cursor: me ? 'default' : 'pointer', background: theme.steel, color: theme.text, opacity: me ? 0.5 : 1 }}>
+        <span style={{ width: 78, fontSize: 12, fontWeight: 700, color: theme.sub }}>{n}</span><i style={{ width: 3, height: 24, borderRadius: 2, background: isRest ? 'transparent' : CATEGORY_COLORS[d.type] || theme.sub }} />
+        <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>{isRest ? 'Rest' : d.label}</span><span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.sub }}>{me ? 'Moving' : isRest ? 'Move here' : 'Swap'}</span></button>; })}
+    </Sheet>}
     <div style={{ padding: '12px 18px 18px', borderTop: `1px solid ${theme.border}`, background: theme.carbon }}>
       <button data-testid="wizard-go" onClick={() => step < LAST ? setStep(step + 1) : onDone(plan, a)} style={{ width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: 14, fontSize: 15, fontWeight: 800, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{step < LAST ? 'Continue' : startLabel}</button>
     </div>

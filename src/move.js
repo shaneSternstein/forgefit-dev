@@ -32,12 +32,17 @@ export function moveWeek(ctx, from, to) {
   return { days: ctx.days, overrides: ov };
 }
 
+// Swap two weekday entries of a program (rest entries included); returns a new days array. Used by Move session (every week) and the setup wizard.
+export function swapTemplate(days, i, j) {
+  const nd = days.slice(), mk = k => { const d = { ...(nd[k] || { id: 'rest_' + k, label: 'Rest', type: 'rest', exercises: [] }), dayOfWeek: k + 1 }; delete d.dayName; return d; };
+  const ei = nd[i], ej = nd[j]; nd[i] = ej; nd[j] = ei; nd[i] = mk(i); nd[j] = mk(j); return nd;
+}
+
 export function moveEvery(ctx, from, to) {
   const { settings, days } = ctx, ps = parseDateKey(settings.startDate), i = getWeekAndDay(ps, from).dayIndex, j = getWeekAndDay(ps, to).dayIndex;
   if (i === j) return moveWeek(ctx, from, to);
   const w0 = startOfWeek(from), ov = { ...(ctx.overrides || {}) }, nd = days.slice();
-  const swapT = k => { const d = { ...(nd[k] || { id: 'rest_' + k, label: 'Rest', type: 'rest', exercises: [] }), dayOfWeek: k + 1 }; delete d.dayName; return d; };
-  const ei = nd[i], ej = nd[j]; nd[i] = ej ? { ...ej } : ej; nd[j] = ei ? { ...ei } : ei; nd[i] = swapT(i); nd[j] = swapT(j);
+  const swapped = swapTemplate(days, i, j); nd.length = 0; nd.push(...swapped);
   const newCtx = { ...ctx, days: nd, overrides: ov };
   // Earlier weeks keep what they had: freeze those two weekdays, then every date from this week on follows the new layout.
   const frozen = [];

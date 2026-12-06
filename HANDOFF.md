@@ -227,3 +227,4 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - Override model gained `ovr.rest` (date is rest) and `ovr.day` (full day meta for a date whose template is rest). `dayPlan` and `dayCard` honour both; balance and streaks already read `ovr.exercises`.
 - UI: `components/log/MoveSheet.jsx` (modes move and pull = Train today), Move chip next to Today on Log, Train today on rest days, Undo toast, Move session row in the Program day sheet. Started, finished and past days cannot take part.
 - Tests: `tests/move.test.js`, `tests/move.e2e.py`.
+- Setup wizard, "Your starting plan": each training day has a Move button (sheet of the seven weekdays, rest day takes it, training day swaps). Uses `swapTemplate` from `move.js`; moves are kept on top of `generatePlan` and cleared if you go Back. Test: `tests/wizard.e2e.py`.
