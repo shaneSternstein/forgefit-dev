@@ -244,3 +244,4 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 
 ## Reset to plan
 Per-date overrides (Move, Add exercise today, one-day edits) beat the template, so a stale one hides routine/plan edits (e.g. chest 17 vs 21.5). Program menu "Reset this week to the plan" clears this week's unlogged overrides (undo toast); the day sheet shows "Reset to plan" when that day has a saved list. Test: tests/reset.e2e.py.
+Routine-mode Balance (balanceRows) ignores per-date overrides before today: a routine week describes the plan, and lists baked on logged days hid routine edits (chest 17 vs 21.5). Reset this week skips logged days by design.
