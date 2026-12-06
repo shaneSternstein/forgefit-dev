@@ -3,6 +3,7 @@ import { addDays, formatShortDate, getToday, saveToStorage, startOfWeek, staticP
 import { CATEGORY_COLORS, theme } from '../theme.js';
 import { Badge, Card, Icon, Label, PrimaryButton } from './ui.jsx';
 import { SetupWizard } from './SetupWizard.jsx';
+import { canPickFolder, chooseFolder, getMeta, isIOS } from '../backup.js';
 
 const shell = {
   minHeight: "100vh",
@@ -53,7 +54,7 @@ export function Onboarding({
   onComplete
 }) {
   let [step, setStep] = React.useState("basics"),
-    [name, setName] = React.useState(""),
+    [name, setName] = React.useState(""), [folder, setFolder] = React.useState(getMeta().folderName || ""), [folderMsg, setFolderMsg] = React.useState(""),
     [unit, setUnit] = React.useState("lbs"),
     [bodyWeight, setBodyWeight] = React.useState(""),
     [mode, setMode] = React.useState(null),
@@ -107,6 +108,10 @@ export function Onboarding({
     <Label>Body weight ({unit}) · optional</Label>
     <input type="number" inputMode="decimal" value={bodyWeight} onChange={ev => setBodyWeight(ev.target.value)} placeholder="Used for bodyweight exercises" style={{ ...inputStyle, fontFamily: "monospace", marginBottom: 8 }} />
     <div style={{ fontSize: 11, color: theme.muted, lineHeight: 1.5, marginBottom: 24 }}>Rest timers, beep volume and the rest of the settings can be changed any time from the gear icon.</div>
+    <Label>Backups</Label>
+    <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginBottom: 8 }}>{canPickFolder() ? (folder ? 'Backups will be saved to ' + folder + '.' : 'Your data lives only on this phone. Pick a folder for weekly backups (a ForgeFit Backups folder is created inside it), or skip and they go to Downloads.') : isIOS() ? 'Your data lives only on this phone. Once a week the app offers to save a backup to Files (iCloud Drive works well).' : 'Your data lives only in this browser. Weekly backups are saved to your Downloads folder.'}</div>
+    {canPickFolder() && <button data-testid="onboard-folder" onClick={async () => { const r = await chooseFolder(); if (r.ok) { setFolder(r.name); setFolderMsg(''); } else if (!r.cancelled) setFolderMsg('That folder could not be used. You can choose one later in Settings.'); }} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 16 }}>{folder ? 'Change backup folder' : 'Choose backup folder (optional)'}</button>}
+    {folderMsg && <div style={{ fontSize: 12, color: theme.push, marginBottom: 10 }}>{folderMsg}</div>}
     <PrimaryButton onClick={() => setStep("wizard")}>Continue</PrimaryButton>
   </div></div>;
 

@@ -103,5 +103,5 @@ No behavior changed. This was a structural cleanup only.
 - v15.7: Fix opens the Balance list, Trim for Above muscles, muscles shown per exercise in Plan, session note lists every heavy muscle.
 - v15.8: per-muscle aim ranges, editable in Focus.
 - v15.9: Saved programs (favorites, automatic copies, preview, load).
-- v15.10: First-time setup wizard (equipment first, then goal, focus, days, preview; custom equipment), "Run setup again", ?fresh=1 test mode.
+- v15.10: First-time setup wizard (equipment first, then goal, focus, days, preview; custom equipment), "Run setup again", ?fresh=1 test mode. Backup & export: daily welcome card, weekly file backup (folder or share sheet), daily in-browser snapshots, import with undo, CSV and program exports.
   Also: strength rep tiers, optional cardio (wizard step, several activities per day, minutes view), focus-aware generator.

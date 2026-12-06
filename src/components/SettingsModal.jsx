@@ -5,11 +5,14 @@ import { Divider, DurationInput, Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
 import { JUMP_CHOICES, defaultJump, fmtNum } from '../log.js';
 import { enabledEquipment } from '../library.js';
+import { BackupSheet } from './BackupSheet.jsx';
+import { stashUndo } from '../backup.js';
 
 export function SettingsModal({
   settings: e,
   onSave: t,
-  onClose: l
+  onClose: l,
+  data
 }) {
   let [nm, setNm] = (0, React.useState)(e.name || ""),
     [bw, setBw] = (0, React.useState)(e.bodyWeight ? String(e.bodyWeight) : ""),
@@ -21,6 +24,7 @@ export function SettingsModal({
     [bpV, setBpV] = (0, React.useState)(e.beepVolume ?? 40),
     [wj, setWj] = (0, React.useState)(e.weightJump > 0 ? String(e.weightJump) : ""),
     [ka, setKa] = (0, React.useState)(!!e.keepAwake),
+    [bk, setBk] = (0, React.useState)(false),
     [eqs, setEqs] = (0, React.useState)(() => EQUIPMENT_TYPES.filter(T => enabledEquipment(e).has(T))),
     h = async () => {
       let d = {
@@ -40,6 +44,7 @@ export function SettingsModal({
       await saveToStorage("settings:user", d), t(d), l();
     },
     E = async () => {
+      await stashUndo('before erase');
       await saveToStorage("settings:user", null), await saveToStorage("data:sessions", {}), await saveToStorage("data:rides", {}), window.location.reload();
     };
   return <div style={{
@@ -146,7 +151,22 @@ export function SettingsModal({
       }}>{(on ? "\u2713 " : "") + T}</button>;
   })}</div>}{<PrimaryButton onClick={h} style={{
       marginBottom: 12
-    }}>{"Save Changes"}</PrimaryButton>}{<Divider />}{b ? <div style={{
+    }}>{"Save Changes"}</PrimaryButton>}{<Divider />}{<button data-testid="open-backup" onClick={() => setBk(true)} style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      background: theme.steel,
+      border: `1px solid ${theme.border}`,
+      borderRadius: 10,
+      padding: "12px 14px",
+      marginBottom: 14,
+      color: theme.text,
+      fontSize: 14,
+      fontWeight: 700,
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }}>{"Backup & export"}<span style={{ color: theme.muted }}>{"\u203A"}</span></button>}{b ? <div style={{
       background: "rgba(233,69,96,0.08)",
       border: "1px solid rgba(233,69,96,0.3)",
       borderRadius: 10,
@@ -189,6 +209,6 @@ export function SettingsModal({
       fontSize: 13,
       cursor: "pointer",
       fontFamily: "inherit"
-    }}>{"Reset All Data"}</button>}</div>}</div>;
+    }}>{"Reset All Data"}</button>}</div>}{bk && data && <div onClick={ev => ev.stopPropagation()}><BackupSheet settings={e} days={data.days} phases={data.phases} sessions={data.sessions} rides={data.rides} onClose={() => setBk(false)} /></div>}</div>;
 }
 

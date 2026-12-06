@@ -1,6 +1,6 @@
 import React from 'react';
 import { DEFAULT_PROGRAM_DAYS, PHASE_SUMMARIES } from './constants.js';
-import { loadFromStorage, saveToStorage } from './utils.js';
+import { loadFromStorage, saveToStorage, getToday } from './utils.js';
 import { theme } from './theme.js';
 import { Onboarding } from './components/Onboarding.jsx';
 import { Icon } from './components/ui.jsx';
@@ -9,13 +9,16 @@ import { LogScreen } from './screens/LogScreen.jsx';
 import { ProgressScreen } from './screens/ProgressScreen.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { RestDock } from './components/log/Docks.jsx';
+import { Welcome } from './components/Welcome.jsx';
+import { dayPlan } from './log.js';
+import { getMeta, setMeta, takeSnapshot, persistStorage, todayKey } from './backup.js';
 
 const TABS = [{ id: 'log', label: 'Log', icon: 'sessions' }, { id: 'program', label: 'Program', icon: 'program' }, { id: 'progress', label: 'Progress', icon: 'progress' }];
 
 export function App() {
   const [ready, setReady] = React.useState(false), [settings, setSettings] = React.useState(null), [sessions, setSessions] = React.useState({}), [rides, setRides] = React.useState({});
   const [days, setDays] = React.useState(DEFAULT_PROGRAM_DAYS), [overrides, setOverrides] = React.useState({}), [phases, setPhases] = React.useState(PHASE_SUMMARIES);
-  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({});
+  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false);
   // The app opens on Log (there is no Home tab any more).
   const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
   // Rest timer: an end-time clock, so the display is right even after the phone slept.
@@ -37,6 +40,8 @@ export function App() {
       const d = (await loadFromStorage('program:days')) || DEFAULT_PROGRAM_DAYS, ov = (await loadFromStorage('program:overrides')) || {}, ph = (await loadFromStorage('program:phases')) || PHASE_SUMMARIES;
       const dft = (await loadFromStorage('session:draft')) || {}, nt = (await loadFromStorage('data:exerciseNotes')) || {};
       setSettings(s); setSessions(ses); setRides(rid); setDays(d); setOverrides(ov); setPhases(ph); setDraft(dft); setNotes(nt); setReady(true);
+      // First open of the day: keep a snapshot, ask the browser not to evict our storage, and show the welcome card (not in automated browsers unless asked with #welcome).
+      if (s) { persistStorage(); takeSnapshot(); const forced = /welcome/.test(location.search + location.hash); if (getMeta().lastWelcomeDate !== todayKey() && (forced || !navigator.webdriver)) setWelcome(true); }
     })();
   }, []);
   React.useEffect(() => { ready && saveToStorage('session:draft', draft); }, [draft, ready]);
@@ -96,7 +101,7 @@ export function App() {
   }, [keepAwake]);
 
   if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui,sans-serif' }}><div style={{ fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
-  if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setSettings(s); }} />;
+  if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setMeta({ lastWelcomeDate: todayKey() }); setSettings(s); }} />;
 
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: 'system-ui,sans-serif', width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(13,13,15,0.95)', borderBottom: `1px solid ${theme.border}`, backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56 }}>
@@ -117,6 +122,7 @@ export function App() {
         <div style={{ width: on ? 20 : 0, height: 2, background: theme.push, borderRadius: 1, transition: 'width 0.2s' }} />
       </button>; })}
     </div>
-    {showSettings && <SettingsModal settings={settings} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
+    {showSettings && <SettingsModal settings={settings} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
+    {welcome && <Welcome settings={settings} plan={dayPlan(getToday(), { settings, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;
 }
