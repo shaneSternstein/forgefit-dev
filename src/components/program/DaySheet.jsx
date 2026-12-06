@@ -1,4 +1,5 @@
 import React from 'react';
+import { BalanceRibbon } from './BalanceRibbon.jsx';
 import { theme } from '../../theme.js';
 import { Sheet } from '../log/Sheet.jsx';
 import { SwipeRow } from './SwipeRow.jsx';
@@ -14,7 +15,7 @@ const ghost = { background: 'none', border: `1px solid ${theme.border}`, borderR
 const arrow = dis => ({ background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, width: 38, height: 34, color: theme.text, fontSize: 14, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1 });
 
 // Edit one day of the plan in place. Nothing is saved until Done; the board then offers the scope (this phase, this week only, all phases) and Undo.
-export function DaySheet({ card, settings, balance, onClose, onDone, onFix }) {
+export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onFix }) {
   const [list, setList] = React.useState(() => card.exercises.map(x => ({ ...x }))), [lc, setLc] = React.useState(false);
   const [cardio, setCardio] = React.useState(card.cardio ? { ...card.cardio } : null), [cc, setCc] = React.useState(false), [cEdit, setCEdit] = React.useState(false);
   const [open, setOpen] = React.useState(null), [reorder, setReorder] = React.useState(false), [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [repl, setRepl] = React.useState(null);
@@ -34,8 +35,7 @@ export function DaySheet({ card, settings, balance, onClose, onDone, onFix }) {
   const done = () => dirty ? onDone({ list: lc ? list : null, cardio, cardioChanged: cc }) : onClose();
   return <Sheet eyebrow={formatWeekdayLong(card.date)} title={card.label} onClose={onClose} full>
     {ro && <div style={{ fontSize: 12, color: theme.legs, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
-    {!ro && balance && !balance.empty && balance.light.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: theme.sub, marginBottom: 10 }}>
-      <span style={{ flex: 1 }}>{balance.line}</span><button aria-label="Open Balance" onClick={onFix} style={{ ...ghost, color: theme.phase, borderColor: theme.phase }}>{'Balance'}</button></div>}
+    {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon cmp={ribbon} caption={balance.line} onOpen={onFix} /></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
       {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.phase : 'none', color: reorder ? theme.black : theme.text, borderColor: reorder ? theme.phase : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
       {list.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '10px 0 14px' }}>{'No exercises yet. Add one below.'}</div>}

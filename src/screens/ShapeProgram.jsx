@@ -23,7 +23,7 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
       {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 9, background: tab === k ? theme.phase : 'transparent', color: tab === k ? theme.black : theme.sub, fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{l}{k === 'plan' && dirty ? ' •' : ''}</button>)}
     </div>
     <div style={{ flex: 1, minHeight: 0, display: tab === 'plan' ? 'flex' : 'none', flexDirection: 'column' }}>
-      <ProgramEditor key={planKey + '|' + reset} embedded saveRef={save} onDirty={setDirty} {...editorProps} />
+      <ProgramEditor key={planKey + '|' + reset} embedded saveRef={save} onDirty={setDirty} onRibbon={() => onTab('balance')} {...editorProps} />
     </div>
     {tab === 'focus' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
       <FocusSheet inline settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} focus={normalizeFocus(settings.focus)} onChange={onFocusChange} />

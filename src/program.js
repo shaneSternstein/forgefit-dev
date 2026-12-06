@@ -87,6 +87,11 @@ export function scopeRange(settings, phases, routine, sc) {
   let w0 = 0; for (let i = 0; i < sc; i++) w0 += phases[i].weeks;
   const start = addDays(progStart, w0 * 7); return { start, end: addDays(start, phases[sc].weeks * 7 - 1), label: phases[sc].name, targets: [sc] };
 }
+// Per-group comparison rows ({name, gap, ...}) for the ribbon; null when nothing is planned.
+export function balanceCmp(settings, days, overrides, phases, routine) {
+  const rg = scopeRange(settings, phases, routine, 'all'), data = ffBalance('All', 0, settings, days, overrides, phases, {}, { start: rg.start, end: rg.end });
+  return data.empty || !data.planTot ? null : compareFocus(data, normalizeFocus(settings.focus));
+}
 export function balanceLine(ctx) {
   const { settings, days, overrides, phases } = ctx, focus = normalizeFocus(settings.focus), rg = scopeRange(settings, phases, settings.mode === 'routine', 'all');
   const data = ffBalance('All', 0, settings, days, overrides, phases, {}, { start: rg.start, end: rg.end });

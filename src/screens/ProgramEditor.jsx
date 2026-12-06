@@ -7,7 +7,10 @@ import { ExercisePicker } from '../components/ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
 import { DayEditorModal } from '../components/DayEditorModal.jsx';
 import { WeekDayPickerModal } from '../components/WeekDayPickerModal.jsx';
-import { normalizeFocus } from '../focus.js';
+import { normalizeFocus, compareFocus } from '../focus.js';
+import { ffBalance } from '../balance.js';
+import { scopeRange, plainLine } from '../program.js';
+import { BalanceRibbon } from '../components/program/BalanceRibbon.jsx';
 
 export function ProgramEditor({
   days: e,
@@ -22,7 +25,8 @@ export function ProgramEditor({
   initialTab: itab,
   embedded,
   saveRef,
-  onDirty
+  onDirty,
+  onRibbon
 }) {
   let [f, m] = (0, React.useState)(e.map(B => ({
       ...B,
@@ -326,6 +330,11 @@ export function ProgramEditor({
       let U = addDays(D, (B - 1) * 7);
       return Ut.filter((L, N) => y[toDateKey(addDays(U, N))]).length;
     };
+  const ribbonCmp = React.useMemo(() => {
+    if (!embedded) return null;
+    const rg = scopeRange(n, lp, a, 'all'), data = ffBalance('All', 0, n, f, y, lp, {}, { start: rg.start, end: rg.end });
+    return data.empty || !data.planTot ? null : compareFocus(data, normalizeFocus(n.focus));
+  }, [embedded, f, y, lp, n.focus, n.startDate]);
   if (saveRef) saveRef.current = () => ma();
   React.useEffect(() => { onDirty && onDirty(!!p); }, [p]);
   return <div style={embedded ? {
@@ -343,7 +352,7 @@ export function ProgramEditor({
       display: "flex",
       flexDirection: "column",
       fontFamily: "system-ui,sans-serif"
-    }}>{(!embedded || p) && <div style={{
+    }}>{embedded && ribbonCmp && <div data-testid="plan-ribbon" style={{ padding: '4px 16px 8px', flexShrink: 0, borderBottom: `1px solid ${theme.border}` }}><BalanceRibbon cmp={ribbonCmp} caption={plainLine(ribbonCmp, normalizeFocus(n.focus)).line + (p ? ' (with your unsaved edits)' : '')} onOpen={onRibbon} testId="balance-ribbon-plan" /></div>}{(!embedded || p) && <div style={{
       background: "rgba(13,13,15,0.97)",
       borderBottom: `1px solid ${theme.border}`,
       padding: "14px 16px",
