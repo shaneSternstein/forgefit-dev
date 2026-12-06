@@ -240,3 +240,4 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - Move sheet on a cycle plan: This day only / Shift the cycle (`shiftCycle`) plus Skip this session (`skipSession`); Every week is hidden. Log subtitle shows "Day N of L".
 - `dayCard` returns `ti` (template index) alongside `i` (weekday); edits use `ti`. Not done: a Schedule editor to add or remove cycle days after setup (day edits and Move work; switch by running setup again).
 - Tests: `tests/cycle.test.js`, `tests/cycle.e2e.py`.
+- Snapshots also keep `mode` and `startDate`; restoring an automatic copy puts them back (Routine mode, week count). Favorites still load only the plan. Reason: New program switches Routine users to Week 1 / Phase 1, so Balance and Plan then show Phase 1 numbers (routine uses the last phase).

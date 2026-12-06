@@ -43,7 +43,8 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const saveCurrentFav = name => persist(addFavorite(savedRef.current, makeSnap({ days, phases, overrides, settings }), name));
   const loadSaved = snap => {
     snapNow('Before loading ' + (snap.starred ? snap.name : 'an earlier copy'));
-    const r = loadResult(snap, { overrides }, toDateKey(getToday())), n = { ...settings, focus: r.focus || settings.focus }; delete n.cycle; delete n.shifts; if (r.cycle) { n.cycle = r.cycle; if (r.shifts) n.shifts = r.shifts; } if (r.aims) n.aims = r.aims; else delete n.aims;
+    const r = loadResult(snap, { overrides }, toDateKey(getToday())), n = { ...settings, focus: r.focus || settings.focus }; delete n.cycle; delete n.shifts; if (r.cycle) { n.cycle = r.cycle; if (r.shifts) n.shifts = r.shifts; }
+    if (!snap.starred && r.startDate) { n.startDate = r.startDate; if (r.mode) n.mode = r.mode; } // an automatic copy puts back exactly how things were, including Routine mode and the week count if (r.aims) n.aims = r.aims; else delete n.aims;
     onSaveDays(r.days); onSaveOverrides(r.overrides); onSavePhases(r.phases); onSaveSettings(n); setPlanKey(k => k + 1); setSheet(null); setShape(null);
   };
   const rerunSetup = plan => {
@@ -120,7 +121,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
     </Sheet>}
     {sheet === 'saved' && <SavedPrograms list={saved} settings={settings} onClose={() => setSheet(null)} onSaveCurrent={saveCurrentFav} onStar={(id, n) => persist(starExisting(savedRef.current, id, n))} onRename={(id, n) => persist(renameSnap(savedRef.current, id, n))} onDelete={id => persist(removeSnap(savedRef.current, id))} onLoad={loadSaved} />}
     {(sheet === 'routine' || sheet === 'newprogram') && <Sheet title={sheet === 'routine' ? 'Switch to Routine mode?' : 'Start a new program?'} onClose={() => setSheet(null)}>
-      <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 16 }}>{sheet === 'routine' ? 'You stop following the phased program and repeat your exercises and cardio week after week. You can start a new program any time.' : 'This resets your week count to Week 1, starting this week. Your current program is saved first (Saved programs). All logged workouts, records and streaks stay.'}</div>
+      <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 16 }}>{sheet === 'routine' ? 'You stop following the phased program and repeat your exercises and cardio week after week. You can start a new program any time.' : (routine ? 'You are in Routine mode, which uses your last phase. This switches to phased mode and restarts at Week 1 (Phase 1), so Balance and Plan show Phase 1. ' : 'This resets your week count to Week 1, starting this week. ') + 'Your current program is saved first (Saved programs). All logged workouts, records and streaks stay.'}</div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={() => setSheet(null)} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: '13px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Cancel'}</button>
         <button aria-label="Confirm" onClick={() => sheet === 'routine' ? toRoutine() : newProgram()} style={{ flex: 1, background: theme.btn, border: 'none', borderRadius: 10, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{sheet === 'routine' ? 'Switch' : 'Start new program'}</button>
