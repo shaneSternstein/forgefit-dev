@@ -16,7 +16,7 @@ const fx = a => a.effects.map(e => e.group + ' ' + (e.delta > 0 ? '+' : '') + e.
 const verb = a => a.kind === 'add' ? 'Add ' + a.name + ' to ' + a.dayLabel : 'In ' + a.dayLabel + ': replace ' + a.replaceName + ' with ' + a.name;
 
 // Balance in plain words: Light / On / Heavy per group against your Focus, the 3 best moves, and more options behind a tap.
-export function BalanceSheet({ settings, days, overrides, phases, routine, onApply, onFocus, onClose }) {
+export function BalanceSheet({ settings, days, overrides, phases, routine, onApply, onFocus, onClose, inline }) {
   const [dayPick, setDayPick] = React.useState({});
   const focus = normalizeFocus(settings.focus), [sc, setSc] = React.useState('all'), [details, setDetails] = React.useState(false), [view, setView] = React.useState('shape');
   const [grp, setGrp] = React.useState(null), [more, setMore] = React.useState(false), [mode, setMode] = React.useState('add'), [target, setTarget] = React.useState(null), [page, setPage] = React.useState(0);
@@ -41,7 +41,7 @@ export function BalanceSheet({ settings, days, overrides, phases, routine, onApp
     </div>
     {btn && <button aria-label={'Apply ' + a.name} onClick={() => { const b = withDay(a); apply([b], b.kind === 'add' ? 'Added ' + b.name + ' to ' + b.dayLabel : 'Replaced ' + b.replaceName + ' with ' + b.name); }} style={{ background: 'rgba(212,153,61,0.15)', border: `1px solid ${theme.phase}`, borderRadius: 8, padding: '7px 12px', color: theme.phase, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{a.kind === 'add' ? 'Add' : 'Replace'}</button>}
   </div>;
-  return <Sheet eyebrow="Balance" title={has ? pl.line : 'Nothing planned yet'} onClose={onClose} full showClose>
+  return <Sheet eyebrow="Balance" title={has ? pl.line : 'Nothing planned yet'} onClose={onClose} full showClose={!inline} inline={inline}>
     <button aria-label="Open Focus" onClick={onFocus} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 10 }}><span>{'Focus: ' + focus.preset}</span><span style={{ color: theme.muted }}>{'▾'}</span></button>
     {!routine && phases.length > 1 && <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8, scrollbarWidth: 'none' }}>{['all'].concat(phases.map((p, i) => i)).map(k => <button key={k} aria-pressed={sc === k} onClick={() => { setSc(k); setPage(0); }} style={chip(sc === k)}>{k === 'all' ? 'Whole program' : phases[k].name}</button>)}</div>}
     {!has ? <div style={{ fontSize: 13, color: theme.sub, padding: '12px 0' }}>{'Add exercises in the Program tab and this sheet shows how they balance against your focus.'}</div> : <>

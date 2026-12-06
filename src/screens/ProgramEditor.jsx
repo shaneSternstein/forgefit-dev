@@ -19,7 +19,10 @@ export function ProgramEditor({
   onSave: o,
   onClose: c,
   phases: ph,
-  initialTab: itab
+  initialTab: itab,
+  embedded,
+  saveRef,
+  onDirty
 }) {
   let [f, m] = (0, React.useState)(e.map(B => ({
       ...B,
@@ -293,7 +296,7 @@ export function ProgramEditor({
           };
         }
       }
-      o(f, Ov, lp, fz), c();
+      o(f, Ov, lp, fz), embedded ? h(false) : c();
     },
     Ut = j,
     pa = i,
@@ -323,7 +326,16 @@ export function ProgramEditor({
       let U = addDays(D, (B - 1) * 7);
       return Ut.filter((L, N) => y[toDateKey(addDays(U, N))]).length;
     };
-  return <div style={{
+  if (saveRef) saveRef.current = () => ma();
+  React.useEffect(() => { onDirty && onDirty(!!p); }, [p]);
+  return <div style={embedded ? {
+      flex: 1,
+      minHeight: 0,
+      background: theme.black,
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: "system-ui,sans-serif"
+    } : {
       position: "fixed",
       inset: 0,
       background: theme.black,
@@ -331,15 +343,15 @@ export function ProgramEditor({
       display: "flex",
       flexDirection: "column",
       fontFamily: "system-ui,sans-serif"
-    }}>{<div style={{
+    }}>{(!embedded || p) && <div style={{
       background: "rgba(13,13,15,0.97)",
       borderBottom: `1px solid ${theme.border}`,
       padding: "14px 16px",
       display: "flex",
-      justifyContent: "space-between",
+      justifyContent: embedded ? "flex-end" : "space-between",
       alignItems: "center",
       flexShrink: 0
-    }}>{<button onClick={c} style={{
+    }}>{!embedded && <button onClick={c} style={{
       background: "none",
       border: "none",
       cursor: "pointer",
@@ -350,7 +362,7 @@ export function ProgramEditor({
     }}>{<Icon name={"chevron-left"} size={20} color={theme.muted} />}{<span style={{
       fontSize: 13,
       color: theme.muted
-    }}>{"Program"}</span>}</button>}{<div style={{
+    }}>{"Program"}</span>}</button>}{!embedded && <div style={{
       fontSize: 15,
       fontWeight: 800,
       color: theme.text
@@ -364,7 +376,7 @@ export function ProgramEditor({
       fontSize: 12,
       fontWeight: 700,
       fontFamily: "inherit"
-    }}>{p ? "Save \u2713" : "Done"}</button>}</div>}{!a && <div style={{
+    }}>{embedded ? "Save changes" : p ? "Save \u2713" : "Done"}</button>}</div>}{!a && <div style={{
       background: theme.carbon,
       borderBottom: `1px solid ${theme.border}`,
       padding: "10px 16px",
