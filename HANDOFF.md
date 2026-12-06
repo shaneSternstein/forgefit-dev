@@ -3,6 +3,8 @@
 ## How-to guides (v18.5)
 - Exercise menu on Log and the Progress exercise page have a "How to" sheet: two photos, muscles worked and numbered steps from the public-domain free-exercise-db (Unlicense), loaded from jsDelivr (GitHub raw as fallback) the first time and kept in IndexedDB (`kv` key `guides`, not part of backups). Photos need a connection (the browser caches them).
 - `src/guide.js` maps each exercise to a database id: `fe_<id>` exercises directly, same-name hand-written ones by name, and the Levergym or machine moves through `GUIDE_ALIAS` (shown as "Closest match"). Nordic curl, mountain climbers and burpee have no entry. Every sheet has a "Find a video" YouTube search link.
+- Program exercises have their own ids (`lever_squat`) while the library uses `lb_lever_squat`; `guideFor` reaches the alias through the name as well.
+- The exercise editor has a "Log by" selector (Weight × reps, Bodyweight reps, Time, Distance). The kind is not stored: it is derived from equipment and the reps text (`exerciseKind` in `src/log.js`: "sec" means timed, "ft/m/yd" means distance, Bodyweight equipment means bodyweight), so the selector rewrites those. `tests/editor.e2e.py`.
 - Tests: `node tests/guide.test.js` (aliases point at real ids) and `python3 tests/guide.e2e.py` (network mocked).
 - Deployment: Claude pushes to `forgefit-dev` only. `ForgeFit` (production) is updated only when Shane says so; it is at v18.4.
 

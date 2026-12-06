@@ -2,6 +2,7 @@
 // The text and photos load from the internet the first time a guide is opened; the text is then kept in this browser
 // (never part of a backup) so it works offline. Exercises that are not in that database get a video-search link instead.
 import { IMPORTED_LIBRARY } from './importedLibrary.js';
+import { EXERCISE_LIBRARY } from './constants.js';
 import { kvGet, kvSet } from './backup.js';
 
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -32,6 +33,8 @@ export const GUIDE_ALIAS = {
   lb_farmer_carry: 'Farmers_Walk', lb_kb_swing: 'One-Arm_Kettlebell_Swings', lb_clean_press: 'Clean_and_Press', lb_thruster: 'Kettlebell_Thruster', lb_renegade_row: 'Alternating_Renegade_Row'
 };
 const byName = {}; IMPORTED_LIBRARY.forEach(x => { byName[norm(x.name)] = x; });
+// Program exercises use their own ids (lever_squat) while the library uses lb_lever_squat, so the alias is also reached through the name.
+const handByName = {}; EXERCISE_LIBRARY.forEach(x => { handByName[norm(x.name)] = x.id; });
 
 // { id, name, exact } for the database entry that shows this exercise, or null when there is none.
 export function guideFor(ex) {
@@ -39,7 +42,8 @@ export function guideFor(ex) {
   const id = String(ex.id || '');
   if (id.startsWith('fe_')) return { id: id.slice(3), exact: true };
   const hit = byName[norm(ex.name)]; if (hit) return { id: hit.id, name: hit.name, exact: true };
-  if (GUIDE_ALIAS[id]) return { id: GUIDE_ALIAS[id], exact: false };
+  const key = GUIDE_ALIAS[id] ? id : handByName[norm(ex.name)];
+  if (key && GUIDE_ALIAS[key]) return { id: GUIDE_ALIAS[key], exact: false };
   return null;
 }
 export const imageUrl = (id, i, raw) => (raw ? RAW : CDN) + 'exercises/' + id + '/' + i + '.jpg';
