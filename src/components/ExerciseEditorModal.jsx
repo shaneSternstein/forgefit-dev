@@ -3,6 +3,7 @@ import { theme } from '../theme.js';
 import { Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
 import { exerciseKind } from '../log.js';
+import { GuideSheet } from './log/GuideSheet.jsx';
 
 const KINDS = [['loaded', 'Weight × reps'], ['bodyweight', 'Bodyweight reps'], ['timed', 'Time'], ['carry', 'Distance']];
 const NUM = s => (String(s || '').match(/\d+(?:\s*[–-]\s*\d+)?/) || ['8–12'])[0];
@@ -11,12 +12,14 @@ const HINT = { loaded: ['Target reps', 'e.g. 8–12'], bodyweight: ['Target reps
 export function ExerciseEditorModal({
   exercise: e,
   onSave: t,
-  onClose: l
+  onClose: l,
+  saveLabel
 }) {
   let [n, i] = (0, React.useState)(e?.name || ""),
     [a, o] = (0, React.useState)(e?.equip || "Levergym"),
     [c, f] = (0, React.useState)(e?.sets || 3),
     [m, y] = (0, React.useState)(e?.reps || "8\u201312"),
+    [guide, setGuide] = (0, React.useState)(false),
     [kind, setKind] = (0, React.useState)(exerciseKind({ equip: e?.equip || "Levergym", reps: e?.reps || "8\u201312" })),
     pickKind = k => { const reps = kind === 'loaded' || kind === 'bodyweight'; setKind(k); if (k === 'bodyweight') { o('Bodyweight'); if (!reps) y('8–12'); } else if (k === 'loaded') { if (a === 'Bodyweight') o('Dumbbells'); if (!reps) y('8–12'); } else if (k === 'timed') { if (kind !== 'timed') y('30–45 sec'); } else if (kind !== 'carry') y('40 ft'); },
     pickEquip = E => { o(E); if (E === 'Bodyweight' && kind === 'loaded') setKind('bodyweight'); else if (E !== 'Bodyweight' && kind === 'bodyweight') setKind('loaded'); },
@@ -55,7 +58,7 @@ export function ExerciseEditorModal({
       fontSize: 16,
       fontWeight: 800,
       color: theme.text
-    }}>{e?.id ? "Edit Exercise" : "Add Exercise"}</div>}{<button onClick={l} style={{
+    }}>{saveLabel === "Add Exercise" || !e?.id ? "Add Exercise" : "Edit Exercise"}</div>}{<button onClick={l} style={{
       background: "none",
       border: "none",
       cursor: "pointer",
@@ -68,9 +71,9 @@ export function ExerciseEditorModal({
       padding: "12px 14px",
       fontSize: 15,
       color: theme.text,
-      marginBottom: 14,
+      marginBottom: e?.id ? 8 : 14,
       boxSizing: "border-box"
-    }} />}{<Label>{"Equipment"}</Label>}{<div style={{
+    }} />}{e?.id && <button data-testid="editor-guide" onClick={() => setGuide(true)} style={{ background: "none", border: "none", padding: "2px 0 12px", color: theme.sub, fontSize: 12, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>{"How to do this exercise"}</button>}{<Label>{"Equipment"}</Label>}{<div style={{
       display: "grid",
       gridTemplateColumns: "repeat(2,1fr)",
       gap: 6,
@@ -120,6 +123,6 @@ export function ExerciseEditorModal({
       color: theme.text,
       marginBottom: 20,
       boxSizing: "border-box"
-    }} />}{<PrimaryButton onClick={h} disabled={!n.trim()}>{e?.id ? "Save Changes" : "Add Exercise"}</PrimaryButton>}</div>}</div>;
+    }} />}{<PrimaryButton onClick={h} disabled={!n.trim()}>{saveLabel || (e?.id ? "Save Changes" : "Add Exercise")}</PrimaryButton>}</div>}{guide && <GuideSheet ex={{ id: e.id, name: n || e.name }} z={600} onClose={() => setGuide(false)} />}</div>;
 }
 

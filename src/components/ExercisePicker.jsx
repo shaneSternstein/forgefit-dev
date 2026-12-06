@@ -1,6 +1,7 @@
 import React from 'react';
 import { theme, dispTitle } from '../theme.js';
 import { GuideSheet } from './log/GuideSheet.jsx';
+import { ExerciseEditorModal } from './ExerciseEditorModal.jsx';
 import { Divider, Icon, Label, PrimaryButton } from './ui.jsx';
 import { MUSCLE_TIERS } from '../muscleWeights.js';
 import { primaryGroup } from '../balance.js';
@@ -72,12 +73,14 @@ export function ExerciseListItem({
 
 export function ExercisePicker({
   currentExercises: e,
-  onSelect: t,
+  onSelect: t0,
   onCustom: l,
   onClose: n,
-  settings
+  settings,
+  editFirst = true
 }) {
   let [guide, setGuide] = (0, React.useState)(null),
+    [editing, setEditing] = (0, React.useState)(null),
     [i, a] = (0, React.useState)(""),
     [o, c] = (0, React.useState)("All"),
     [myEq, setMyEq] = (0, React.useState)(false),
@@ -90,6 +93,7 @@ export function ExercisePicker({
         E = !i || p.name.toLowerCase().includes(i.toLowerCase()) || p.equip.toLowerCase().includes(i.toLowerCase());
       return h && E && (!myEq || eq.has(p.equip));
     }),
+    t = p => editFirst ? setEditing(p) : t0(p),
     inProg = p => f.has(p.id) || fn.has(canon(p.name)),
     y = m.filter(inProg),
     b = m.filter(p => !inProg(p)),
@@ -245,6 +249,6 @@ export function ExercisePicker({
       color: theme.muted,
       fontFamily: "inherit",
       fontSize: 13
-    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}{guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}</div>;
+    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}{guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}{editing && <ExerciseEditorModal exercise={{ id: editing.id, name: editing.name, equip: editing.equip, sets: editing.sets, reps: editing.reps, note: editing.note || '', muscle: editing.muscle }} saveLabel="Add Exercise" onSave={e => { setEditing(null); t0({ ...editing, ...e }); }} onClose={() => setEditing(null)} />}</div>;
 }
 

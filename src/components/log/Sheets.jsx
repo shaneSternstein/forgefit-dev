@@ -10,10 +10,11 @@ const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'non
 const chip = on => ({ padding: '8px 16px', borderRadius: 7, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const segWrap = { display: 'flex', gap: 4, background: theme.carbon, border: 'none', borderRadius: 10, padding: 4, marginBottom: 12 };
 
-export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onGuide, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, onNote }) {
+export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onGuide, onEdit, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, onNote }) {
   const wrap = f => () => { onClose(); f(); };
   return <Sheet title={ex.name} onClose={onClose}>
     <MenuRow title="How to" sub="Photos and steps" onClick={wrap(onGuide)} />
+    <MenuRow title="Edit exercise" sub="Sets, target and how it is logged, for today" onClick={wrap(onEdit)} />
     <MenuRow title="Swap exercise" sub="Same muscles, your equipment" onClick={wrap(onSwap)} />
     <MenuRow title={skipped ? 'Undo skip' : 'Skip today'} sub={skipped ? 'Bring it back into today’s workout' : 'Marks it skipped, not missed'} onClick={wrap(onSkip)} />
     <MenuRow title="History" sub="Last 3 sessions of this exercise" onClick={wrap(onHistory)} />
