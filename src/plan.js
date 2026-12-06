@@ -88,6 +88,12 @@ function pool(settings) {
   return out;
 }
 
+// "Build my own": the chosen number of training days (Day 1, Day 2, ...) with no exercises, as a weekly routine. Equipment and focus are kept.
+export function blankPlan(a) {
+  const dayCount = a.days || 4, layout = WEEKDAYS[dayCount] || WEEKDAYS[4], phases = makePhases('routine'), start = startOfWeek(getToday());
+  const days = Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? { id: 'own_' + k, label: 'Day ' + (k + 1), type: 'full', dayOfWeek: i + 1, exercises: [] } : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
+  return { days, phases, settings: { startDate: toDateKey(start), mode: 'routine', focus: applyPreset(a.focus || 'Balanced'), equipmentOff: equipmentOffFor(a.equip, a.custom) } };
+}
 export function generatePlan(a) {
   const dayCount = a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
   const settings = { equipmentOff: equipmentOffFor(a.equip, a.custom), focus: applyPreset(a.focus || 'Balanced') };

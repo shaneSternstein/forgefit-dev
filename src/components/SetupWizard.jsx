@@ -1,6 +1,6 @@
 import React from 'react';
 import { theme, CATEGORY_COLORS } from '../theme.js';
-import { GOALS, WIZARD_FOCI, CARDIO_PICKS, EQUIPMENT_SETS, limitedEquip, SPLITS, splitFor, generatePlan } from '../plan.js';
+import { GOALS, WIZARD_FOCI, CARDIO_PICKS, blankPlan, EQUIPMENT_SETS, limitedEquip, SPLITS, splitFor, generatePlan } from '../plan.js';
 import { FOCUS_PRESETS } from '../focus.js';
 import { balanceRows, behindLine } from '../program.js';
 import { BalanceBars } from './program/BalanceView.jsx';
@@ -48,7 +48,10 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         {limited && <div data-testid="limited-note" style={{ fontSize: 12, color: theme.sub, background: theme.steel, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 10, lineHeight: 1.5 }}>{'With this equipment there are fewer exercise options, so 3–4 days with full-body sessions works best. With more days, some exercises repeat.'}</div>}
         {SPLITS[a.days].map(s => <Opt key={s.key} id={'split-' + s.key} on={a.split === s.key} title={s.name} sub={s.desc} rec={limited ? s.key.startsWith('fb') : s.rec} onClick={() => set({ split: s.key })} />)}
         <div style={lbl}>{'Session length'}</div>
-        <div style={{ display: 'flex', gap: 8 }}>{[45, 60, 75].map(t => <button key={t} aria-pressed={a.time === t} onClick={() => set({ time: t })} style={chip(a.time === t)}>{t + ' min'}</button>)}</div></>}
+        <div style={{ display: 'flex', gap: 8 }}>{[45, 60, 75].map(t => <button key={t} aria-pressed={a.time === t} onClick={() => set({ time: t })} style={chip(a.time === t)}>{t + ' min'}</button>)}</div>
+        <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${theme.border}` }}>
+          <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginBottom: 8 }}>{'Rather pick every exercise yourself? We keep your equipment and focus, set up ' + a.days + ' empty training days as a weekly routine, and you add exercises in Shape program. Fix suggests ideas for any muscle that is behind.'}</div>
+          <button data-testid="wizard-own" onClick={() => onDone(blankPlan(a), { ...a, own: true })} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 12, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit' }}>{'Build my own plan instead'}</button></div></>}
       {step === 4 && <><p style={{ color: theme.sub, fontSize: 13, lineHeight: 1.5, margin: '0 0 14px' }}>{'Optional. Cardio goes on your rest days first, and you can log any mix of activities.'}</p>
         <div style={lbl}>{'Sessions a week'}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{[[0, 'None'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']].map(([n, t]) => <button key={n} data-testid={'cardio-' + n} aria-pressed={a.cardio === n} onClick={() => set({ cardio: n, cardioTouched: true })} style={chip(a.cardio === n)}>{t}</button>)}</div>
