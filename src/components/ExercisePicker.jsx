@@ -1,5 +1,6 @@
 import React from 'react';
 import { theme, dispTitle } from '../theme.js';
+import { GuideSheet } from './log/GuideSheet.jsx';
 import { Divider, Icon, Label, PrimaryButton } from './ui.jsx';
 import { MUSCLE_TIERS } from '../muscleWeights.js';
 import { primaryGroup } from '../balance.js';
@@ -11,7 +12,8 @@ const GROUPS = ['All', ...MUSCLE_TIERS.map(t => t[0])];
 export function ExerciseListItem({
   ex: e,
   inProgram: t,
-  onSelect: l
+  onSelect: l,
+  onGuide: g
 }) {
   let n = {
     Chest: theme.push,
@@ -65,7 +67,7 @@ export function ExerciseListItem({
     }}>{<span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.text }}>{primaryGroup(e) || e.muscle}</span>}{t && <span style={{
       fontSize: 9,
       color: theme.sub
-    }}>{"In program"}</span>}</div>}</div>;
+    }}>{"In program"}</span>}</div>}{g && <button aria-label={"How to " + e.name} onClick={ev => { ev.stopPropagation(); g(e); }} style={{ width: 30, height: 30, borderRadius: 7, border: "none", background: theme.raised, color: theme.text, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>{"?"}</button>}</div>;
 }
 
 export function ExercisePicker({
@@ -75,7 +77,8 @@ export function ExercisePicker({
   onClose: n,
   settings
 }) {
-  let [i, a] = (0, React.useState)(""),
+  let [guide, setGuide] = (0, React.useState)(null),
+    [i, a] = (0, React.useState)(""),
     [o, c] = (0, React.useState)("All"),
     [myEq, setMyEq] = (0, React.useState)(false),
     [lim, setLim] = (0, React.useState)(60),
@@ -203,11 +206,11 @@ export function ExercisePicker({
       padding: "10px 16px 40px"
     }}>{y.length > 0 && <>{<Label style={{
       marginBottom: 6
-    }}>{"Already in your program"}</Label>}{y.map(p => <ExerciseListItem key={p.id} ex={p} inProgram={true} onSelect={t} />)}{<Divider style={{
+    }}>{"Already in your program"}</Label>}{y.map(p => <ExerciseListItem key={p.id} onGuide={setGuide} ex={p} inProgram={true} onSelect={t} />)}{<Divider style={{
       margin: "10px 0"
     }} />}</>}{b.length > 0 && <>{<Label style={{
       marginBottom: 6
-    }}>{"Library · "}{b.length}{" exercise"}{b.length !== 1 ? "s" : ""}</Label>}{shown.map(p => <ExerciseListItem key={p.id} ex={p} onSelect={t} />)}{b.length > shown.length && <button onClick={() => setLim(lim + 100)} style={{
+    }}>{"Library · "}{b.length}{" exercise"}{b.length !== 1 ? "s" : ""}</Label>}{shown.map(p => <ExerciseListItem key={p.id} onGuide={setGuide} ex={p} onSelect={t} />)}{b.length > shown.length && <button onClick={() => setLim(lim + 100)} style={{
       width: "100%",
       background: "none",
       border: `1px solid ${theme.border}`,
@@ -242,6 +245,6 @@ export function ExercisePicker({
       color: theme.muted,
       fontFamily: "inherit",
       fontSize: 13
-    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}</div>;
+    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}{guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}</div>;
 }
 

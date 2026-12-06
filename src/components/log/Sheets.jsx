@@ -2,6 +2,7 @@ import React from 'react';
 import { theme } from '../../theme.js';
 import { Sheet, MenuRow } from './Sheet.jsx';
 import { PrimaryButton } from '../ui.jsx';
+import { GuideSheet } from './GuideSheet.jsx';
 import { JUMP_CHOICES, fmtNum, swapCandidates, weeksAgo, lastSessions, exerciseKind } from '../../log.js';
 import { formatShortDate, parseDateKey } from '../../utils.js';
 
@@ -27,7 +28,7 @@ export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, 
 }
 
 export function SwapSheet({ ex, ctx, canReplace, onClose, onSwap }) {
-  const [mode, setMode] = React.useState('today');
+  const [mode, setMode] = React.useState('today'), [guide, setGuide] = React.useState(null);
   const cands = React.useMemo(() => swapCandidates(ex, ctx), [ex.id]);
   return <Sheet eyebrow="Swap" title={ex.name} onClose={onClose}>
     <div style={segWrap}>
@@ -41,8 +42,10 @@ export function SwapSheet({ ex, ctx, canReplace, onClose, onSwap }) {
         <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.ex.name}</div>
         <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{c.ex.equip + (c.muscles.length ? ' · ' + c.muscles.join(', ').toLowerCase() : '') + ' · '}<span style={{ color: c.done ? theme.text : theme.sub }}>{c.done ? (weeksAgo(c.done, ctx.todayKey) === 0 ? 'Did it this week' : 'Did it ' + weeksAgo(c.done, ctx.todayKey) + ' wk ago') : 'New'}</span></div>
       </div>
+      <button aria-label={'How to ' + c.ex.name} onClick={() => setGuide(c.ex)} style={{ width: 32, height: 32, borderRadius: 7, border: 'none', background: theme.raised, color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'?'}</button>
       <button aria-label={'Swap to ' + c.ex.name} onClick={() => onSwap(c.ex, mode)} style={{ background: theme.text, border: 'none', color: theme.black, borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Swap'}</button>
     </div>)}
+    {guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}
     <div style={{ fontSize: 10, color: theme.muted, marginTop: 10, lineHeight: 1.6 }}>{'Ranked by same muscles, then ones you have done, within your equipment. Sets already logged stay with the original exercise.'}</div>
   </Sheet>;
 }
