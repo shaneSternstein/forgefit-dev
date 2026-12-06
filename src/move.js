@@ -39,7 +39,7 @@ export function swapTemplate(days, i, j) {
 }
 
 export function moveEvery(ctx, from, to) {
-  const { settings, days } = ctx, ps = parseDateKey(settings.startDate), i = getWeekAndDay(ps, from).dayIndex, j = getWeekAndDay(ps, to).dayIndex;
+  const { settings, days } = ctx, ps = parseDateKey(settings.startDate), i = getWeekAndDay(ps, from, settings).dayIndex, j = getWeekAndDay(ps, to, settings).dayIndex;
   if (i === j) return moveWeek(ctx, from, to);
   const w0 = startOfWeek(from), ov = { ...(ctx.overrides || {}) }, nd = days.slice();
   const swapped = swapTemplate(days, i, j); nd.length = 0; nd.push(...swapped);
@@ -58,6 +58,13 @@ export function moveEvery(ctx, from, to) {
 }
 
 export const moveSession = (ctx, from, to, scope) => scope === 'every' ? moveEvery(ctx, from, to) : moveWeek(ctx, from, to);
+
+// Rolling-cycle plans: push the cycle one day later from `from` on (today becomes the rest day before it), or drop one session.
+export const shiftCycle = (settings, from) => ({ ...settings, shifts: [...(settings.shifts || []), { from: toDateKey(from), by: 1 }] });
+export function skipSession(ctx, date) {
+  const ov = { ...(ctx.overrides || {}) }; writeEntry(ov, toDateKey(date), { rest: true, exercises: [], cardio: entryOf(date, ctx).cardio }, ctx);
+  return { days: ctx.days, overrides: ov };
+}
 
 // Started = anything logged or a set checked in the draft. Those days stay where they are.
 export const isStarted = (key, sessions, draft) => !!(sessions && sessions[key]) || !!(draft && draft[key] && (draft[key].startedAt || draft[key].finished));

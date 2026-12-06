@@ -14,7 +14,7 @@ export function ffDayStatus(dt, e, n, ov, t, l, ph) {
   let {
       weekNum: wn,
       dayIndex: di
-    } = getWeekAndDay(parseDateKey(sk), dt),
+    } = getWeekAndDay(parseDateKey(e.startDate), dt, e),
     tmpl = dayAt(di, n),
     ovr = ov[dk],
     exCount;

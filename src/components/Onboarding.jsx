@@ -82,7 +82,8 @@ export function Onboarding({
         startDate: plan.settings.startDate,
         mode: plan.settings.mode,
         focus: plan.settings.focus,
-        equipmentOff: plan.settings.equipmentOff
+        equipmentOff: plan.settings.equipmentOff,
+        ...(plan.settings.cycle ? { cycle: plan.settings.cycle, ...(plan.settings.shifts ? { shifts: plan.settings.shifts } : {}) } : {})
       };
       await saveToStorage("settings:user", s), onComplete(s, { days: plan.days, phases: plan.phases });
     };

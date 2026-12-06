@@ -33,7 +33,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const commit = (snap, card, edit, scope, id) => { const r = applyDayEdit(snap, ctx, scope, card, edit); onSaveDays(r.days); onSaveOverrides(r.overrides); setToast({ id: id || Date.now(), snap, card, edit, scope }); };
   const doneDay = edit => { const card = cards[dayIdx]; setDayIdx(null); commit({ days, overrides }, card, edit, 'phase'); };
   const rescope = scope => commit(toast.snap, toast.card, toast.edit, scope, Date.now());
-  const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); setPlanKey(k => k + 1); setToast(null); };
+  const undo = () => { onSaveDays(toast.snap.days); onSaveOverrides(toast.snap.overrides); if (toast.snap.settings) onSaveSettings(toast.snap.settings); setPlanKey(k => k + 1); setToast(null); };
   const fix = () => { setFixGrp(null); setShape('balance'); };
   // Saved programs: favorites and automatic copies, kept at forgefit:program:saved.
   const [saved, setSavedState] = React.useState([]), savedRef = React.useRef([]);
@@ -43,12 +43,13 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const saveCurrentFav = name => persist(addFavorite(savedRef.current, makeSnap({ days, phases, overrides, settings }), name));
   const loadSaved = snap => {
     snapNow('Before loading ' + (snap.starred ? snap.name : 'an earlier copy'));
-    const r = loadResult(snap, { overrides }, toDateKey(getToday())), n = { ...settings, focus: r.focus || settings.focus }; if (r.aims) n.aims = r.aims; else delete n.aims;
+    const r = loadResult(snap, { overrides }, toDateKey(getToday())), n = { ...settings, focus: r.focus || settings.focus }; delete n.cycle; delete n.shifts; if (r.cycle) { n.cycle = r.cycle; if (r.shifts) n.shifts = r.shifts; } if (r.aims) n.aims = r.aims; else delete n.aims;
     onSaveDays(r.days); onSaveOverrides(r.overrides); onSavePhases(r.phases); onSaveSettings(n); setPlanKey(k => k + 1); setSheet(null); setShape(null);
   };
   const rerunSetup = plan => {
     snapNow('Before running setup again');
-    const n = { ...settings, startDate: plan.settings.startDate, mode: plan.settings.mode, focus: plan.settings.focus, equipmentOff: plan.settings.equipmentOff };
+    const n = { ...settings, startDate: plan.settings.startDate, mode: plan.settings.mode, focus: plan.settings.focus, equipmentOff: plan.settings.equipmentOff }; delete n.cycle; delete n.shifts;
+    if (plan.settings.cycle) { n.cycle = plan.settings.cycle; if (plan.settings.shifts) n.shifts = plan.settings.shifts; }
     onSaveDays(plan.days); onSavePhases(plan.phases); onSaveOverrides({}); onSaveSettings(n); setWeek(1); setPlanKey(k => k + 1); setSheet(null);
   };
   const saveFocus = f => onSaveSettings({ ...settings, focus: f });
@@ -95,7 +96,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
     </button>)}
 
     {dayIdx !== null && <DaySheet key={cards[dayIdx].key} card={cards[dayIdx]} settings={settings} balance={balance} ribbon={ribbon} onClose={() => setDayIdx(null)} onDone={doneDay} onFix={() => { setDayIdx(null); setFixGrp(null); setShape('balance'); }} onMove={() => { const c = cards[dayIdx]; setDayIdx(null); setMoveFor(c.date); }} />}
-    {moveFor && <MoveSheet mode="move" date={moveFor} ctx={ctx} sessions={sessions} draft={{}} rides={rides} onClose={() => setMoveFor(null)} onApply={async (res, msg) => { const snap = { days, overrides }; setMoveFor(null); await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
+    {moveFor && <MoveSheet mode="move" date={moveFor} ctx={ctx} sessions={sessions} draft={{}} rides={rides} onClose={() => setMoveFor(null)} onApply={async (res, msg) => { const snap = { days, overrides, settings }; setMoveFor(null); await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days); if (res.settings) await onSaveSettings(res.settings); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
     {shape && <ShapeProgram tab={shape} onTab={setShape} onClose={() => setShape(null)} planKey={planKey} settings={settings} days={days} overrides={overrides} phases={phases} routine={routine} startGroup={fixGrp} onFocusChange={saveFocus} onAimsChange={saveAims}
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { snapNow('Before saving changes'); onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}

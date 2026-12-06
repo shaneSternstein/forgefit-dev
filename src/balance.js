@@ -85,7 +85,7 @@ export function ffBalance(period, off, settings, days, overrides, phases, sessio
   // Plan: what the program says for each day in range (override first, else template for that phase).
   for (let d = new Date(Math.max(start, progStart)); d <= end; d = addDays(d, 1)) {
     const dk = toDateKey(d); if (dk < pk0) continue;
-    const { weekNum, dayIndex } = getWeekAndDay(progStart, d), tmpl = dayAt(dayIndex, days), ovr = overrides && overrides[dk];
+    const { weekNum, dayIndex } = getWeekAndDay(progStart, d, settings), tmpl = dayAt(dayIndex, days), ovr = overrides && overrides[dk];
     let list = [];
     if (ovr && ovr.exercises) list = ovr.exercises;
     else if (tmpl) { const ph = isRoutineMode(weekNum, phases, settings) ? makeRoutinePhase(phases) : phaseForWeek(weekNum, phases); list = resolveExercises(tmpl, phaseKey(ph)); }

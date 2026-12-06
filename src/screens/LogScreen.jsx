@@ -172,11 +172,11 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const startedToday = isStarted(key, sessions, draft), canMove = key >= toDateKey(today) && !startedToday && !finished;
   const canTrain = !plan.day && canMove && weekChoices(date, ctx, sessions, draft, rides).some(c => !c.rest && !c.blocked && c.key > key);
   const applyMove = async (res, msg) => {
-    const prev = { days, overrides }; setMoveUi(null);
-    await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days);
+    const prev = { days, overrides, settings }; setMoveUi(null);
+    await onSaveOverrides(res.overrides); if (res.days !== days) await onSaveDays(res.days); if (res.settings) await onSaveSettings(res.settings);
     setUndo({ msg, prev });
   };
-  const doUndo = async () => { const u = undo; if (!u) return; setUndo(null); await onSaveOverrides(u.prev.overrides); await onSaveDays(u.prev.days); };
+  const doUndo = async () => { const u = undo; if (!u) return; setUndo(null); await onSaveOverrides(u.prev.overrides); await onSaveDays(u.prev.days); await onSaveSettings(u.prev.settings); };
   React.useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 7000); return () => clearTimeout(t); }, [undo]);
   const lastWorkout = (() => { const ks = Object.keys(sessions).filter(k => k < key && sessions[k] && sessions[k].finished).sort(); const k = ks[ks.length - 1]; return k ? { key: k, session: sessions[k], sets: Object.values(sessions[k].exercises || {}).reduce((a, arr) => a + (arr || []).filter(isWorkSet).length, 0) } : null; })();
 
@@ -185,7 +185,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       <button aria-label="Previous week" disabled={toDateKey(stripMonday) <= startBound} onClick={() => setR(v => v - 7)} style={navBtn(toDateKey(stripMonday) <= startBound)}><Icon name="chevron-left" size={18} color={theme.text} /></button>
       <div style={{ textAlign: 'center', flex: 1 }}>
         <div data-testid="log-title" style={{ ...dispTitle, fontSize: 21, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
-        <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest'}</div>
+        <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{(settings.cycle ? 'Day ' + (plan.dayIndex + 1) + ' of ' + settings.cycle + ' · ' : '') + (plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest')}</div>
       </div>
       <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.text} /></button>
     </div>

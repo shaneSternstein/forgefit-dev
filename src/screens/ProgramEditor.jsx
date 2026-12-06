@@ -68,7 +68,7 @@ export function ProgramEditor({
       if (y[B]?.exercises) return y[B].exercises;
       let {
         weekNum: Hw
-      } = getWeekAndDay(D, parseDateKey(B));
+      } = getWeekAndDay(D, parseDateKey(B), n);
       return resolveExercises(j[U], phaseKey(phaseForWeek(Hw, lp)));
     },
     K = B => {

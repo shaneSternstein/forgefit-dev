@@ -85,11 +85,14 @@ export const resolveExercises = (e, t) => {
 
 export const phaseKey = e => `ph${e.id}`;
 
-export const getWeekAndDay = (e, t) => {
-    let l = Math.floor((t - e) / 864e5);
+// o (optional) = settings: o.cycle is the cycle length in days (default 7 = a normal week) and o.shifts = [{from:'YYYY-MM-DD', by:n}] pushes the cycle n days later from that date on.
+// dayIndex is the position in the program's days list (a weekday for a normal week, a cycle position otherwise).
+export const getWeekAndDay = (e, t, o) => {
+    let l = Math.round((t - e) / 864e5), L = (o && o.cycle) || 7, sh = 0;
+    if (o && o.shifts && o.shifts.length) { const k = toDateKey(t); o.shifts.forEach(s => { if (s.from <= k) sh += s.by; }); }
     return {
       weekNum: Math.floor(l / 7) + 1,
-      dayIndex: (l % 7 + 7) % 7
+      dayIndex: (((l - sh) % L) + L) % L
     };
   };
 
@@ -101,7 +104,7 @@ export const sinceOf = (settings, sessions, rides) => {
   [sessions, rides].forEach(o => Object.keys(o || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k < m) m = k; }));
   const d = parseDateKey(m), dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return toDateKey(d);
 };
-export const dayAt = (e, t) => e >= 0 && e <= 6 && !isRestEntry(t[e]) ? t[e] : null;
+export const dayAt = (e, t) => e >= 0 && e < t.length && !isRestEntry(t[e]) ? t[e] : null;
 
 export const loadFromStorage = async e => {
     try {

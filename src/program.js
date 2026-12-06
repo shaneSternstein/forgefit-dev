@@ -13,14 +13,14 @@ export const scopeLabels = routine => routine ? { phase: 'Every week', week: 'Th
 // One day of one week as the board shows it: what the program plans (override first, else the phase template), frozen once logged.
 export function dayCard(ctx, w, i) {
   const { settings, days, overrides, phases, sessions, rides } = ctx, date = addDays(weekStartOf(settings, w), i), key = toDateKey(date);
-  const base = days[i] || { type: 'rest', label: 'Rest' }, ph = phaseOfWeek(w, phases, settings), pk = phaseKey(ph);
+  const ti = getWeekAndDay(parseDateKey(settings.startDate), date, settings).dayIndex, base = days[ti] || { type: 'rest', label: 'Rest' }, ph = phaseOfWeek(w, phases, settings), pk = phaseKey(ph);
   const ovr = overrides && overrides[key], session = sessions && sessions[key], logged = !!(session && session.finished);
   const moved = !!(ovr && (ovr.rest || ovr.day));
   const shown = logged ? session : ovr && ovr.rest ? { label: 'Rest', type: 'rest' } : ovr && ovr.day ? ovr.day : (ovr && ovr.label ? ovr : base);
-  const rest = ovr && ovr.rest ? true : ovr && ovr.day ? false : (!days[i] || isRestEntry(days[i]));
+  const rest = ovr && ovr.rest ? true : ovr && ovr.day ? false : (!days[ti] || isRestEntry(days[ti]));
   const exercises = rest ? [] : (ovr && ovr.exercises ? ovr.exercises : resolveExercises(base, pk));
   const cardio = ovr && 'cardio' in ovr ? ovr.cardio : resolveCardio(base, pk);
-  return { i, name: DAY_NAMES[i], date, key, base, rest, logged, session, exercises, cardio, phase: ph, phaseKey: pk, hasOverride: !!(ovr && (ovr.exercises || 'cardio' in ovr)), moved,
+  return { i, ti, name: DAY_NAMES[i], date, key, base, rest, logged, session, exercises, cardio, phase: ph, phaseKey: pk, hasOverride: !!(ovr && (ovr.exercises || 'cardio' in ovr)), moved,
     label: rest ? 'Rest' : (shown.label || base.label), type: shown.type || base.type, color: shown.color || CATEGORY_COLORS[shown.type || base.type] || null, today: key === toDateKey(getToday()), rode: !!(rides && rides[key]) };
 }
 
@@ -56,7 +56,7 @@ export function applyDayEdit(snap, ctx, scope, card, edit) {
     ov[card.key] = cur; return { days, overrides: ov };
   }
   const keys = scopeKeys(scope, card, phases, routine), allKeys = Array.from(new Set([...phases.map(phaseKey), card.phaseKey]));
-  const nd = setTemplate(days, card.i, keys, allKeys, listChanged ? edit.list : null, edit.cardio, edit.cardioChanged);
+  const nd = setTemplate(days, card.ti ?? card.i, keys, allKeys, listChanged ? edit.list : null, edit.cardio, edit.cardioChanged);
   if (listChanged) delete cur.exercises;
   if (edit.cardioChanged) delete cur.cardio;
   if (Object.keys(cur).length) ov[card.key] = cur; else delete ov[card.key];

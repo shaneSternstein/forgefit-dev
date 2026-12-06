@@ -42,7 +42,7 @@ function occurrences(settings, days, overrides, phases, range, targets) {
   for (let d = new Date(Math.max(range.start, progStart)); d <= range.end; d = addDays(d, 1)) {
     const dk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     if (dk < settings.startDate) continue;
-    const { weekNum, dayIndex } = getWeekAndDay(progStart, d); if (!dayAt(dayIndex, days)) continue;
+    const { weekNum, dayIndex } = getWeekAndDay(progStart, d, settings); if (!dayAt(dayIndex, days)) continue;
     if (overrides && overrides[dk] && overrides[dk].exercises) continue;
     const p = isRoutineMode(weekNum, phases, settings) ? phases.length - 1 : phases.indexOf(phaseForWeek(weekNum, phases));
     if (!targets.includes(p)) continue;
@@ -74,7 +74,7 @@ export function recommend(opts) {
   const l1a = T => { let tot = 0; for (let i = 0; i < NG; i++) tot += T[i]; if (!tot) return 0; let s = 0; for (let i = 0; i < NG; i++) s += Math.abs(T[i] / tot * 100 - tgtA[i]); return s; };
   const cands = FULL_LIBRARY.filter(x => eq.has(x.equip) && suggestable(x)).map(x => { const pr = profileFor(x.id, index, x.name), type = dayTypeFor(x, pr); return type ? { x, type, gv: vecOf(groupVec(pr)), key: canon(x.name) } : null; }).filter(Boolean);
   const slots = [];
-  for (let d = 0; d < 7; d++) {
+  for (let d = 0; d < days.length; d++) {
     const day = days[d]; if (!day || !DAY_TYPES.includes(day.type)) continue;
     if (!targets.some(p => N[d + '|' + p])) continue;
     slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))), M: targets.reduce((a, p) => a + (N[d + '|' + p] || 0), 0) });

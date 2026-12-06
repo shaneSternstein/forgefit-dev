@@ -233,3 +233,10 @@ Progress is four segments: Overview, Strength, Cardio, History (`src/screens/Pro
 - Bug: New program / Run setup again set `startDate` to this week, and streaks, consistency and the "All" ranges only counted from `startDate`, so earlier history looked lost (data was never deleted).
 - Fix: `sinceOf(settings, sessions, rides)` in utils.js = Monday of the earliest of startDate, `settings.since`, first logged workout or ride. App passes a derived `view` settings (with `since`) to every screen; `startDate` still drives week numbers and phases. Days and weeks before `startDate` are judged by the current plan template carried backward (missed training days are missed), so weeks only count when they met the weekly requirement.
 - "Run setup again" now asks to confirm on Replace my program; New program confirm text updated. Tests in `tests/move.test.js` and `tests/wizard.e2e.py`.
+
+## Rolling cycles (v18.12)
+- A program can run on a cycle instead of a week: `settings.cycle` = length in days (absent = normal 7-day week), `days` has one entry per cycle position, `settings.shifts = [{from, by}]` pushes the cycle later from a date on. `getWeekAndDay(start, date, settings)` returns the cycle position as `dayIndex` (and now rounds the day count, so daylight saving no longer shifts dates before the start). `startDate` stays a Monday so week numbers, phases and the board still line up; Day 1 is today via a shift.
+- Wizard: Schedule (Fixed week / Rolling cycle), Rhythm (every other day, 2 on 1 off, 3 on 1 off) and 3 to 5 sessions; `cycleLayout(n, g)` and `RHYTHMS` in plan.js; `generatePlan` and `blankPlan` honour `a.sched`, `a.rhythm`. Saved snapshots keep `cycle` and `shifts`.
+- Move sheet on a cycle plan: This day only / Shift the cycle (`shiftCycle`) plus Skip this session (`skipSession`); Every week is hidden. Log subtitle shows "Day N of L".
+- `dayCard` returns `ti` (template index) alongside `i` (weekday); edits use `ti`. Not done: a Schedule editor to add or remove cycle days after setup (day edits and Move work; switch by running setup again).
+- Tests: `tests/cycle.test.js`, `tests/cycle.e2e.py`.

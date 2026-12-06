@@ -62,7 +62,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
   const cards = React.useMemo(() => grp && rows ? (trimming ? trim : suggest)({ settings, days, overrides, phases: dp, focus, range, targets: rg.targets, target: grp }) : [], [grp, trimming, settings, days, overrides, dp, sc, routine]);
   const addedNames = added.map(a => a.name);
   const fresh = cards.filter(c => !dismissed.includes(c.name) && !addedNames.includes(c.name)), shown = fresh.slice(0, count);
-  const trainDays = days.map((d, i) => ({ d, i })).filter(x => x.i < 7 && x.d && DAY_TYPES.includes(x.d.type));
+  const trainDays = days.map((d, i) => ({ d, i })).filter(x => x.d && DAY_TYPES.includes(x.d.type));
   const dayOf = c => dayFor[c.name] != null ? dayFor[c.name] : c.dayIdx;
   const add = c => {
     const idx = c.kind === 'add' ? dayOf(c) : c.dayIdx, lbl = days[idx] ? days[idx].label : c.dayLabel;

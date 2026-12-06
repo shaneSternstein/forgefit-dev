@@ -205,7 +205,7 @@ export const fmtClock = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' +
 // day: the program day merged with that date's override and, once logged, the saved label; null = rest day.
 export function dayPlan(date, ctx) {
   const { settings, days, overrides, phases, sessions } = ctx, key = toDateKey(date);
-  const { weekNum, dayIndex } = getWeekAndDay(parseDateKey(settings.startDate), date), base = dayAt(dayIndex, days);
+  const { weekNum, dayIndex } = getWeekAndDay(parseDateKey(settings.startDate), date, settings), base = dayAt(dayIndex, days);
   const routine = isRoutineMode(weekNum, phases, settings), phase = routine ? makeRoutinePhase(phases) : phaseForWeek(weekNum, phases);
   const ovr = overrides && overrides[key], saved = sessions && sessions[key];
   let day = ovr && ovr.rest ? null : ovr && ovr.day ? { ...(base || {}), ...ovr.day, ...ovr } : base && ovr ? { ...base, ...ovr } : base;

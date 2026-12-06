@@ -54,6 +54,13 @@ export const SPLITS = {
 };
 export const splitFor = (dayCount, key) => (SPLITS[dayCount] || SPLITS[4]).find(s => s.key === key) || (SPLITS[dayCount] || SPLITS[4])[0];
 const WEEKDAYS = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+// Rolling cycle: `n` sessions in groups of `g`, each group followed by one rest day (g = 1 is every other day). Returns { layout: positions of the sessions, len }.
+export const RHYTHMS = [[1, 'Every other day', 'Train, rest, train, rest'], [2, '2 on, 1 off', 'Two sessions in a row, then a rest day'], [3, '3 on, 1 off', 'Three sessions in a row, then a rest day']];
+export function cycleLayout(n, g) {
+  const layout = []; let pos = 0;
+  for (let k = 0; k < n; k++) { layout.push(pos); pos++; if ((k + 1) % g === 0 || k === n - 1) pos++; }
+  return { layout, len: pos };
+}
 const COUNT = { 45: 5, 60: 6, 75: 7 };
 
 const PH_NOTES = [['Learn the movements. Leave 2–3 reps in reserve.', 'Add a little weight or a rep where it felt easy.', 'Keep form clean as the weights climb.', 'A good week to check your numbers.'],
@@ -90,14 +97,17 @@ function pool(settings) {
 
 // "Build my own": the chosen number of training days (Day 1, Day 2, ...) with no exercises, as a weekly routine. Equipment and focus are kept.
 export function blankPlan(a) {
-  const dayCount = a.days || 4, layout = WEEKDAYS[dayCount] || WEEKDAYS[4], phases = makePhases('routine'), start = startOfWeek(getToday());
-  const days = Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? { id: 'own_' + k, label: 'Day ' + (k + 1), type: 'full', dayOfWeek: i + 1, exercises: [] } : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
-  return { days, phases, settings: { startDate: toDateKey(start), mode: 'routine', focus: applyPreset(a.focus || 'Balanced'), equipmentOff: equipmentOffFor(a.equip, a.custom) } };
+  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(5, a.days || 4)) : a.days || 4, cl = cyc ? cycleLayout(dayCount, a.rhythm || 1) : null, layout = cl ? cl.layout : WEEKDAYS[dayCount] || WEEKDAYS[4], phases = makePhases('routine'), start = startOfWeek(getToday());
+  const days = Array.from({ length: cl ? cl.len : 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? { id: 'own_' + k, label: 'Day ' + (k + 1), type: 'full', dayOfWeek: i + 1, exercises: [] } : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
+  const st = { startDate: toDateKey(start), mode: 'routine', focus: applyPreset(a.focus || 'Balanced'), equipmentOff: equipmentOffFor(a.equip, a.custom) };
+  if (cl) { st.cycle = cl.len; const off = Math.round((getToday() - start) / 864e5); if (off > 0) st.shifts = [{ from: st.startDate, by: off }]; days.forEach((d, i) => { d.dayName = d.type === 'rest' ? 'Day ' + (i + 1) : 'Day ' + (i + 1); }); }
+  return { days, phases, settings: st };
 }
 export function generatePlan(a) {
-  const dayCount = a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
+  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(5, a.days || 4)) : a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
+  const cl = cyc ? cycleLayout(dayCount, a.rhythm || 1) : null, CL = cl ? cl.len : 6, positions = Array.from({ length: CL }, (_, i) => i);
   const settings = { equipmentOff: equipmentOffFor(a.equip, a.custom), focus: applyPreset(a.focus || 'Balanced') };
-  const items = pool(settings), used = new Set(), layout = WEEKDAYS[dayCount] || WEEKDAYS[4];
+  const items = pool(settings), used = new Set(), layout = cl ? cl.layout : WEEKDAYS[dayCount] || WEEKDAYS[4];
   const pick = (slot, dayType, reuse, inDay, avoid) => {
     const ok = items.filter(it => it.g === slot.g && !(reuse ? inDay.has(canon(it.x.name)) : used.has(canon(it.x.name))) && (!slot.t || it.type === slot.t) && (it.type === 'any' || dayAccepts(dayType, it.type)));
     if (!ok.length) return null;
@@ -108,6 +118,9 @@ export function generatePlan(a) {
   const phases = makePhases(structure);
   const start = startOfWeek(getToday());
   const full = { startDate: toDateKey(start), mode: structure === 'routine' ? 'routine' : 'program', focus: settings.focus, equipmentOff: settings.equipmentOff };
+  if (cyc) { // Day 1 of the cycle is today; startDate stays the Monday so weeks line up
+    full.cycle = CL; const off = Math.round((getToday() - start) / 864e5); if (off > 0) full.shifts = [{ from: toDateKey(start), by: off }];
+  }
   const range = { start, end: addDays(start, phases[0].weeks * 7 - 1) };
   // strength goal: tiered reps. Main lifts 4–6 (set when seeded), other compounds 6–8, accessories 8–12.
   const repsFor = it => a.goal !== 'strength' ? it.x.reps : Object.values(it.cred).filter(v => v >= 0.15).length >= 2 ? '6–8' : '8–12';
@@ -124,7 +137,7 @@ export function generatePlan(a) {
     }
     return { id: sp.key + '_' + di, label: d.label, type: d.type, dayOfWeek: layout[di] + 1, exercises: list, _g: d.type === 'full' ? ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Quads', 'Hamstrings', 'Glutes', 'Calves'] : [...new Set(slots.map(x => x.g))], _slots: slots };
   });
-  const asDays = () => Array.from({ length: 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? dayList[k] : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
+  const asDays = () => positions.map(i => { const k = layout.indexOf(i); return k >= 0 ? (cyc ? { ...dayList[k], dayName: 'Day ' + (i + 1) } : dayList[k]) : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, ...(cyc ? { dayName: 'Day ' + (i + 1) } : {}), exercises: [] }; });
   // 2. fill toward each muscle's aim: the muscle furthest below its aim (as a share of the aim) gets the next exercise, on the day that has the least of it
   const done = new Set();
   for (let guard = 0; guard < dayCount * n + 10; guard++) {
@@ -158,7 +171,7 @@ export function generatePlan(a) {
   // 3. thin pools (small equipment lists): make sure every day has at least three exercises
   for (const d of dayList) {
     const inDay = () => new Set(d.exercises.map(e => canon(e.name)));
-    const rr = weeklyRows(full, [...dayList, ...[0, 1, 2, 3, 4, 5].filter(i => !layout.includes(i)).map(i => ({ id: 'r' + i, type: 'rest', exercises: [] }))].map((x, i) => ({ ...x, dayOfWeek: i + 1 })), {}, phases, full.focus, range) || [];
+    const rr = weeklyRows(full, [...dayList, ...positions.filter(i => !layout.includes(i)).map(i => ({ id: 'r' + i, type: 'rest', exercises: [] }))].map((x, i) => ({ ...x, dayOfWeek: i + 1 })), {}, phases, full.focus, range) || [];
     const ratio = g => { const r = rr.find(x => x.name === g); return r ? r.value / Math.max(1, r.aim[1]) : 0; };
     const tries = [...d._slots.map(x => ({ ...x, t: null, c: 0 })), ...['Core', 'Shoulders', 'Back', 'Chest', 'Triceps', 'Biceps', 'Glutes', 'Quads'].map(g => S(g, 0))].sort((p, q) => ratio(p.g) - ratio(q.g));
     for (const reuse of [false, true]) for (const slot of tries) {
@@ -185,7 +198,7 @@ export function generatePlan(a) {
   // cardio: sessions a week, on rest days first (spread out), then after lifting on the lightest days; activities rotate
   const per = Math.max(0, Math.min(7, Number(a.cardio) || 0)), acts = (a.cardioActs && a.cardioActs.length ? a.cardioActs : ['run']).filter(k => CARDIO_PICKS.some(c => c[0] === k));
   if (per && acts.length) {
-    if (outDays.length < 7) outDays = [...outDays, { id: 'rest_6', label: 'Rest', type: 'rest', dayOfWeek: 7, exercises: [] }];
+    if (!cyc && outDays.length < 7) outDays = [...outDays, { id: 'rest_6', label: 'Rest', type: 'rest', dayOfWeek: 7, exercises: [] }];
     const restIdx = outDays.map((d, i) => d.type === 'rest' ? i : -1).filter(i => i >= 0), trainIdx = outDays.map((d, i) => d.type === 'rest' ? -1 : i).filter(i => i >= 0);
     const spread = (arr, k) => k >= arr.length ? arr : Array.from({ length: k }, (_, j) => arr[Math.floor(j * arr.length / k)]);
     const lightest = [...trainIdx].sort((p, q) => listLen(null, p) - listLen(null, q));
