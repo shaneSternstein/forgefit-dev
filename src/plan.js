@@ -5,7 +5,7 @@ import { EQUIPMENT_TYPES } from './constants.js';
 import { profileFor, primaryGroup } from './balance.js';
 import { dayTypeFor, suggestable, applyRecActions, dayAccepts } from './recommend.js';
 import { weeklyRows, suggest, trim, STATUS, aimOf, exerciseGroups } from './bands.js';
-import { applyPreset, FOCUS_PRESETS } from './focus.js';
+import { applyPreset, FOCUS_PRESETS, dialOf } from './focus.js';
 import { enabledEquipment } from './library.js';
 import { startOfWeek, getToday, toDateKey, addDays, phaseKey } from './utils.js';
 
@@ -31,6 +31,8 @@ const SLOTS = {
   chest: [S('Chest', 1), S('Chest', 1), S('Chest'), S('Triceps'), S('Triceps'), S('Chest'), S('Triceps')],
   backbi: [S('Back', 1), S('Back', 1), S('Back'), S('Biceps'), S('Biceps'), S('Back'), S('Biceps')],
   shoulders: [S('Shoulders', 1, 'push'), S('Shoulders', 0, 'push'), S('Shoulders', 0, 'pull'), S('Shoulders'), S('Shoulders'), S('Core'), S('Shoulders')],
+  chestback: [S('Chest', 1), S('Back', 1), S('Chest', 1), S('Back', 1), S('Chest'), S('Back'), S('Back')],
+  sharms: [S('Shoulders', 1, 'push'), S('Shoulders', 0, 'push'), S('Shoulders', 0, 'pull'), S('Biceps', 1), S('Triceps', 1), S('Biceps'), S('Triceps')],
   arms: [S('Biceps', 1), S('Triceps', 1), S('Biceps'), S('Triceps'), S('Biceps'), S('Triceps'), S('Core')]
 };
 // split key -> [label, day type, slot list]
@@ -39,10 +41,16 @@ export const SPLITS = {
   3: [{ key: 'fb', name: 'Full body ×3', desc: 'Every muscle three times a week. Simple, good for beginners.', rec: 1, days: [D('Full body A', 'full'), D('Full body B', 'full'), D('Full body C', 'full')] },
     { key: 'ppl3', name: 'Push / Pull / Legs', desc: 'Once a week each. Fewer, longer sessions.', days: [D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs')] }],
   4: [{ key: 'ul', name: 'Upper / Lower ×2', desc: 'Each muscle twice a week with room to recover.', rec: 1, days: [D('Upper A', 'upper'), D('Lower A', 'lower'), D('Upper B', 'upper'), D('Lower B', 'lower')] },
-    { key: 'fb4', name: 'Full body ×4', desc: 'Shorter sessions, high frequency.', days: [D('Full body A', 'full'), D('Full body B', 'full'), D('Full body C', 'full'), D('Full body D', 'full')] }],
+    { key: 'fb4', name: 'Full body ×4', desc: 'Shorter sessions, high frequency.', days: [D('Full body A', 'full'), D('Full body B', 'full'), D('Full body C', 'full'), D('Full body D', 'full')] },
+    { key: 'ppla', name: 'Push / Pull / Legs / Arms', desc: 'Three big days plus a day for arms and shoulders.', days: [D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs'), D('Arms + shoulders', 'upper', 'sharms')] }],
   5: [{ key: 'ulppl', name: 'Upper / Lower / Push / Pull / Legs', desc: 'Hybrid that hits most muscles twice.', rec: 1, days: [D('Upper', 'upper'), D('Lower', 'lower'), D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs')] },
-    { key: 'bro', name: 'Body-part split', desc: 'One or two muscles a day.', days: [D('Chest + triceps', 'push', 'chest'), D('Back + biceps', 'pull', 'backbi'), D('Legs', 'legs'), D('Shoulders', 'upper', 'shoulders'), D('Arms', 'upper', 'arms')] }],
-  6: [{ key: 'ppl', name: 'Push / Pull / Legs ×2', desc: 'Each muscle twice a week. The classic.', rec: 1, days: [D('Push A', 'push'), D('Pull A', 'pull'), D('Legs A', 'legs'), D('Push B', 'push'), D('Pull B', 'pull'), D('Legs B', 'legs')] }]
+    { key: 'bro', name: 'Body-part split', desc: 'One or two muscles a day.', days: [D('Chest + triceps', 'push', 'chest'), D('Back + biceps', 'pull', 'backbi'), D('Legs', 'legs'), D('Shoulders', 'upper', 'shoulders'), D('Arms', 'upper', 'arms')] },
+    { key: 'pplul', name: 'Push / Pull / Legs / Upper / Lower', desc: 'Three focused days, then a full upper and lower.', days: [D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs'), D('Upper', 'upper'), D('Lower', 'lower')] }],
+  6: [{ key: 'ppl', name: 'Push / Pull / Legs ×2', desc: 'Each muscle twice a week. The classic.', rec: 1, days: [D('Push A', 'push'), D('Pull A', 'pull'), D('Legs A', 'legs'), D('Push B', 'push'), D('Pull B', 'pull'), D('Legs B', 'legs')] },
+    { key: 'ul3', name: 'Upper / Lower ×3', desc: 'Every muscle three times a week with moderate sessions.', days: [D('Upper A', 'upper'), D('Lower A', 'lower'), D('Upper B', 'upper'), D('Lower B', 'lower'), D('Upper C', 'upper'), D('Lower C', 'lower')] },
+    { key: 'arnold', name: 'Arnold split ×2', desc: 'Chest and back, shoulders and arms, then legs. Twice a week.', days: [D('Chest + back A', 'upper', 'chestback'), D('Shoulders + arms A', 'upper', 'sharms'), D('Legs A', 'legs'), D('Chest + back B', 'upper', 'chestback'), D('Shoulders + arms B', 'upper', 'sharms'), D('Legs B', 'legs')] },
+    { key: 'bro6', name: 'Body-part split', desc: 'One or two muscles a day, with legs twice.', days: [D('Chest + triceps', 'push', 'chest'), D('Back + biceps', 'pull', 'backbi'), D('Legs A', 'legs'), D('Shoulders', 'upper', 'shoulders'), D('Arms', 'upper', 'arms'), D('Legs B', 'legs')] },
+    { key: 'hybrid', name: 'Push / Pull / Legs / Upper / Lower / Arms', desc: 'The big three, a full upper and lower, then an arms and shoulders day.', days: [D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs'), D('Upper', 'upper'), D('Lower', 'lower'), D('Arms + shoulders', 'upper', 'sharms')] }]
 };
 export const splitFor = (dayCount, key) => (SPLITS[dayCount] || SPLITS[4]).find(s => s.key === key) || (SPLITS[dayCount] || SPLITS[4])[0];
 const WEEKDAYS = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
@@ -116,28 +124,28 @@ export function generatePlan(a) {
   for (let guard = 0; guard < dayCount * n + 10; guard++) {
     const rows = weeklyRows(full, asDays(), {}, phases, full.focus, range); if (!rows) break;
     // first bring every muscle up to the bottom of its aim, then toward the middle
-    const goal = i => rows.filter(r => !done.has(r.name)).map(r => ({ r, t: i ? (r.aim[0] + r.aim[1]) / 2 : r.aim[0], mid: (r.aim[0] + r.aim[1]) / 2 })).filter(o => o.r.value < o.t - (i ? 1.5 : 0.5)).sort((p, q) => p.r.value / p.t - q.r.value / q.t);
+    const goal = i => rows.filter(r => !done.has(r.name)).map(r => ({ r, t: i ? (dialOf(settings.focus, r.name) === 2 ? r.aim[1] : (r.aim[0] + r.aim[1]) / 2) : r.aim[0], mid: (r.aim[0] + r.aim[1]) / 2 })).filter(o => o.r.value < o.t - (i ? (dialOf(settings.focus, o.r.name) === 2 ? 0.5 : 1.5) : 0.5)).sort((p, q) => p.r.value / p.t - q.r.value / q.t);
     const lowPass = goal(0).length > 0, need = lowPass ? goal(0) : goal(1);
     if (!need.length) break;
     let placed = false;
     for (const { r, mid } of need) {
-      const days = dayList.filter(d => d.exercises.length < (lowPass ? n + 2 : n) && d._g.includes(r.name));
+      const days = dayList.filter(d => d.exercises.length < (lowPass ? n + 2 : dialOf(settings.focus, r.name) === 2 ? n + 1 : n) && d._g.includes(r.name));
       const cnt = d => d.exercises.filter(e => e._grp === r.name).length;
       days.sort((p, q) => cnt(p) - cnt(q) || p.exercises.length - q.exercises.length);
       for (const d of days) {
         const slot = S(r.name, !dayList.some(x => x.exercises.some(e => e._grp === r.name)));
         const avoid = rows.filter(o => o.name !== r.name && o.value >= o.aim[1] * 0.75).map(o => o.name), it = pick(slot, d.type, false, null, avoid) || pick(S(r.name, 0), d.type, false, null, avoid) || pick(S(r.name, 0), d.type, true, new Set(d.exercises.map(e => canon(e.name))));
         if (!it) continue; used.add(canon(it.x.name));
-        const gapNow = (lowPass ? r.aim[0] : mid) - r.value, e = entry(it, mid < 6 ? Math.max(2, Math.min(3, Math.round(gapNow))) : (gapNow >= 8 || slot.c) && a.goal !== 'general' ? 4 : 3); e._grp = r.name; d.exercises.push(e); placed = true; break;
+        const gapNow = (lowPass ? r.aim[0] : dialOf(settings.focus, r.name) === 2 ? r.aim[1] : mid) - r.value, e = entry(it, mid < 6 ? Math.max(2, Math.min(3, Math.round(gapNow))) : (gapNow >= 8 || slot.c) && a.goal !== 'general' ? 4 : 3); e._grp = r.name; d.exercises.push(e); placed = true; break;
       }
       if (placed) break; done.add(r.name);
     }
     if (!placed) break;
   }
   // 2b. days are full but a muscle is still short of its aim: add a set to its own exercises (up to four sets each)
-  for (let guard = 0; guard < 12; guard++) {
+  for (let guard = 0; guard < 20; guard++) {
     const rows = weeklyRows(full, asDays(), {}, phases, full.focus, range); if (!rows) break;
-    const short = rows.filter(r => r.value < r.aim[0] - 0.5).sort((p, q) => p.value / p.aim[0] - q.value / q.aim[0])[0]; if (!short) break;
+    const goalOf = r => dialOf(settings.focus, r.name) === 2 ? r.aim[1] - 1 : r.aim[0] - 0.5, short = rows.filter(r => r.value < goalOf(r)).sort((p, q) => p.value / goalOf(p) - q.value / goalOf(q))[0]; if (!short) break;
     const cand = dayList.flatMap(d => d.exercises).filter(e => e._grp === short.name && Number(e.sets) < 4).sort((p, q) => q._c - p._c)[0]; if (!cand) break;
     cand.sets = Number(cand.sets) + 1;
   }
@@ -164,13 +172,14 @@ export function generatePlan(a) {
   // trim: up to 4 sets off muscles that are well above their aim (never below 2 sets)
   for (let it = 0; it < 16; it++) {
     const rows = weeklyRows(full, outDays, {}, phases, full.focus, range); if (!rows) break;
-    const above = rows.filter(r => r.status === STATUS.above && r.gap > 0.5).sort((p, q) => q.gap - p.gap)[0]; if (!above) break;
+    const above = rows.filter(r => r.status === STATUS.above && r.gap > 0.25).sort((p, q) => q.gap - p.gap)[0]; if (!above) break;
     const card = trim({ ...base, days: outDays, target: above.name }).find(c => c.kind === 'sets' && c.newSets >= 2); if (!card) break;
     apply(card);
   }
   // cardio: sessions a week, on rest days first (spread out), then after lifting on the lightest days; activities rotate
-  const per = Math.max(0, Math.min(3, Number(a.cardio) || 0)), acts = (a.cardioActs && a.cardioActs.length ? a.cardioActs : ['run']).filter(k => CARDIO_PICKS.some(c => c[0] === k));
+  const per = Math.max(0, Math.min(7, Number(a.cardio) || 0)), acts = (a.cardioActs && a.cardioActs.length ? a.cardioActs : ['run']).filter(k => CARDIO_PICKS.some(c => c[0] === k));
   if (per && acts.length) {
+    if (outDays.length < 7) outDays = [...outDays, { id: 'rest_6', label: 'Rest', type: 'rest', dayOfWeek: 7, exercises: [] }];
     const restIdx = outDays.map((d, i) => d.type === 'rest' ? i : -1).filter(i => i >= 0), trainIdx = outDays.map((d, i) => d.type === 'rest' ? -1 : i).filter(i => i >= 0);
     const spread = (arr, k) => k >= arr.length ? arr : Array.from({ length: k }, (_, j) => arr[Math.floor(j * arr.length / k)]);
     const lightest = [...trainIdx].sort((p, q) => listLen(null, p) - listLen(null, q));
