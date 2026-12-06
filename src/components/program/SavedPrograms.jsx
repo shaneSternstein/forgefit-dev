@@ -8,8 +8,8 @@ import { summary } from '../../saved.js';
 import { resolveExercises, phaseKey, formatShortDate, getToday } from '../../utils.js';
 import { normalizeFocus } from '../../focus.js';
 
-const btn = (primary, extra) => ({ background: primary ? theme.text : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 10, padding: '10px 14px', color: primary ? theme.black : theme.text, fontSize: 13, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
-const field = { flex: 1, minWidth: 0, background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 9, padding: '10px 10px', fontSize: 14, color: theme.text, fontFamily: 'inherit', boxSizing: 'border-box' };
+const btn = (primary, extra) => ({ background: primary ? theme.text : theme.raised, border: 'none', borderRadius: 10, padding: '10px 14px', color: primary ? theme.black : theme.text, fontSize: 13, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
+const field = { flex: 1, minWidth: 0, background: theme.carbon, border: 'none', borderRadius: 9, padding: '10px 10px', fontSize: 14, color: theme.text, fontFamily: 'inherit', boxSizing: 'border-box' };
 const when = t => formatShortDate(new Date(t));
 const label = s => s.starred ? (s.name || 'My program') : (s.reason || 'Automatic copy');
 
@@ -31,17 +31,17 @@ export function SavedPrograms({ list, settings, onClose, onSaveCurrent, onStar, 
         <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{d.label}</div>
         <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.6 }}>{ex.map(x => x.name + ' ' + x.sets).join(' · ')}</div></div> : null; })}</div>
       <div style={{ fontSize: 11, color: theme.muted, margin: '8px 0 12px' }}>{'Focus: ' + normalizeFocus(snap.focus).preset}</div>
-      {mode === 'load' && <div data-testid="load-confirm" style={{ background: theme.steel, border: `1px solid ${theme.phase}66`, borderRadius: 10, padding: 12, marginBottom: 10 }}>
+      {mode === 'load' && <div data-testid="load-confirm" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: 12, marginBottom: 10 }}>
         <div style={{ fontSize: 13, color: theme.text, lineHeight: 1.5, marginBottom: 10 }}>{'Load this program from today on? Workouts you already logged stay as they are, and your current program is saved first.'}</div>
         <div style={{ display: 'flex', gap: 8 }}><button onClick={() => setMode(null)} style={btn(false, { flex: 1 })}>{'Cancel'}</button><button aria-label="Confirm load" onClick={() => { onLoad(snap); setMode(null); }} style={btn(true, { flex: 1 })}>{'Load'}</button></div></div>}
       {(mode === 'rename' || mode === 'star') && <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}><input aria-label="Program name" value={text} onChange={e => setText(e.target.value)} style={field} /><button aria-label="Save name" onClick={() => { mode === 'rename' ? onRename(snap.id, text) : onStar(snap.id, text); setMode(null); }} style={btn(true)}>{'Save'}</button></div>}
       {mode === 'delete' && <div style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: 12, marginBottom: 10 }}>
         <div style={{ fontSize: 13, color: theme.text, marginBottom: 10 }}>{'Delete this saved program?'}</div>
-        <div style={{ display: 'flex', gap: 8 }}><button onClick={() => setMode(null)} style={btn(false, { flex: 1 })}>{'Cancel'}</button><button aria-label="Confirm delete" onClick={() => { onDelete(snap.id); setMode(null); }} style={btn(false, { flex: 1, color: theme.push })}>{'Delete'}</button></div></div>}
+        <div style={{ display: 'flex', gap: 8 }}><button onClick={() => setMode(null)} style={btn(false, { flex: 1 })}>{'Cancel'}</button><button aria-label="Confirm delete" onClick={() => { onDelete(snap.id); setMode(null); }} style={btn(false, { flex: 1, color: theme.accent })}>{'Delete'}</button></div></div>}
       {!mode && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button onClick={() => setMode('load')} style={btn(true, { flex: 1 })}>{snap.starred ? 'Load' : 'Restore'}</button>
         {snap.starred ? <button onClick={() => { setText(snap.name); setMode('rename'); }} style={btn(false)}>{'Rename'}</button> : <button onClick={() => { setText('Program ' + when(snap.created)); setMode('star'); }} style={btn(false)}>{'Save as favorite'}</button>}
-        <button onClick={() => setMode('delete')} style={btn(false, { color: theme.push })}>{'Delete'}</button>
+        <button onClick={() => setMode('delete')} style={btn(false, { color: theme.accent })}>{'Delete'}</button>
       </div>}
     </Sheet>;
   }

@@ -35,7 +35,7 @@ export function ExerciseEditorModal({
       borderRadius: "20px 20px 0 0",
       padding: "24px 20px 44px",
       width: "100%",
-      border: `1px solid ${theme.border}`,
+      border: "none",
       maxHeight: "88vh",
       overflowY: "auto"
     }} onClick={E => E.stopPropagation()}>{<div style={{
@@ -55,7 +55,7 @@ export function ExerciseEditorModal({
     }}>{<Icon name={"x"} size={20} color={theme.muted} />}</button>}</div>}{<Label>{"Exercise Name"}</Label>}{<input value={n} onChange={E => i(E.target.value)} placeholder={"e.g. Flat Lever Bench Press"} style={{
       width: "100%",
       background: theme.steel,
-      border: `1px solid ${n ? theme.pull : theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       fontSize: 15,
@@ -85,7 +85,7 @@ export function ExerciseEditorModal({
     }}>{<div>{<Label>{"Sets"}</Label>}{<input type={"number"} inputMode={"numeric"} value={c} onChange={E => f(E.target.value)} min={1} max={10} style={{
       width: "100%",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "11px 12px",
       fontSize: 15,
@@ -95,7 +95,7 @@ export function ExerciseEditorModal({
     }} />}</div>}{<div>{<Label>{"Target Reps"}</Label>}{<input value={m} onChange={E => y(E.target.value)} placeholder={"e.g. 8\u201312"} style={{
       width: "100%",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "11px 12px",
       fontSize: 15,
@@ -105,7 +105,7 @@ export function ExerciseEditorModal({
     }} />}</div>}</div>}{<Label>{"Coaching Note (optional)"}</Label>}{<input value={b} onChange={E => p(E.target.value)} placeholder={"e.g. Keep elbows tight"} style={{
       width: "100%",
       background: theme.steel,
-      border: `1px solid ${theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       fontSize: 14,

@@ -16,12 +16,12 @@ export function BalanceDrill({ data, group, onBack }) {
     <div style={{ fontSize: 11, color: theme.sub, marginBottom: 12 }}>{Math.round(g.actShare)}{'% of logged training, '}{Math.round(g.planShare)}{'% of plan'}</div>
     {g.planVal === 0 && g.actVal === 0 ? <Card><div style={{ fontSize: 12, color: theme.muted }}>{'No planned or logged work for this group in this period.'}</div></Card> : <>
       <Card style={{ padding: '12px 14px' }}>
-        {radar ? <><Radar labels={rows.map(r => r.name)} max={max} series={[{ values: rows.map(r => r.planShare), color: theme.pull, dashed: true }, { values: rows.map(r => r.actShare), color: theme.pelo }]} /><Legend /></>
+        {radar ? <><Radar labels={rows.map(r => r.name)} max={max} series={[{ values: rows.map(r => r.planShare), color: theme.sub, dashed: true }, { values: rows.map(r => r.actShare), color: theme.text }]} /><Legend /></>
           : rows.map(r => <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0' }}>
             <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: theme.text }}>{r.name}</span>
             <div style={{ position: 'relative', height: 8, background: theme.border, borderRadius: 4, flex: 1.2 }}>
               <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: r.actShare + '%', background: theme.pelo, borderRadius: 4 }} />
-              <div style={{ position: 'absolute', top: -3, bottom: -3, left: r.planShare + '%', width: 2, background: theme.pull }} /></div>
+              <div style={{ position: 'absolute', top: -3, bottom: -3, left: r.planShare + '%', width: 2, background: theme.text }} /></div>
             <span style={{ width: 34, textAlign: 'right', fontSize: 12, fontFamily: theme.font, color: theme.text }}>{Math.round(r.actShare)}{'%'}</span></div>)}
         {!radar && rows.length === 1 && <div style={{ fontSize: 11, color: theme.muted, marginTop: 4 }}>{'One part only, so there is nothing to balance inside this group.'}</div>}
       </Card>
@@ -36,7 +36,7 @@ export function BalanceDrill({ data, group, onBack }) {
       <Label style={{ margin: '14px 0 6px' }}>{'Exercises that fed ' + g.name}</Label>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {g.actExercises.length ? g.actExercises.map((x, i) => <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: i < g.actExercises.length - 1 ? `1px solid ${theme.border}` : 'none' }}>
-          <div><div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{x.name}</div>{x.approx && <div style={{ fontSize: 9, color: theme.phase }}>{'approximate weights'}</div>}</div>
+          <div><div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{x.name}</div>{x.approx && <div style={{ fontSize: 9, color: theme.sub }}>{'approximate weights'}</div>}</div>
           <div style={{ textAlign: 'right', fontFamily: theme.font, fontSize: 11, color: theme.sub }}>{x.sets}{' sets'}<div style={{ fontSize: 10, color: theme.muted }}>{x.weighted.toFixed(1)}{' weighted'}</div></div>
         </div>) : <div style={{ padding: '12px 14px', fontSize: 12, color: theme.muted }}>{'No logged sets for this group in this period.'}</div>}
       </Card>

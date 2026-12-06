@@ -108,7 +108,7 @@ export function StrengthCard({
       fontFamily: theme.font,
       fontSize: 13,
       fontWeight: 700,
-      color: picked.total > 0 ? theme.push : theme.muted
+      color: picked.total > 0 ? theme.text : theme.muted
     }}>{Math.round(picked.total).toLocaleString()}{" "}{unit}{statusText ? " · " + statusText : ""}</span></> : <span style={{
       fontSize: 10,
       color: theme.muted
@@ -124,7 +124,7 @@ export function StrengthCard({
       hasVolume = b.total > 0,
       bh = hasVolume ? b.total / maxV * 72 : showStatus && b.status !== "future" && b.status !== "before" ? 3 : 0,
       by = 82 - bh,
-      fill = hasVolume ? theme.push : b.status === "missed" ? theme.muted : theme.border;
+      fill = hasVolume ? theme.text : b.status === "missed" ? theme.muted : theme.border;
     let baseOp = hasVolume ? 1 : b.status === "missed" ? 0.6 : 0.4,
       dim = selIdx !== null && selIdx !== i;
     return <g key={i} onClick={() => setSel(selIdx === i ? null : {

@@ -9,7 +9,7 @@ export const gapPts = d => (d > 0 ? '+' : '') + Math.round(d) + ' pts';
 
 export function Legend() {
   return <div style={{ display: 'flex', gap: 14, fontSize: 10, color: theme.muted, marginTop: 2 }}>
-    <span><span style={{ color: theme.pelo }}>{'\u25A0'}</span>{' Actual'}</span><span><span style={{ color: theme.pull }}>{'\u25A0'}</span>{' Plan'}</span></div>;
+    <span><span style={{ color: theme.text }}>{'\u25A0'}</span>{' Actual'}</span><span><span style={{ color: theme.sub }}>{'\u25A0'}</span>{' Plan'}</span></div>;
 }
 
 export function BalanceCard({ data, period, setPeriod, off, setOff, onOpen }) {
@@ -25,7 +25,7 @@ export function BalanceCard({ data, period, setPeriod, off, setOff, onOpen }) {
       {canNav && <button onClick={() => !atCurrent && setOff(off + 1)} disabled={atCurrent} style={{ background: 'none', border: 'none', cursor: atCurrent ? 'default' : 'pointer', padding: 2, display: 'flex', opacity: atCurrent ? 0.25 : 1 }}><Icon name={'chevron-right'} size={14} color={theme.muted} /></button>}
     </div>
     {data.empty ? <div style={{ fontSize: 12, color: theme.muted, padding: '16px 0 10px' }}>{'Nothing planned or logged in this period yet.'}</div> : <>
-      <Radar labels={g.map(x => x.name)} max={max} series={[{ values: g.map(x => x.planShare), color: theme.pull, dashed: true }, { values: g.map(x => x.actShare), color: theme.pelo }]} />
+      <Radar labels={g.map(x => x.name)} max={max} series={[{ values: g.map(x => x.planShare), color: theme.sub, dashed: true }, { values: g.map(x => x.actShare), color: theme.text }]} />
       <Legend />
       {data.completion !== null && <div style={{ fontSize: 11, color: theme.sub, margin: '8px 0 4px' }}>{'Plan completion so far: '}<span style={{ color: theme.text, fontFamily: theme.font, fontWeight: 700 }}>{pct(data.completion)}{'%'}</span></div>}
       <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', color: theme.muted, textTransform: 'uppercase', margin: '10px 0 2px' }}>{'Tap a group to see its parts'}</div>
@@ -34,7 +34,7 @@ export function BalanceCard({ data, period, setPeriod, off, setOff, onOpen }) {
           <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: theme.text }}>{x.name}</span>
           <div style={{ position: 'relative', height: 8, background: theme.border, borderRadius: 4, flex: 1.2 }}>
             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: Math.min(x.actShare * 4, 100) + '%', background: theme.pelo, borderRadius: 4 }} />
-            <div style={{ position: 'absolute', top: -3, bottom: -3, left: Math.min(x.planShare * 4, 100) + '%', width: 2, background: theme.pull }} />
+            <div style={{ position: 'absolute', top: -3, bottom: -3, left: Math.min(x.planShare * 4, 100) + '%', width: 2, background: theme.text }} />
           </div>
           <span style={{ width: 34, textAlign: 'right', fontSize: 12, fontFamily: theme.font, color: theme.text }}>{pct(x.actShare)}{'%'}</span>
           <span style={{ width: 52, textAlign: 'right', fontSize: 11, fontFamily: theme.font, color: flag ? theme.accent : theme.muted }}>{Math.round(d) === 0 ? 'on plan' : gapPts(d)}</span>

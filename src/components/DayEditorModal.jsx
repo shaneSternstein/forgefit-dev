@@ -31,7 +31,7 @@ export function DayEditorModal({
       borderRadius: "20px 20px 0 0",
       padding: "24px 20px 44px",
       width: "100%",
-      border: `1px solid ${theme.border}`,
+      border: "none",
       maxHeight: "80vh",
       overflowY: "auto"
     }} onClick={y => y.stopPropagation()}>{<div style={{
@@ -54,19 +54,19 @@ export function DayEditorModal({
       gap: 5,
       marginBottom: 14
     }}>{WEEKDAY_NAMES.map(y => <button key={y} onClick={() => f(y)} style={{
-      background: c === y ? a + "22" : theme.steel,
-      border: `1.5px solid ${c === y ? a : theme.border}`,
+      background: c === y ? theme.text : theme.steel,
+      border: "none",
       borderRadius: 7,
       padding: "7px 4px",
       cursor: "pointer",
-      color: c === y ? a : theme.sub,
+      color: c === y ? theme.black : theme.sub,
       fontSize: 10,
       fontFamily: "inherit",
       fontWeight: c === y ? 700 : 400
     }}>{y.slice(0, 3)}</button>)}</div>}{<Label>{"Session Label"}</Label>}{<input value={n} onChange={y => i(y.target.value)} placeholder={"e.g. Push A, Upper Body, Chest Day"} style={{
       width: "100%",
       background: theme.steel,
-      border: `1px solid ${n ? a : theme.border}`,
+      border: "none",
       borderRadius: 10,
       padding: "12px 14px",
       fontSize: 15,
@@ -88,8 +88,8 @@ export function DayEditorModal({
       outline: "none",
       boxShadow: a === y.value ? `0 0 0 1px ${y.value}` : ""
     }} />)}</div>}{<div style={{
-      background: a + "15",
-      border: `1px solid ${a}44`,
+      background: theme.steel,
+      border: "none",
       borderRadius: 10,
       padding: "10px 14px",
       marginBottom: 16,
