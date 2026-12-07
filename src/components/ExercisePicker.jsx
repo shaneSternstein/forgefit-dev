@@ -76,6 +76,7 @@ export function ExercisePicker({
   onSelect: t0,
   onCustom: l,
   onClose: n,
+  scope,
   settings,
   editFirst = true
 }) {
@@ -249,6 +250,6 @@ export function ExercisePicker({
       color: theme.muted,
       fontFamily: "inherit",
       fontSize: 13
-    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}{guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}{editing && <ExerciseEditorModal exercise={{ id: editing.id, name: editing.name, equip: editing.equip, sets: editing.sets, reps: editing.reps, note: editing.note || '', muscle: editing.muscle }} saveLabel="Add Exercise" onSave={e => { setEditing(null); t0({ ...editing, ...e }); }} onClose={() => setEditing(null)} />}</div>;
+    }}>{<Icon name={"plus"} size={16} color={theme.muted} />}{"Create custom exercise"}</button>}</div>}{guide && <GuideSheet ex={guide} z={500} onClose={() => setGuide(null)} />}{editing && <ExerciseEditorModal exercise={{ id: editing.id, name: editing.name, equip: editing.equip, sets: editing.sets, reps: editing.reps, note: editing.note || '', muscle: editing.muscle }} saveLabel="Add Exercise" scope={scope} onSave={(e, sc) => { setEditing(null); t0({ ...editing, ...e }, sc); }} onClose={() => setEditing(null)} />}</div>;
 }
 

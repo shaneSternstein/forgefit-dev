@@ -255,7 +255,7 @@ Program menu > Schedule opens ScheduleSheet (src/components/program/ScheduleShee
 - Program applies an automatic copy first (Saved programs) and shows an Undo toast.
 
 ## Log: where should this go?
-Adding or editing an exercise on Log, for a day that follows the plan, opens ScopeSheet (src/components/log/ScopeSheet.jsx): Every week (Routine) / This phase (Program) or Today only. Routine defaults to the plan, Program defaults to Today only. The plan choice goes through applyDayEdit('phase') and drops the date's one-day list. Swap and Remove keep their own Today / Program choice. Reorder stays today only. Days with no plan entry (rest days) save for today without asking. Test: tests/scope.e2e.py; other e2e tests call scope_today(pg) after Add Exercise / Save Changes on Log.
+Adding or editing an exercise on Log, for a day that follows the plan, shows a switch in the exercise editor itself (ExerciseEditorModal prop `scope`, testids scope-switch / scope-plan / scope-today): Every week (Routine) / This phase (Program) or Today only. The button reads e.g. "Add Exercise · Every week". Routine defaults to the plan, Program defaults to Today only. The plan choice goes through applyDayEdit('phase') and drops the date's one-day list (LogScreen commitList). ExercisePicker passes `scope` to its editor and hands the choice to onSelect(ex, scope). Swap and Remove keep their own Today / Program choice. Reorder stays today only. Days with no plan entry (rest days) get no switch and save for today. Test: tests/scope.e2e.py.
 
 ## Program menu (consolidated)
 Program header: star (testid saved-star, opens Saved programs, filled when the current days+phases match a favorite) and the ... menu.

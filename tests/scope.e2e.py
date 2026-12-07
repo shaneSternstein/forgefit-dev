@@ -19,18 +19,20 @@ def run(mode):
         pg.evaluate("s => { localStorage.clear(); Object.entries(s).forEach(([k,v]) => localStorage.setItem('forgefit:'+k, JSON.stringify(v))) }", seed); pg.reload(); pg.wait_for_timeout(600)
         st = lambda k: json.loads(pg.evaluate("k => localStorage.getItem('forgefit:'+k)", k) or 'null')
         names = lambda: json.dumps(st('program:days')[0]['exercises'])
-        def add(name):
-            pg.get_by_label('Add exercise').click(); pg.wait_for_timeout(300); pg.get_by_placeholder('Search exercises...').fill(name); pg.wait_for_timeout(300)
-            pg.get_by_text(name, exact=True).first.click(); pg.wait_for_timeout(300); pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(700)
-        add('Barbell Deadlift')
         T = pg.get_by_test_id
-        check(T('scope-sheet').count() == 1, mode + ': adding asks where it should go')
+        def open_editor(name):
+            pg.get_by_label('Add exercise').click(); pg.wait_for_timeout(300); pg.get_by_placeholder('Search exercises...').fill(name); pg.wait_for_timeout(300)
+            pg.get_by_text(name, exact=True).first.click(); pg.wait_for_timeout(400)
+        def save(): pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(700)
+        open_editor('Barbell Deadlift')
+        check(T('scope-switch').count() == 1, mode + ': the editor has the where-to-save switch')
         on = T('scope-plan').get_attribute('aria-pressed') == 'true'
         check(on == (mode == 'routine'), mode + ': ' + ('Every week' if mode == 'routine' else 'Today only') + ' is the default')
-        T('scope-plan').click(); T('scope-apply').click(); pg.wait_for_timeout(500)
+        T('scope-plan').click(); check('every week' in pg.get_by_role('button', name='Add Exercise').last.inner_text().lower() or 'this phase' in pg.get_by_role('button', name='Add Exercise').last.inner_text().lower(), mode + ': the button says where it goes')
+        save()
         check('Barbell Deadlift' in names() and not (st('program:overrides') or {}), mode + ': saved in the plan, no one-day list')
         check(pg.get_by_test_id('ex-fe_Barbell_Deadlift').count() == 1, mode + ': it shows on today')
-        add('Barbell Squat'); T('scope-today').click(); T('scope-apply').click(); pg.wait_for_timeout(500)
+        open_editor('Barbell Squat'); T('scope-today').click(); save()
         ov = st('program:overrides') or {}
         check('Barbell Squat' not in names() and any('Barbell Squat' in json.dumps(v) for v in ov.values()), mode + ': Today only keeps it out of the plan')
         check(not errs, mode + ': no page errors ' + str(errs)); b.close()

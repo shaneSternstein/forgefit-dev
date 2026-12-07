@@ -13,9 +13,11 @@ export function ExerciseEditorModal({
   exercise: e,
   onSave: t,
   onClose: l,
-  saveLabel
+  saveLabel,
+  scope
 }) {
-  let [n, i] = (0, React.useState)(e?.name || ""),
+  let [sc, setSc] = (0, React.useState)(scope ? scope.def : null),
+    [n, i] = (0, React.useState)(e?.name || ""),
     [a, o] = (0, React.useState)(e?.equip || "Levergym"),
     [c, f] = (0, React.useState)(e?.sets || 3),
     [m, y] = (0, React.useState)(e?.reps || "8\u201312"),
@@ -32,7 +34,7 @@ export function ExerciseEditorModal({
         sets: Number(c),
         reps: m,
         note: b
-      });
+      }, sc);
     };
   return <div style={{
       position: "fixed",
@@ -123,6 +125,6 @@ export function ExerciseEditorModal({
       color: theme.text,
       marginBottom: 20,
       boxSizing: "border-box"
-    }} />}{<PrimaryButton onClick={h} disabled={!n.trim()}>{saveLabel || (e?.id ? "Save Changes" : "Add Exercise")}</PrimaryButton>}</div>}{guide && <GuideSheet ex={{ id: e.id, name: n || e.name }} z={600} onClose={() => setGuide(false)} />}</div>;
+    }} />}{scope && <div data-testid="scope-switch" style={{ marginBottom: 14 }}><div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>{[['plan', scope.routine ? 'Every week' : 'This phase'], ['today', 'Today only']].map(([k, l]) => <button key={k} data-testid={'scope-' + k} aria-pressed={sc === k} onClick={() => setSc(k)} style={{ flex: 1, height: 38, borderRadius: 8, border: 'none', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', cursor: 'pointer', background: sc === k ? theme.text : theme.steel, color: sc === k ? theme.black : theme.text }}>{l}</button>)}</div><div style={{ fontSize: 11.5, color: theme.sub, lineHeight: 1.45 }}>{sc === 'plan' ? (scope.routine ? 'Saved in your routine, so this day has it every week. Balance counts it.' : 'Saved in this phase, so this day has it every week of the phase.') : 'Only this date changes. Your plan and Balance stay as they are.'}</div></div>}{<PrimaryButton onClick={h} disabled={!n.trim()}>{(saveLabel || (e?.id ? "Save Changes" : "Add Exercise")) + (scope ? ' \u00b7 ' + (sc === 'plan' ? (scope.routine ? 'Every week' : 'This phase') : 'Today only') : '')}</PrimaryButton>}</div>}{guide && <GuideSheet ex={{ id: e.id, name: n || e.name }} z={600} onClose={() => setGuide(false)} />}</div>;
 }
 

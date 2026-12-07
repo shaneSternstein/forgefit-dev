@@ -16,7 +16,6 @@ import { RestDay } from '../components/log/RestDay.jsx';
 import { Sheet } from '../components/log/Sheet.jsx';
 import { GuideSheet } from '../components/log/GuideSheet.jsx';
 import { MoveSheet } from '../components/log/MoveSheet.jsx';
-import { ScopeSheet } from '../components/log/ScopeSheet.jsx';
 import { applyDayEdit } from '../program.js';
 import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
@@ -132,17 +131,15 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     setSheet(null); setOpen(nx.id);
   };
   const doMove = (x, d) => { const nl = list.slice(), i = nl.findIndex(e => e.id === x.id), j = i + d; if (j < 0 || j >= nl.length) return; [nl[i], nl[j]] = [nl[j], nl[i]]; saveTodayList(nl); };
-  // Adding or editing on a day that follows the plan asks whether it is for today only or for the plan (Routine: every week, Program: this phase).
-  const [pend, setPend] = React.useState(null);
-  const askScope = (nl, what, openId) => { if (!plan.base) { saveTodayList(nl); if (openId) setOpen(openId); return; } setPend({ nl, what, openId }); };
-  const applyScope = scope => {
-    const p = pend; setPend(null); if (!p) return;
-    if (scope === 'today') saveTodayList(p.nl);
-    else { const card = { key, phaseKey: phaseKey(plan.phase), ti: plan.dayIndex, i: plan.dayIndex }, r = applyDayEdit({ days, overrides }, { settings, days, overrides, phases, routine: plan.routine }, 'phase', card, { list: p.nl }); onSaveDays(r.days); onSaveOverrides(r.overrides); }
-    if (p.openId) setOpen(p.openId);
+  // Adding or editing on a day that follows the plan: the editor has an Every week / This phase or Today only switch. Days with no plan entry save for today.
+  const scopeOpt = plan.base ? { routine: plan.routine, def: plan.routine ? 'plan' : 'today' } : null;
+  const commitList = (nl, sc, openId) => {
+    if (sc === 'plan' && plan.base) { const card = { key, phaseKey: phaseKey(plan.phase), ti: plan.dayIndex, i: plan.dayIndex }, r = applyDayEdit({ days, overrides }, { settings, days, overrides, phases, routine: plan.routine }, 'phase', card, { list: nl }); onSaveDays(r.days); onSaveOverrides(r.overrides); }
+    else saveTodayList(nl);
+    if (openId) setOpen(openId);
   };
-  const doAdd = ex => { setPicker(false); setCustom(false); if (list.some(e => e.id === ex.id)) return setOpen(ex.id); askScope([...list, ex], 'Add ' + ex.name, ex.id); };
-  const pickLibrary = b => doAdd({ id: b.id, name: b.name, equip: b.equip, sets: b.sets, reps: b.reps, note: b.note || '', muscle: b.muscle });
+  const doAdd = (ex, sc) => { setPicker(false); setCustom(false); if (list.some(e => e.id === ex.id)) return setOpen(ex.id); commitList([...list, ex], sc, ex.id); };
+  const pickLibrary = (b, sc) => doAdd({ id: b.id, name: b.name, equip: b.equip, sets: b.sets, reps: b.reps, note: b.note || '', muscle: b.muscle }, sc);
   const saveNote = (id, t) => { const n = { ...notes }; t ? n[id] = t : delete n[id]; onSaveNotes(n); setSheet(null); };
   const saveJump = (x, n, scope) => {
     const ex = { ...(settings.exJump || {}) };
@@ -312,18 +309,17 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       if (sheet.t === 'jump') { const l = lastOf[x.id], lw = l ? Math.max(...l.sets.map(s => parseFloat(s.weight) || 0)) : 0; return <JumpSheet ex={x} unit={unit} current={jumpOf(x.id)} isOverride={!!(settings.exJump && settings.exJump[x.id])} defaultJump={defaultJump(unit)} last={lw} onClose={() => setSheet(null)} onSave={(n, scope) => saveJump(x, n, scope)} />; }
       if (sheet.t === 'setall') { const ws = (exSets[x.id] || []), idx = ws.findIndex(t => !t.warm && !t.done), cnt = ws.filter(t => !t.warm && !t.done).length; return <SetAllSheet ex={x} unit={unit} count={cnt} initial={idx >= 0 ? (ws[idx].weight || (ghosts[x.id][idx] || {}).weight || '') : ''} onClose={() => setSheet(null)} onApply={w => applyAll(x, w)} />; }
       if (sheet.t === 'remove') return <RemoveSheet ex={x} mode={sheet.mode} logged={workSets(exSets[x.id]).length} onClose={() => setSheet(null)} onConfirm={() => doRemove(x, sheet.mode)} />;
-      if (sheet.t === 'edit') return <ExerciseEditorModal exercise={x} saveLabel="Save Changes" onSave={e => { askScope(list.map(l => l.id === x.id ? { ...l, name: e.name, equip: e.equip, sets: e.sets, reps: e.reps, note: e.note } : l), 'Save changes to ' + x.name); setSheet(null); }} onClose={() => setSheet(null)} />;
+      if (sheet.t === 'edit') return <ExerciseEditorModal exercise={x} saveLabel="Save Changes" scope={scopeOpt} onSave={(e, sc) => { commitList(list.map(l => l.id === x.id ? { ...l, name: e.name, equip: e.equip, sets: e.sets, reps: e.reps, note: e.note } : l), sc); setSheet(null); }} onClose={() => setSheet(null)} />;
       if (sheet.t === 'guide') return <GuideSheet ex={x} onClose={() => setSheet(null)} />;
       if (sheet.t === 'note') return <NoteSheet ex={x} value={notes[x.id]} onClose={() => setSheet(null)} onSave={t => saveNote(x.id, t)} />;
       return null; })()}
     {setMenuFor && (() => { const x = list.find(e => e.id === setMenuFor.id), s = x && (exSets[x.id] || [])[setMenuFor.i]; if (!s) return null; const lbl = s.warm ? 'W' : String((exSets[x.id] || []).slice(0, setMenuFor.i + 1).filter(t => !t.warm).length);
       return <SetMenu label={lbl} warm={!!s.warm} canWarm={exerciseKind(x) === 'loaded'} onClose={() => setSetMenuFor(null)} onToggleWarm={() => editSet(x.id, setMenuFor.i, { warm: !s.warm })} onDelete={() => delSet(x, setMenuFor.i)} />; })()}
-    {pend && <ScopeSheet what={pend.what} routine={plan.routine} onApply={applyScope} onClose={() => setPend(null)} />}
     {moveUi && <MoveSheet mode={moveUi} date={date} ctx={ctx} sessions={sessions} draft={draft} rides={rides} onApply={applyMove} onClose={() => setMoveUi(null)} />}
     {undo && <div data-testid="move-toast" style={{ position: 'fixed', left: 12, right: 12, bottom: `calc(${dockBottom} + 14px)`, zIndex: 250, background: '#1F1F22', borderRadius: 10, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 13, color: theme.text, boxShadow: '0 6px 22px rgba(0,0,0,0.5)' }}><span>{undo.msg}</span><button data-testid="move-undo" onClick={doUndo} style={{ background: 'none', border: 'none', color: theme.text, fontFamily: 'inherit', fontSize: 11, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', cursor: 'pointer', padding: 6 }}>{'Undo'}</button></div>}
     {restOpen && <RestSheet presets={[60, 90, 120, 180, 240, 300]} onClose={() => setRestOpen(false)} onStart={n => { setRestOpen(false); startRest(n, null); }} />}
-    {picker && <ExercisePicker settings={settings} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
-    {custom && <ExerciseEditorModal exercise={null} onSave={e => doAdd({ ...e, id: 'custom_' + Date.now() })} onClose={() => setCustom(false)} />}
+    {picker && <ExercisePicker settings={settings} scope={scopeOpt} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
+    {custom && <ExerciseEditorModal exercise={null} scope={scopeOpt} onSave={(e, sc) => doAdd({ ...e, id: 'custom_' + Date.now() }, sc)} onClose={() => setCustom(false)} />}
     {cardio && <CardioSheet unit={unit} planned={plan.cardio} existing={ride} onClose={() => setCardio(false)} onSave={v => { onSaveRide(key, v); setCardio(false); }} />}
     {recap && saved !== undefined && (() => { const s = sessions[key] || { label: plan.day ? plan.day.label : '' }, l = s.list || list, ex = s.exercises || exSets; return <RecapSheet streak={<StreakBlock cons={cons} ms={milestones({ settings, days, overrides, phases, sessions, rides }, cons)} />} session={s} stats={recapStats(l, ex, sessions, key, s)} next={nextTime(l, ex, jumpOf)} covered={coveredFor(l, ex)} unit={unit} onView={() => { setRecap(false); setPage(key); }} onDone={() => setRecap(false)} />; })()}
     {pageSess && <WorkoutPage dateKey={page} session={pageSess} list={pageList} stats={recapStats(pageList, pageSess.exercises || {}, sessions, page, pageSess)} next={nextTime(pageList, pageSess.exercises || {}, jumpOf)} covered={coveredFor(pageList, pageSess.exercises || {})} unit={unit} notes={notes} onBack={() => setPage(null)} />}

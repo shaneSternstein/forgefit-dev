@@ -4,9 +4,6 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 today = datetime.date.today(); mon = today - datetime.timedelta(days=today.weekday())
 fails = 0
-def scope_today(pg):
-    try: pg.get_by_test_id('scope-today').click(timeout=2000); pg.get_by_test_id('scope-apply').click(); pg.wait_for_timeout(300)
-    except Exception: pass
 def check(c, m):
     global fails
     print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
@@ -86,7 +83,7 @@ with sync_playwright() as p:
     on = lambda n: pg.get_by_role('button', name='\u2713 ' + n, exact=True).count() == 1
     check(on('Bodyweight') and on('Dumbbells') and not on('Barbell') and not on('Levergym'), 'v12 equipment list keeps the old on/off choices')
     check(on('Kettlebells') and on('Bands') and on('Smith machine') and on('Pull-up bar'), 'the 4 new equipment types default to on')
-    pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(300); scope_today(pg)
+    pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(300)
     st = pg.evaluate("() => JSON.parse(localStorage.getItem('forgefit:settings:user'))")
     check('equipment' not in st and set(st['equipmentOff']) == {'Levergym', 'Barbell', 'Cable', 'Machine', 'Other'}, 'saving converts to equipmentOff')
     b.close()
