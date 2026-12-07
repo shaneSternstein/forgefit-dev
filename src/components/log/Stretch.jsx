@@ -47,7 +47,7 @@ export function StretchCard({ kind, groups, settings, st, open, onToggle, onPatc
     </div>}
     {how && <GuideSheet ex={{ id: 'fe_' + how.id, name: how.n }} onClose={() => setHow(null)} />}
     {adding && <Sheet title={'Add to ' + NAME[kind].toLowerCase()} onClose={() => setAdding(false)} full showClose>
-      {(() => { const have = new Set(items.map(x => x.id)), pool = [...new Map([...groups.flatMap(g => candidates(kind, cfg, g)), ...candidates(kind, cfg)].map(x => [x.id, x])).values()].filter(x => !have.has(x.id));
+      {(() => { const have = new Set(items.map(x => x.id)), pool = [...new Map([...groups.flatMap(g => candidates(kind, cfg, typeof g === 'string' ? g : g.name)), ...candidates(kind, cfg)].map(x => [x.id, x])).values()].filter(x => !have.has(x.id));
         return pool.length ? pool.slice(0, 40).map(x => <MenuRow key={x.id} title={x.n} sub={x.g.join(', ') + ' · ' + doseText(x, kind, cfg)} right={<span style={{ fontSize: 18, color: theme.sub }}>{'+'}</span>} onClick={() => { onPatch(y => ({ ...y, add: [...(y.add || []), x.id] })); setAdding(false); }} />) : <div style={{ fontSize: 13, color: theme.sub }}>{'Everything is already on the list.'}</div>; })()}
     </Sheet>}
   </div>;
@@ -72,6 +72,7 @@ export function StretchSettingsSheet({ settings, onSave, onClose, z }) {
   </Sheet>;
 }
 
+const Photo = ({ id, i }) => { const [src, setSrc] = React.useState(imageUrl(id, i)), [bad, setBad] = React.useState(false); if (bad) return null; return <img alt="" src={src} onError={() => src.includes('jsdelivr') ? setSrc(imageUrl(id, i, true)) : setBad(true)} style={{ flex: 1, minWidth: 0, width: '50%', maxHeight: '22vh', objectFit: 'cover', borderRadius: 10, background: theme.steel }} />; };
 const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 // Guided player. Counts each step down; one-sided holds do Left, a short "switch" countdown, then Right.
 export function StretchPlayer({ kind, items, settings, onDone, onClose }) {
@@ -97,6 +98,7 @@ export function StretchPlayer({ kind, items, settings, onDone, onClose }) {
   return <div role="dialog" aria-label={NAME[kind] + ' player'} data-testid="stretch-player" style={{ position: 'fixed', inset: 0, zIndex: 700, background: theme.black, display: 'flex', flexDirection: 'column', padding: '16px 20px calc(20px + env(safe-area-inset-bottom, 0px))', fontFamily: theme.font }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <StretchIcon kind={kind} size={22} /><span style={{ ...mono, flex: 1, color: theme.sub }}>{NAME[kind] + (fin ? '' : ' · ' + (step.idx + 1) + ' of ' + items.length)}</span>
+      {!fin && <button aria-label="How to" data-testid="player-how" onClick={() => setHow(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, height: 34, padding: '0 12px', color: theme.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>}
       <button aria-label="Close player" data-testid="player-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={theme.text} /></button>
     </div>
     {fin ? <div data-testid="player-done" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }}>
@@ -104,14 +106,14 @@ export function StretchPlayer({ kind, items, settings, onDone, onClose }) {
       <button onClick={onClose} style={{ background: theme.btn, border: 'none', borderRadius: 10, padding: '14px 36px', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Close'}</button></div>
     : <>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, minHeight: 0 }}>
-        {!bad && <img alt="" src={imageUrl(item.id, 0)} onError={() => setBad(true)} style={{ width: '100%', maxWidth: 260, maxHeight: '26vh', objectFit: 'cover', borderRadius: 12, background: theme.steel }} />}
+        <div data-testid="player-photos" style={{ display: 'flex', gap: 8, width: '100%', maxWidth: 340 }}>{[0, 1].map(n => <Photo key={item.id + n} id={item.id} i={n} />)}</div>
         <div style={{ ...dispTitle, fontSize: 26, textAlign: 'center', color: theme.text, lineHeight: 1.1 }}>{item.n}</div>
         <div style={{ position: 'relative', width: 208, height: 208 }}>
           <svg width="208" height="208" viewBox="0 0 208 208" style={{ transform: 'rotate(-90deg)' }}><defs><linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">{ramp.map((c, k) => <stop key={k} offset={k / 2} stopColor={c} />)}</linearGradient></defs>
             <circle cx="104" cy="104" r={R} fill="none" stroke={theme.steel} strokeWidth="10" /><circle cx="104" cy="104" r={R} fill="none" stroke={phase === 'switch' ? theme.sub : 'url(#' + gid + ')'} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg>
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <div data-testid="player-time" style={{ ...disp, fontSize: 56, color: theme.text, lineHeight: 1 }}>{clock(Math.max(0, left))}</div>
-            <div data-testid="player-side" style={{ ...mono, marginTop: 6, color: phase === 'switch' ? theme.warn : theme.sub, fontSize: 11 }}>{phase === 'switch' ? 'Switch to ' + (next ? next.side.toLowerCase() : '') : step.side ? step.side + ' side' : kind === 'w' ? 'Keep moving' : 'Hold'}</div>
+            <div data-testid="player-side" style={{ ...mono, marginTop: 6, color: phase === 'switch' ? theme.warn : theme.sub, fontSize: 11 }}>{phase === 'switch' ? 'Switch to ' + (next ? next.side.toLowerCase() : '') : step.side ? (step.dir ? step.side : step.side + ' side') : kind === 'w' ? 'Keep moving' : 'Hold'}</div>
           </div></div>
         <div style={{ fontSize: 12, color: theme.sub, height: 16 }}>{waiting ? 'Time is up. Tap Next when you are ready.' : (phase === 'switch' ? '' : next ? 'Next: ' + items[next.idx].n + (next.side && next.idx !== step.idx ? ' · ' + next.side : '') : 'Last one')}</div>
       </div>
@@ -119,7 +121,6 @@ export function StretchPlayer({ kind, items, settings, onDone, onClose }) {
         <button data-testid="player-back" aria-label="Back" onClick={() => go(i - 1)} disabled={i === 0} style={{ ...pb, opacity: i === 0 ? 0.35 : 1 }}>{'Back'}</button>
         <button data-testid="player-pause" onClick={() => setPaused(p => !p)} style={{ ...pb, flex: 1.4, background: theme.btn, color: '#fff' }}>{paused ? 'Resume' : 'Pause'}</button>
         <button data-testid="player-next" aria-label="Next" onClick={advance} style={pb}>{'Next'}</button>
-        <button aria-label="How to" data-testid="player-how" onClick={() => setHow(true)} style={{ ...pb, flex: 0, width: 46, padding: 0 }}>{'?'}</button>
       </div>
       <div style={{ textAlign: 'center', fontSize: 10.5, color: theme.muted, marginTop: 10 }}>{'Screen stays on while this is open'}</div>
     </>}

@@ -184,7 +184,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const ride = rides[key];
   const plan0 = dt => { try { const p = dayPlan(dt, ctx); return p.day ? p.color : null; } catch (e) { return null; } };
   const stripMonday = startOfWeek(date), color = plan.color || theme.sub;
-  const scfg = stretchCfg(settings), dayGroups = plan.day && list.length ? ffDayMuscles(list, {}, days, overrides).groups.map(g => g.name) : [];
+  const scfg = stretchCfg(settings), dayGroups = plan.day && list.length ? ffDayMuscles(list, {}, days, overrides).groups.map(g => ({ name: g.name, w: g.planned || g.planVal || 0 })) : [];
   const stOf = k => (dr.stretch || {})[k] || {}, patchSt = (k, fn) => patch(d => ({ ...d, stretch: { ...(d.stretch || {}), [k]: fn((d.stretch || {})[k] || {}) } }));
   const showSt = k => !!plan.day && list.length > 0 && (k === 'w' ? scfg.warm : scfg.cool) && (r >= 0 || Object.keys(stOf(k)).length > 0) && (k === 'c' || !locked || Object.keys(stOf(k).done || {}).length > 0);
   const stCard = k => <StretchCard kind={k} groups={dayGroups} settings={settings} st={stOf(k)} open={!!stOpen[k]} locked={locked && k === 'w'} onToggle={() => setStOpen(o => ({ ...o, [k]: !o[k] }))} onPatch={fn => patchSt(k, fn)} onPlay={() => setPlayer(k)} onSettings={() => setStSet(true)} />;

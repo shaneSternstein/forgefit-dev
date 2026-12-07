@@ -29,8 +29,24 @@ const tri = M.stretchById('Triceps_Stretch');
 ok(tri && tri.side && M.doseText(tri, 'c', cfg) === '30 s each side', 'triceps stretch holds each side: ' + (tri && M.doseText(tri, 'c', cfg)));
 const st = M.stepsOf([tri, M.stretchById('Elbows_Back')], 'c', cfg);
 ok(st.length === 3 && st[0].side === 'Left' && st[1].side === 'Right' && st[1].idx === 0 && st[2].side === null && st[2].idx === 1, 'steps: left then right for one-sided, one step otherwise');
-ok(M.stepsOf([M.stretchById('Arm_Circles')], 'w', { ...cfg, dynSecs: 45 })[0].secs === 45, 'dynamic time follows the setting');
+ok(M.stepsOf([M.stretchById('Windmills')], 'w', { ...cfg, dynSecs: 45 })[0].secs === 45, 'dynamic time follows the setting');
 ok(M.stepsOf([tri], 'c', { ...cfg, holdSecs: 60 }).every(s => s.secs === 60), 'hold time is per side');
 ok(M.minutesOf(c, 'c', cfg) >= 2, 'minutes estimate: ' + M.minutesOf(c, 'c', cfg));
+
+// slots follow the day's load; a muscle's own stretches come before ones it only shares
+const pull = [{ name: 'Back', w: 50 }, { name: 'Biceps', w: 25 }, { name: 'Shoulders', w: 25 }];
+ok(JSON.stringify(M.slotsFor(pull, 4).map(g => [g.name, g.n])) === '[["Back",2],["Biceps",1],["Shoulders",1]]', 'pull day: back gets two of four slots');
+ok(M.slotsFor([{ name: 'Back', w: 90 }, { name: 'Core', w: 10 }], 4).map(g => g.name).join() === 'Back', 'a tiny share gets no slot');
+ok(M.slotsFor([{ name: 'A', w: 60 }, { name: 'B', w: 20 }, { name: 'C', w: 20 }], 3).every(g => g.n >= 1), 'every big muscle keeps at least one slot');
+const pw = M.pickStretches(pull, 'w', cfg), pc = M.pickStretches(pull, 'c', cfg);
+ok(pw.filter(x => x.g[0] === 'Back').length === 2 && pw[0].g[0] === 'Back', 'pull warm-up: two real back moves, not a shoulder move filling the back slot: ' + names(pw));
+ok(pc.filter(x => x.g[0] === 'Back').length === 2, 'pull cool-down: two back stretches: ' + names(pc));
+ok(M.pickStretches(pull, 'w', cfg).length === 4 && M.pickStretches([{ name: 'Back', w: 100 }], 'c', cfg, 6).length === 6, 'counts are kept with weights');
+// forward and back
+const ac = M.stretchById('Arm_Circles'), el = M.stretchById('Elbow_Circles');
+ok(M.hasDir(ac) && M.hasDir(el) && !M.hasDir(M.stretchById('Windmills')), 'circles go both ways, other moves do not');
+const ds = M.stepsOf([ac], 'w', cfg);
+ok(ds.length === 2 && ds[0].side === 'Forward' && ds[1].side === 'Backward' && ds[0].secs === 15 && ds[0].dir, 'circles: 15 s forward then 15 s backward from a 30 s move');
+ok(M.stepsOf([ac], 'w', { ...cfg, dynSecs: 20 })[0].secs === 10 && M.doseText(ac, 'w', cfg) === '15 s each way', 'dose text and the 10 s floor');
 const lib = require(out); 
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
