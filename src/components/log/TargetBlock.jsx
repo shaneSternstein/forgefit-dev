@@ -50,10 +50,10 @@ export function LastLine({ last, today, tg }) {
     </span></div>;
 }
 
-export function NoteBlock({ text }) {
+export function NoteBlock({ text, onClick }) {
   if (!text) return null;
-  return <div data-testid="note-block" style={{ display: 'flex', gap: 8, margin: '8px 0 0', background: theme.carbon, borderLeft: `2px solid ${theme.gold}`, borderRadius: 6, padding: '7px 10px' }}>
-    <span style={{ fontSize: 12, color: theme.sub }}>{'✎'}</span><span style={{ fontSize: 12.5, color: theme.text, lineHeight: 1.4, whiteSpace: 'pre-line' }}>{text}</span></div>;
+  return <button type="button" aria-label="Edit note" data-testid="note-block" onClick={onClick} style={{ display: 'flex', gap: 8, width: '100%', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderLeft: `2px solid ${theme.gold}`, margin: '8px 0 0', background: theme.carbon, borderRadius: 6, padding: '7px 10px' }}>
+    <span style={{ fontSize: 12, color: theme.sub }}>{'✎'}</span><span style={{ fontSize: 12.5, color: theme.text, lineHeight: 1.4, whiteSpace: 'pre-line' }}>{text}</span></button>;
 }
 
 export const progLabel = (p, unit, jump) => (p.mode === 'none' ? 'no suggestion' : p.mode === 'weight' ? 'same reps' : '+' + p.step + ' rep' + (p.step === 1 ? '' : 's') + ' a week') + (p.mode === 'none' ? '' : ' · jump ' + fmtNum(jump));
