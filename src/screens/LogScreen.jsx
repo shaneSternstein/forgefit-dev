@@ -285,7 +285,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
               return <SetRow key={s.k || 'i' + i} kind={kind} set={s} num={n} ghost={gh} lastText={last ? lt : ''} trend={trendOf(s, lg)} repDelta={rd} readOnly={locked} holdOn={!!hold && hold.id === x.id && hold.i === i} holdElapsed={hold ? Math.floor((Date.now() - hold.start) / 1000) : 0}
                 onChange={(f, v) => editSet(x.id, i, { [f]: v })} onCheck={() => check(x, i)} onDelete={() => delSet(x, i)} onLabel={() => setSetMenuFor({ id: x.id, i })} onHoldStart={() => startHold(x, i)} />; })}
             {!locked && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '10px 0 4px' }}>
-              <button onClick={() => addSet(x)} style={{ ...pillBtn, background: theme.btn, borderColor: 'transparent', color: '#fff' }}>{'+ Set'}</button>
+              <button onClick={() => addSet(x)} style={pillBtn}>{'+ Set'}</button>
               {kind === 'loaded' && <button onClick={() => addWarm(x)} style={pillBtn}>{'+ Warm-up'}</button>}
               {!notes[x.id] && <button aria-label="Add note" data-testid="add-note" onClick={() => setSheet({ t: 'note', id: x.id })} style={pillBtn}>{'+ Note'}</button>}
             </div>}
