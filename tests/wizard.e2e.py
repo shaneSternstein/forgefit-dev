@@ -64,7 +64,7 @@ with sync_playwright() as p:
     check(pg.get_by_role('dialog', name='Setup').count() == 0, 'wizard closes and app opens')
     check(pg.evaluate("JSON.parse(localStorage.getItem('forgefit:settings:user')).startDate") == '2026-01-05', 'real data still untouched after Start')
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(400)
-    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Phases & structure', exact=True).click(); pg.wait_for_timeout(500)
+    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Shape program', exact=True).click(); pg.wait_for_timeout(500)
     check(pg.get_by_text('Program editor').count() + pg.get_by_role('button', name='Add Exercise').count() > 0 and not errs, 'Program tab and editor open with a Sunday entry')
     pg.reload(); pg.wait_for_timeout(300)
     # reload keeps test store (no reset); fresh=reset wipes it
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     check(len([d for d in od if d['type'] != 'rest']) == 3 and all(len(d['exercises']) == 0 for d in od) and od[0]['label'] == 'Day 1', 'own plan: three empty training days saved')
     check(os_['mode'] == 'routine' and os_['focus']['preset'] == 'V-taper' and len(ls('program:phases')) == 1, 'own plan: weekly routine with the chosen focus')
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(400)
-    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Balance', exact=True).click(); pg.wait_for_timeout(400)
+    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Shape program', exact=True).click(); pg.wait_for_timeout(300); pg.get_by_role('tab', name='Balance').click(); pg.wait_for_timeout(400)
     check(pg.get_by_test_id('balance-empty').count() == 1, 'empty own plan: Balance says to add exercises')
     pg.reload(); pg.wait_for_timeout(300)
     # skip -> default program
@@ -100,8 +100,9 @@ with sync_playwright() as p:
     check(pg.get_by_role('dialog', name='Setup').count() == 0 and ls('settings:user') is not None, 'skip starts the default program')
     # Run setup again: saves an automatic copy and replaces
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
-    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Run setup again', exact=True).click(); pg.wait_for_timeout(400)
-    check(pg.get_by_role('dialog', name='Setup').count() == 1, 'Run setup again opens the wizard')
+    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Start a new program', exact=True).click(); pg.wait_for_timeout(300)
+    check(pg.get_by_test_id('start-guided').get_attribute('aria-pressed') == 'true', 'Start a new program offers three ways, Guided setup first'); pg.get_by_test_id('start-continue').click(); pg.wait_for_timeout(400)
+    check(pg.get_by_role('dialog', name='Setup').count() == 1, 'Guided setup opens the wizard')
     for i in range(5): pg.get_by_test_id('wizard-go').click(); pg.wait_for_timeout(250)
     pg.wait_for_timeout(500); pg.get_by_test_id('wizard-go').click(); pg.wait_for_timeout(400)
     check(pg.get_by_test_id('replace-confirm').count() == 1 and (ls('program:saved') or []) == [], 'Replace my program asks to confirm first and changes nothing yet')

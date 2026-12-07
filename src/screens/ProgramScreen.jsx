@@ -66,12 +66,17 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
   const toRoutine = async () => { snapNow('Before switching to Routine mode'); const d = { ...settings, mode: 'routine' }; await saveToStorage('settings:user', d); onSaveSettings(d); setSheet(null); };
   const newProgram = async () => { snapNow('Before starting a new program'); const d = { ...settings, mode: 'program', startDate: toDateKey(startOfWeek(getToday())) }; await saveToStorage('settings:user', d); onSaveSettings(d); await saveToStorage('program:overrides', {}); onSaveOverrides({}); setWeek(1); setSheet(null); };
 
+  const sig = JSON.stringify([days, phases]), isFav = saved.some(x => x.starred && JSON.stringify([x.days, x.phases]) === sig);
+  const [startPick, setStartPick] = React.useState('guided');
   const isCur = w === cur, rel = w === cur ? 'This week' : w < cur ? 'Past week' : 'Upcoming';
   const sl = scopeLabels(routine);
   return <div style={{ padding: '16px 16px 24px', fontFamily: theme.font }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
       <Label style={{ marginBottom: 0 }}>{'Program'}</Label>
-      <button aria-label="Program menu" onClick={() => setSheet('menu')} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><Icon name="more" size={20} color={theme.text} /></button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button data-testid="saved-star" aria-label="Saved programs" onClick={() => setSheet('saved')} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: '5px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><svg width="20" height="20" viewBox="0 0 24 24" fill={isFav ? theme.text : 'none'} stroke={theme.text} strokeWidth="2" strokeLinejoin="round" style={{ display: 'block' }}><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" /></svg></button>
+              <button aria-label="Program menu" onClick={() => setSheet('menu')} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><Icon name="more" size={20} color={theme.text} /></button>
+      </div>
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0 10px' }}>
       <button aria-label="Previous week" disabled={w <= 1} onClick={() => setWeek(w - 1)} style={navBtn(w <= 1)}><Icon name="chevron-left" size={18} color={theme.text} /></button>
@@ -109,19 +114,21 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       editorProps={{ days, overrides, sessions, settings, currentWeek: cur, routine, phases, initialTab: 'template', onClose: () => setShape(null), onSave: (T, M, Pz) => { snapNow('Before saving changes'); onSaveDays(T); onSaveOverrides(M); Pz && onSavePhases(Pz); } }} />}
     {sheet === 'weeks' && <AllWeeks ctx={ctx} phases={phases} current={cur} viewing={w} onJump={n => { setWeek(n); setSheet(null); }} onAdd={() => onSavePhases(addWeek(phases))} onRemove={() => onSavePhases(removeLastWeek(phases, cur))} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Sheet title="Program" onClose={() => setSheet(null)}>
-      <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setShape('plan'); }} />
-      <MenuRow title="Balance" sub="Sets a week per muscle, and how to fix gaps" onClick={() => { setSheet(null); setFixGrp(null); setShape('balance'); }} />
-      <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => { setSheet(null); setShape('focus'); }} />
+      <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '2px 0 4px' }}>{'Plan'}</div>
+      <MenuRow title="Shape program" sub="Plan, balance and focus" onClick={() => { setSheet(null); setFixGrp(null); setShape('plan'); }} />
       <MenuRow title="Schedule" sub={(sc => sc.type === 'cycle' ? 'Rolling cycle: ' + sc.len + ' days, ' + sc.sessions + ' sessions' : 'Fixed week: ' + sc.sessions + ' sessions')(scheduleOf(settings, days))} onClick={() => setSheet('schedule')} />
       <MenuRow title="Reset this week to the plan" sub="Clear changes saved for single days this week" onClick={() => { setSheet(null); resetDays(cards.filter(c => !c.logged && overrides[c.key]), 'This week follows the plan'); }} />
-      <MenuRow title="Run setup again" sub="Answer a few questions and get a new starting plan" onClick={() => setSheet('setup')} />
-      <MenuRow title="Saved programs" sub="Favorites and automatic copies you can go back to" onClick={() => setSheet('saved')} />
-      <MenuRow title="Equipment" sub="What you have available, in Settings" onClick={() => { setSheet(null); onOpenSettings && onOpenSettings(); }} />
+      <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '14px 0 4px' }}>{'Start over'}</div>
+      <MenuRow title="Start a new program" sub="Guided setup, build your own, or restart at Week 1" onClick={() => { setStartPick('guided'); setSheet('start'); }} />
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}
-      <MenuRow title="New program" sub="Restart the week count at Week 1" danger onClick={() => setSheet('newprogram')} />
     </Sheet>}
     {sheet === 'schedule' && <ScheduleSheet ctx={ctx} sessions={sessions} draft={{}} onClose={() => setSheet(null)} onApply={async (res, msg) => { snapNow('Before changing the schedule'); const snap = { days, overrides, settings }; setSheet(null); await onSaveDays(res.days); await onSaveOverrides(res.overrides); await onSaveSettings(res.settings); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
-    {sheet === 'setup' && <SetupWizard onCancel={() => setSheet(null)} onDone={plan => setConfirmPlan(plan)} startLabel="Replace my program" note="Your current program is saved first, under Saved programs > Automatic copies. Logged workouts and streaks stay as they are." />}
+    {sheet === 'start' && <Sheet eyebrow="Start over" title="Start a new program" onClose={() => setSheet(null)}>
+      <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, margin: '-6px 0 10px' }}>{'Your logged workouts, history and streaks stay. A copy of this plan is saved first.'}</div>
+      {[['guided', 'Guided setup', 'Answer a few questions and get a starting plan.'], ['own', 'Build my own', 'Start with empty training days and add exercises yourself.'], ['restart', 'Restart this plan from this week', 'Keep the sessions, begin Week 1 again.']].map(([k, t, d]) => <button key={k} data-testid={'start-' + k} aria-pressed={startPick === k} onClick={() => setStartPick(k)} style={{ display: 'block', width: '100%', textAlign: 'left', background: theme.steel, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', color: theme.text, boxShadow: startPick === k ? `inset 0 0 0 1.5px ${theme.text}` : 'none' }}><div style={{ fontSize: 14, fontWeight: 700 }}>{t}</div><div style={{ fontSize: 12, color: theme.sub, marginTop: 2 }}>{d}</div></button>)}
+      <button data-testid="start-continue" onClick={() => setSheet(startPick === 'guided' ? 'setup' : startPick === 'own' ? 'setup-own' : 'newprogram')} style={{ width: '100%', background: theme.btn, color: theme.white, border: 'none', borderRadius: 8, padding: '14px 16px', fontWeight: 700, fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '0.09em', fontFamily: 'inherit', cursor: 'pointer', marginTop: 4 }}>{'Continue'}</button>
+    </Sheet>}
+    {(sheet === 'setup' || sheet === 'setup-own') && <SetupWizard own={sheet === 'setup-own'} onCancel={() => setSheet(null)} onDone={plan => setConfirmPlan(plan)} startLabel="Replace my program" note="Your current program is saved first, under Saved programs > Automatic copies. Logged workouts and streaks stay as they are." />}
     {confirmPlan && <Sheet title="Replace your program?" onClose={() => setConfirmPlan(null)} z={900}>
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 16 }}>{'Your plan is replaced by this new one and the week count restarts at Week 1. A copy of your current program is saved first (Program menu, Saved programs), so you can go back. All logged workouts, records and streaks stay.'}</div>
       <div style={{ display: 'flex', gap: 8 }}>

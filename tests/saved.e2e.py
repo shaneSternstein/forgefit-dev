@@ -16,8 +16,7 @@ with sync_playwright() as p:
     pg.evaluate("a => { localStorage.clear(); localStorage.setItem('forgefit:settings:user', JSON.stringify(a[0])); localStorage.setItem('forgefit:data:sessions', JSON.stringify(a[1])) }", [s, sessions]); pg.reload(); pg.wait_for_timeout(600)
     ls = lambda k: pg.evaluate("k => JSON.parse(localStorage.getItem('forgefit:' + k))", k)
     def open_saved():
-        pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150)
-        pg.get_by_role('dialog').get_by_text('Saved programs', exact=True).click(); pg.wait_for_timeout(300)
+        pg.get_by_test_id('saved-star').click(); pg.wait_for_timeout(300)
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
     open_saved()
     d = pg.get_by_role('dialog').last
@@ -27,7 +26,7 @@ with sync_playwright() as p:
     check(len(ls('program:saved')) == 1 and ls('program:saved')[0]['starred'] is True, 'and writes it to storage')
     pg.get_by_role('button', name='Close').click(); pg.wait_for_timeout(200)
     # change the program and save: an automatic copy appears
-    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Phases & structure', exact=True).click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Shape program', exact=True).click(); pg.wait_for_timeout(300)
     pg.get_by_role('button', name='Add Exercise').first.click(); pg.wait_for_timeout(300)
     pg.get_by_placeholder('Search exercises...').fill('Barbell Deadlift'); pg.wait_for_timeout(300)
     pg.get_by_text('Barbell Deadlift', exact=True).first.click(); pg.wait_for_timeout(300)

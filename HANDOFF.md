@@ -256,3 +256,8 @@ Program menu > Schedule opens ScheduleSheet (src/components/program/ScheduleShee
 
 ## Log: where should this go?
 Adding or editing an exercise on Log, for a day that follows the plan, opens ScopeSheet (src/components/log/ScopeSheet.jsx): Every week (Routine) / This phase (Program) or Today only. Routine defaults to the plan, Program defaults to Today only. The plan choice goes through applyDayEdit('phase') and drops the date's one-day list. Swap and Remove keep their own Today / Program choice. Reorder stays today only. Days with no plan entry (rest days) save for today without asking. Test: tests/scope.e2e.py; other e2e tests call scope_today(pg) after Add Exercise / Save Changes on Log.
+
+## Program menu (consolidated)
+Program header: star (testid saved-star, opens Saved programs, filled when the current days+phases match a favorite) and the ... menu.
+Menu groups: Plan (Shape program opens on the Plan tab with Balance and Focus as tabs, Schedule, Reset this week to the plan) and Start over (Start a new program, Routine mode when not already on it). Removed rows: Phases & structure, Balance, Focus, Run setup again, Saved programs, Equipment (Settings has it).
+Start a new program sheet (testids start-guided / start-own / start-restart / start-continue): Guided setup opens the wizard, Build my own opens the wizard with own=true (the days step ends with "Build my plan" and uses blankPlan), Restart this plan from this week uses the old New program confirm. Test: tests/menu.e2e.py. Mockup: docs/forgefit-menu-mockups.html.

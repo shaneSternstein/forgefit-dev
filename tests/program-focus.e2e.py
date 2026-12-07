@@ -17,15 +17,17 @@ def load(b, mode):
     return pg, errs
 def stored(pg): return pg.evaluate("() => JSON.parse(localStorage.getItem('forgefit:settings:user'))")
 def menu(pg, what):
+    tab = what if what in ('Focus', 'Balance') else None
     pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150)
-    pg.get_by_role('dialog').get_by_text(what, exact=True).click(); pg.wait_for_timeout(300)
+    pg.get_by_role('dialog').get_by_text('Shape program' if tab else what, exact=True).click(); pg.wait_for_timeout(300)
+    if tab: pg.get_by_role('tab', name=tab).click(); pg.wait_for_timeout(300)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     # ---- program mode
     pg, errs = load(b, 'program')
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
-    menu(pg, 'Phases & structure')
+    menu(pg, 'Shape program')
     check(pg.get_by_role('button', name='Focus', exact=True).count() == 0 and pg.get_by_role('button', name='Week overrides').count() == 1, 'the old editor no longer has a Focus tab')
     check(pg.get_by_role('tab').count() == 3 and pg.get_by_role('tab', name='Plan').get_attribute('aria-selected') == 'true', 'Shape program has Plan, Focus and Balance tabs, opening on Plan')
     pg.get_by_role('button', name='Close').click()
@@ -67,7 +69,7 @@ with sync_playwright() as p:
     # ---- unsaved Plan edits are guarded
     pg, errs = load(b, 'program')
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
-    menu(pg, 'Phases & structure')
+    menu(pg, 'Shape program')
     pg.get_by_role('button', name='Add Exercise').first.click(); pg.wait_for_timeout(300)
     pg.get_by_placeholder('Search exercises...').fill('Barbell Deadlift'); pg.wait_for_timeout(300)
     pg.get_by_text('Barbell Deadlift', exact=True).first.click(); pg.wait_for_timeout(300)

@@ -112,11 +112,9 @@ with sync_playwright() as p:
     # ---- menu and the editors behind it
     pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150)
     mt = pg.get_by_role('dialog').inner_text()
-    check(all(s in mt for s in ['Phases & structure', 'Focus', 'Equipment', 'Routine mode', 'New program']), 'menu holds structure, focus, equipment, routine mode and new program')
-    pg.get_by_role('dialog').get_by_text('Equipment', exact=True).click(); pg.wait_for_timeout(250)
-    check(pg.get_by_text('Weight jump (progression hint)').count() == 1, 'Equipment opens Settings')
-    pg.get_by_role('button', name='Cancel').first.click() if pg.get_by_role('button', name='Cancel').count() else pg.keyboard.press('Escape')
-    pg.wait_for_timeout(200)
+    check(all(s in mt for s in ['Shape program', 'Schedule', 'Reset this week', 'Start a new program', 'Routine mode']) and not any(s in mt for s in ['Equipment', 'Saved programs', 'Balance', 'Run setup again']), 'menu holds Shape program, Schedule, Reset, Start a new program and Routine mode only')
+    check(pg.get_by_test_id('saved-star').count() == 1, 'the saved programs star sits beside the menu button')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     check(not errs, 'no console or page errors' + (' -> ' + '; '.join(errs[:3]) if errs else ''))
     b.close()
 

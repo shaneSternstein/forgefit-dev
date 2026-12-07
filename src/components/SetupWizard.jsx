@@ -20,7 +20,7 @@ const Opt = ({ on, title, sub, rec, onClick, id }) => <button data-testid={id} a
   {sub && <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.4, marginTop: 2 }}>{sub}</div>}</button>;
 
 // Five steps from answers to a starting plan. Nothing is saved until Start. onDone(plan), onSkip() (use the built-in program), onCancel() (when rerun from the menu).
-export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the default program', startLabel = 'Start this program', note }) {
+export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the default program', startLabel = 'Start this program', note, own = false }) {
   const [step, setStep] = React.useState(0), [a, setA] = React.useState({ goal: 'muscle', focus: 'Balanced', days: 4, split: 'ul', equip: 'gym', custom: ['Dumbbells'], time: 60, cardio: 0, cardioActs: ['run'], structure: 'phases' });
   const set = p => setA(x => { const n = { ...x, ...p }; if ('equip' in p || 'custom' in p) { const was = limitedEquip(x.equip, x.custom), now = limitedEquip(n.equip, n.custom); if (now && !was) { n.days = 3; n.split = 'fb'; } else if (was && !now) { n.days = 4; n.split = 'ul'; } } return n; });
   const [moves, setMoves] = React.useState([]), [mv, setMv] = React.useState(null);
@@ -63,9 +63,9 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         {SPLITS[a.days].map(s => <Opt key={s.key} id={'split-' + s.key} on={a.split === s.key} title={s.name} sub={s.desc} rec={limited ? s.key.startsWith('fb') : s.rec} onClick={() => set({ split: s.key })} />)}
         <div style={lbl}>{'Session length'}</div>
         <div style={{ display: 'flex', gap: 8 }}>{[45, 60, 75].map(t => <button key={t} aria-pressed={a.time === t} onClick={() => set({ time: t })} style={chip(a.time === t)}>{t + ' min'}</button>)}</div>
-        <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${theme.border}` }}>
+        {!own && <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${theme.border}` }}>
           <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginBottom: 8 }}>{'Rather pick every exercise yourself? We keep your equipment and focus, set up ' + a.days + ' empty training days as a weekly routine, and you add exercises in Shape program. Fix suggests ideas for any muscle that is behind.'}</div>
-          <button data-testid="wizard-own" onClick={() => onDone(blankPlan(a), { ...a, own: true })} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit' }}>{'Build my own plan instead'}</button></div></>}
+          <button data-testid="wizard-own" onClick={() => onDone(blankPlan(a), { ...a, own: true })} style={{ width: '100%', background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: 12, fontSize: 14, fontWeight: 700, color: theme.text, cursor: 'pointer', fontFamily: 'inherit' }}>{'Build my own plan instead'}</button></div>}</>}
       {step === 4 && <><p style={{ color: theme.sub, fontSize: 13, lineHeight: 1.5, margin: '0 0 14px' }}>{'Optional. Cardio goes on your rest days first, and you can log any mix of activities.'}</p>
         <div style={lbl}>{'Sessions a week'}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{[[0, 'None'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']].map(([n, t]) => <button key={n} data-testid={'cardio-' + n} aria-pressed={a.cardio === n} onClick={() => set({ cardio: n, cardioTouched: true })} style={chip(a.cardio === n)}>{t}</button>)}</div>
@@ -92,7 +92,7 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>{isRest ? 'Rest' : d.label}</span><span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.sub }}>{me ? 'Moving' : isRest ? 'Move here' : 'Swap'}</span></button>; })}
     </Sheet>}
     <div style={{ padding: '12px 18px 18px', borderTop: `1px solid ${theme.border}`, background: theme.carbon }}>
-      <button data-testid="wizard-go" onClick={() => step < LAST ? setStep(step + 1) : onDone(plan, a)} style={{ width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: 14, fontSize: 15, fontWeight: 800, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{step < LAST ? 'Continue' : startLabel}</button>
+      <button data-testid="wizard-go" onClick={() => step < LAST ? (own && step === 3 ? onDone(blankPlan(a), { ...a, own: true }) : setStep(step + 1)) : onDone(plan, a)} style={{ width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: 14, fontSize: 15, fontWeight: 800, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{own && step === 3 ? 'Build my plan' : step < LAST ? 'Continue' : startLabel}</button>
     </div>
   </div>;
 }

@@ -19,7 +19,7 @@ def load(b, settings=None):
     return pg, errs
 def edit(pg):
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
-    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Phases & structure', exact=True).click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Program menu').click(); pg.wait_for_timeout(150); pg.get_by_role('dialog').get_by_text('Shape program', exact=True).click(); pg.wait_for_timeout(300)
 def open_balance(pg):
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
     pg.get_by_role('button', name='Balance details').click(); pg.wait_for_timeout(500)
