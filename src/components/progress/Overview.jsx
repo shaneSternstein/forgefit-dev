@@ -58,12 +58,12 @@ export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, o
     <ConsistencyCard cons={cons} settings={settings} onPause={() => setPauseOpen(true)} onResume={() => { const { pause, ...rest } = settings; onSaveSettings(rest); }} />
     <LastWeekCard lw={lw} unit={ctx.settings.unit || 'lbs'} exName={exName} onOpenWorkout={onOpenWorkout} />
     <MilestoneCard ms={ms} onOpen={onMilestones} />
-    <WeekBalance proj={proj} onDrill={onDrill} onProgram={onProgram} />
     <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}><Tile v={w30} l="WORKOUTS · 30D" /><Tile v={pr30} l="PRS · 30D" /><Tile v={hm(cardio30) || '0m'} l="CARDIO · 30D" /></div>
     {recent.length > 0 && <Card data-testid="recent-prs"><div style={{ fontSize: 14, fontWeight: 700, color: theme.text, marginBottom: 2 }}>{'Recent PRs'}</div>
       {recent.map((p, i) => <div key={p.exId + p.date} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: i ? `1px solid ${theme.border}` : 'none' }}>
         <GradIcon name="trophy" size={18} /><span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: theme.text }}>{exName(p.exId)}</span>
         <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, textAlign: 'right' }}>{p.best.text}{p.best.kind === 'loaded' ? ' · est. max ' + Math.round(p.best.est) : ''}{' · ' + formatWeekdayShort(parseDateKey(p.date))}</span></div>)}</Card>}
+    <WeekBalance proj={proj} onDrill={onDrill} onProgram={onProgram} />
     {pauseOpen && <PauseSheet onPick={savePause} onClose={() => setPauseOpen(false)} />}
   </>;
 }

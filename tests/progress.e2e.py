@@ -28,6 +28,7 @@ with sync_playwright() as p:
     check(lw.count() == 1 and 'Last week' in lw.inner_text(), 'Overview shows the Last week card')
     check(lw.bounding_box()['y'] > pg.get_by_test_id('week-streak').bounding_box()['y'] and lw.bounding_box()['y'] < pg.get_by_test_id('milestone-card').bounding_box()['y'], 'Last week sits under Consistency and above Next milestone')
     check('of' in pg.get_by_test_id('lw-sessions').inner_text() and pg.get_by_test_id('lw-volume').inner_text().strip() != '', 'Last week shows sessions done of planned and volume')
+    check(pg.get_by_test_id('week-balance').bounding_box()['y'] > pg.get_by_test_id('milestone-card').bounding_box()['y'], 'This week balance is at the bottom of Overview')
     check(pg.get_by_test_id('lw-rows').count() == 0, 'Details start closed')
     pg.get_by_test_id('lw-toggle').click(); pg.wait_for_timeout(150)
     check(pg.get_by_test_id('lw-rows').count() == 1 and pg.get_by_test_id('lw-toggle').inner_text().startswith('Hide'), 'Details opens the workout rows')
