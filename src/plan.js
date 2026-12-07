@@ -97,14 +97,14 @@ function pool(settings) {
 
 // "Build my own": the chosen number of training days (Day 1, Day 2, ...) with no exercises, as a weekly routine. Equipment and focus are kept.
 export function blankPlan(a) {
-  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(5, a.days || 4)) : a.days || 4, cl = cyc ? cycleLayout(dayCount, a.rhythm || 1) : null, layout = cl ? cl.layout : WEEKDAYS[dayCount] || WEEKDAYS[4], phases = makePhases('routine'), start = startOfWeek(getToday());
+  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(6, a.days || 4)) : a.days || 4, cl = cyc ? cycleLayout(dayCount, a.rhythm || 1) : null, layout = cl ? cl.layout : WEEKDAYS[dayCount] || WEEKDAYS[4], phases = makePhases('routine'), start = startOfWeek(getToday());
   const days = Array.from({ length: cl ? cl.len : 6 }, (_, i) => { const k = layout.indexOf(i); return k >= 0 ? { id: 'own_' + k, label: 'Day ' + (k + 1), type: 'full', dayOfWeek: i + 1, exercises: [] } : { id: 'rest_' + i, label: 'Rest', type: 'rest', dayOfWeek: i + 1, exercises: [] }; });
   const st = { startDate: toDateKey(start), mode: 'routine', focus: applyPreset(a.focus || 'Balanced'), equipmentOff: equipmentOffFor(a.equip, a.custom) };
   if (cl) { st.cycle = cl.len; const off = Math.round((getToday() - start) / 864e5); if (off > 0) st.shifts = [{ from: st.startDate, by: off }]; days.forEach((d, i) => { d.dayName = d.type === 'rest' ? 'Day ' + (i + 1) : 'Day ' + (i + 1); }); }
   return { days, phases, settings: st };
 }
 export function generatePlan(a) {
-  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(5, a.days || 4)) : a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
+  const cyc = a.sched === 'cycle', dayCount = cyc ? Math.max(3, Math.min(6, a.days || 4)) : a.days || 4, sp = splitFor(dayCount, a.split), n = COUNT[a.time] || 6, structure = a.structure === 'routine' ? 'routine' : 'phases';
   const cl = cyc ? cycleLayout(dayCount, a.rhythm || 1) : null, CL = cl ? cl.len : 6, positions = Array.from({ length: CL }, (_, i) => i);
   const settings = { equipmentOff: equipmentOffFor(a.equip, a.custom), focus: applyPreset(a.focus || 'Balanced') };
   const items = pool(settings), used = new Set(), layout = cl ? cl.layout : WEEKDAYS[dayCount] || WEEKDAYS[4];

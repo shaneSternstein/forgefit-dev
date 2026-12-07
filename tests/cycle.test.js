@@ -10,6 +10,9 @@ const lay = (n, g) => M.cycleLayout(n, g);
 ok(JSON.stringify(lay(3, 1)) === '{"layout":[0,2,4],"len":6}' && JSON.stringify(lay(4, 1)) === '{"layout":[0,2,4,6],"len":8}' && lay(5, 1).len === 10, 'every other day: 3, 4, 5 sessions give 6, 8, 10 day cycles');
 ok(JSON.stringify(lay(4, 2)) === '{"layout":[0,1,3,4],"len":6}' && JSON.stringify(lay(3, 3)) === '{"layout":[0,1,2],"len":4}' && JSON.stringify(lay(5, 2)) === '{"layout":[0,1,3,4,6],"len":8}', '2 on 1 off and 3 on 1 off layouts');
 
+ok(JSON.stringify(lay(6, 1)) === '{"layout":[0,2,4,6,8,10],"len":12}' && lay(6, 3).len === 8 && lay(6, 2).len === 9, 'six sessions: 12 days every other day, 8 days 3 on 1 off, 9 days 2 on 1 off');
+{ const p6 = M.generatePlan({ goal: 'muscle', focus: 'Balanced', days: 6, split: 'ppl2', equip: 'gym', custom: [], time: 60, cardio: 0, cardioActs: ['run'], structure: 'phases', sched: 'cycle', rhythm: 3 });
+  ok(p6.days.length === 8 && p6.settings.cycle === 8 && p6.days.filter(d => d.type !== 'rest').length === 6 && p6.days.filter(d => d.type !== 'rest').every(d => d.exercises && Object.keys(d.exercises).length), 'generated plan: 6 sessions, 3 on 1 off = 8-day cycle with exercises'); }
 // generated plan
 const a = { goal: 'muscle', focus: 'Balanced', days: 4, split: 'ul', equip: 'gym', custom: ['Dumbbells'], time: 60, cardio: 0, cardioActs: ['run'], structure: 'phases', sched: 'cycle', rhythm: 1 };
 const plan = M.generatePlan(a), pat = plan.days.map(d => d.type === 'rest' ? '-' : 'S').join('');

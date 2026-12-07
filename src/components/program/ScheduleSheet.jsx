@@ -19,8 +19,8 @@ export function ScheduleSheet({ ctx, sessions, draft, onApply, onClose }) {
   const { settings, days } = ctx, cur = scheduleOf(settings, days), pool = React.useMemo(() => sessionsOf(days), [days]);
   const items0 = React.useMemo(() => itemsOfCurrent(settings, days), [settings, days]);
   const today = getToday(), startedToday = isStarted(toDateKey(today), sessions, draft), minOff = startedToday ? 1 : 0;
-  const detect = () => { if (cur.type !== 'cycle') return null; for (const g of [1, 2, 3]) if (patOf(cycleItems(pool, Math.max(3, Math.min(5, pool.length)), g).items) === patOf(items0)) return g; return null; };
-  const n0 = Math.max(3, Math.min(5, pool.length));
+  const detect = () => { if (cur.type !== 'cycle') return null; for (const g of [1, 2, 3]) if (patOf(cycleItems(pool, Math.max(3, Math.min(6, pool.length)), g).items) === patOf(items0)) return g; return null; };
+  const n0 = Math.max(3, Math.min(6, pool.length));
   const [type, setType] = React.useState(cur.type), [g, setG] = React.useState(detect() || 1), [n, setN] = React.useState(n0);
   const [wd, setWd] = React.useState(() => cur.type === 'week' ? items0.map((x, i) => x.rest ? -1 : i).filter(i => i >= 0) : defaultWeekdays(Math.max(2, Math.min(6, pool.length))));
   const [items, setItems] = React.useState(items0), [edited, setEdited] = React.useState(false), [off, setOff] = React.useState(minOff), [step, setStep] = React.useState('edit');
@@ -57,7 +57,7 @@ export function ScheduleSheet({ ctx, sessions, draft, onApply, onClose }) {
         <div style={eyebrow}>{'Rhythm'}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{RHYTHMS.map(r => <button key={r[0]} data-testid={'sched-rhythm-' + r[0]} aria-pressed={!edited && g === r[0]} onClick={() => pickG(r[0])} style={chip(!edited && g === r[0])}>{r[1]}</button>)}</div>
         <div style={eyebrow}>{'Sessions in the cycle'}</div>
-        <div style={{ display: 'flex', gap: 8 }}>{[3, 4, 5].map(k => <button key={k} data-testid={'sched-n-' + k} aria-pressed={!edited && n === k} onClick={() => pickN(k)} style={chip(!edited && n === k)}>{k}</button>)}</div>
+        <div style={{ display: 'flex', gap: 8 }}>{[3, 4, 5, 6].map(k => <button key={k} data-testid={'sched-n-' + k} aria-pressed={!edited && n === k} onClick={() => pickN(k)} style={chip(!edited && n === k)}>{k}</button>)}</div>
       </> : <>
         <div style={eyebrow}>{'Training days'}</div>
         <div style={{ display: 'flex', gap: 6 }}>{WL.map((l, k) => <button key={k} data-testid={'sched-wd-' + k} aria-pressed={wd.includes(k)} onClick={() => toggleWd(k)} style={{ ...chip(wd.includes(k)), flex: 1, padding: 0 }}>{l}</button>)}</div>

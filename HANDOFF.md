@@ -248,7 +248,7 @@ Routine-mode Balance (balanceRows) ignores per-date overrides before today: a ro
 
 ## Schedule (change after setup)
 Program menu > Schedule opens ScheduleSheet (src/components/program/ScheduleSheet.jsx), logic in src/schedule.js (pure, tests/schedule.test.js; UI tests/schedule.e2e.py).
-- Switch fixed week <-> rolling cycle, rhythm (every other day / 2 on 1 off / 3 on 1 off), 3-5 sessions, training weekdays for a fixed week, start day (today, or tomorrow if today is started, up to 13 days out).
+- Switch fixed week <-> rolling cycle, rhythm (every other day / 2 on 1 off / 3 on 1 off), 3-6 sessions, training weekdays for a fixed week, start day (today, or tomorrow if today is started, up to 13 days out).
 - Sessions keep their exercises. Extra sessions go to "Not scheduled" (kept in the program); a short pool gets empty sessions.
 - Cycle edits: up/down reorder (swaps sessions, rests keep their slots), Remove, + Session, + Rest day (min 3 days, at least one session). Editing a cycle keeps today on the same day (anchorAfterEdit).
 - applySchedule: sets/clears settings.cycle and settings.shifts (Day 1 = start day), clears per-date overrides from the start day on, and freezes earlier dates (back to startDate, max 200 days) as per-date overrides so history keeps its layout. startDate is unchanged, so weeks and phases keep counting.

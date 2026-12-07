@@ -39,6 +39,7 @@ ok(JSON.stringify(run(w2, M.addDays(today, -20), 20)) === JSON.stringify(before)
 const fw = Array.from({ length: 14 }, (_, i) => M.addDays(today, i)).filter(d => M.dayPlan(d, w2).day).map(d => (d.getDay() + 6) % 7);
 ok(fw.every(k => [0, 1, 3, 4].includes(k)) && fw.length >= 7, 'future training days fall on Mon Tue Thu Fri');
 
+const c6 = M.cycleItems(pool, 6, 1); ok(c6.items.length === 12 && c6.added === 2 && c6.items.filter(x => !x.rest).length === 6, '6 sessions every other day: 12-day cycle, two empty sessions added');
 // session counts: extra sessions wait, short pools get empty ones
 const c3 = M.cycleItems(pool, 3, 1); ok(c3.spare.length === 1 && c3.items.filter(x => !x.rest).length === 3, '3 sessions leaves one not scheduled');
 const c5 = M.cycleItems(pool, 5, 2); ok(c5.added === 1 && c5.items.filter(x => !x.rest).length === 5 && c5.items.some(x => !x.rest && x.s.exercises.length === 0), '5 sessions adds one empty session');
