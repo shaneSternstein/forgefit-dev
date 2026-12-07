@@ -253,3 +253,6 @@ Program menu > Schedule opens ScheduleSheet (src/components/program/ScheduleShee
 - Cycle edits: up/down reorder (swaps sessions, rests keep their slots), Remove, + Session, + Rest day (min 3 days, at least one session). Editing a cycle keeps today on the same day (anchorAfterEdit).
 - applySchedule: sets/clears settings.cycle and settings.shifts (Day 1 = start day), clears per-date overrides from the start day on, and freezes earlier dates (back to startDate, max 200 days) as per-date overrides so history keeps its layout. startDate is unchanged, so weeks and phases keep counting.
 - Program applies an automatic copy first (Saved programs) and shows an Undo toast.
+
+## Log: where should this go?
+Adding or editing an exercise on Log, for a day that follows the plan, opens ScopeSheet (src/components/log/ScopeSheet.jsx): Every week (Routine) / This phase (Program) or Today only. Routine defaults to the plan, Program defaults to Today only. The plan choice goes through applyDayEdit('phase') and drops the date's one-day list. Swap and Remove keep their own Today / Program choice. Reorder stays today only. Days with no plan entry (rest days) save for today without asking. Test: tests/scope.e2e.py; other e2e tests call scope_today(pg) after Add Exercise / Save Changes on Log.

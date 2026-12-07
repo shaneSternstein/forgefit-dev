@@ -20,6 +20,9 @@ seed = {
                              {'id': 'wall_sit', 'name': 'Wall Sit', 'equip': 'Bodyweight', 'sets': 2, 'reps': '30–45 sec', 'note': ''}]},
         D(1): {'exercises': []}}}
 fails = 0
+def scope_today(pg):
+    try: pg.get_by_test_id('scope-today').click(timeout=2000); pg.get_by_test_id('scope-apply').click(); pg.wait_for_timeout(300)
+    except Exception: pass
 def check(c, m):
     global fails
     print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
@@ -168,7 +171,7 @@ with sync_playwright() as p:
     check(pg.get_by_role('dialog').count() == 0, 'no dialog open before Add'); pg.get_by_role('button', name='Exercise menu').first.click(); check(pg.get_by_role('dialog').get_by_text('Add exercise').count() == 0, 'Add exercise is not in the card menu'); pg.get_by_role('dialog').click(position={'x': 195, 'y': 40}); pg.wait_for_timeout(150); pg.get_by_role('button', name='Add exercise').click(); pg.wait_for_timeout(300)
     pg.get_by_placeholder('Search exercises...').fill('Barbell Deadlift'); pg.wait_for_timeout(300)
     pg.get_by_text('Barbell Deadlift', exact=True).first.click(); pg.wait_for_timeout(300)
-    check(pg.get_by_role('button', name='Add Exercise').count() >= 1 and pg.get_by_test_id('log-by').count() == 1, 'tapping a library exercise opens the editor first'); pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(300)
+    check(pg.get_by_role('button', name='Add Exercise').count() >= 1 and pg.get_by_test_id('log-by').count() == 1, 'tapping a library exercise opens the editor first'); pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(300); scope_today(pg)
     check('Barbell Deadlift' in [e['name'] for e in store(pg, 'program:overrides')[D(0)]['exercises']], 'Add exercise picks from the library and adds it to today')
     pg.screenshot(path='/tmp/log-2.png')
 
@@ -240,7 +243,7 @@ with sync_playwright() as p:
     # ---- settings: default jump + keep-awake
     pg.get_by_role('button', name='Settings').click(); pg.wait_for_timeout(200)
     check(pg.get_by_text('Weight jump (progression hint)').count() == 1, 'Settings has the weight jump default')
-    pg.get_by_role('button', name='2.5', exact=True).click(); pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='2.5', exact=True).click(); pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(300); scope_today(pg)
     check(store(pg, 'settings:user').get('weightJump') == 2.5, 'default jump saved in settings')
     pg.get_by_text('Log', exact=True).last.click(); pg.wait_for_timeout(200)
     check(not errs, 'no console or page errors' + (' -> ' + '; '.join(errs[:3]) if errs else ''))
@@ -303,7 +306,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Add exercise').click(); pg.wait_for_timeout(300)
     pg.get_by_placeholder('Search exercises...').fill('Barbell Deadlift'); pg.wait_for_timeout(300)
     pg.get_by_text('Barbell Deadlift', exact=True).first.click(); pg.wait_for_timeout(300)
-    pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(300); scope_today(pg)
     pg.get_by_role('button', name='Exercise menu').first.click()
     dlg = pg.get_by_role('dialog')
     check(dlg.get_by_text('Remove exercise').count() == 1 and dlg.get_by_text('Remove from program').count() == 0, 'an exercise added for today only offers one plain Remove')

@@ -5,6 +5,9 @@ root = pathlib.Path(__file__).resolve().parent.parent
 seed = {'settings:user': {'startDate': (datetime.date.today() - datetime.timedelta(days=30)).isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'Test', 'autoStartTimer': False},
         'backup:meta': {'lastFileBackup': datetime.datetime.now(datetime.timezone.utc).isoformat()}}
 fails = 0
+def scope_today(pg):
+    try: pg.get_by_test_id('scope-today').click(timeout=2000); pg.get_by_test_id('scope-apply').click(); pg.wait_for_timeout(300)
+    except Exception: pass
 def check(c, m):
     global fails
     print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
@@ -27,7 +30,7 @@ with sync_playwright() as p:
         pg.get_by_label('Add exercise').click(); pg.wait_for_timeout(400)
         pg.get_by_placeholder('Search exercises...').fill(name); pg.wait_for_timeout(300)
         pg.get_by_text(name, exact=True).first.click(); pg.wait_for_timeout(400)
-        pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(500)
+        pg.get_by_role('button', name='Add Exercise').last.click(); pg.wait_for_timeout(500); scope_today(pg)
         pg.get_by_test_id(tid).get_by_label('Exercise menu').click(); pg.wait_for_timeout(300)
     def add_squat(pg): add_ex(pg, 'Barbell Squat', 'ex-fe_Barbell_Squat')
     load(pg, base)

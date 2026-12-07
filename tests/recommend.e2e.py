@@ -4,6 +4,9 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 today = datetime.date.today(); mon = today - datetime.timedelta(days=today.weekday())
 fails = 0
+def scope_today(pg):
+    try: pg.get_by_test_id('scope-today').click(timeout=2000); pg.get_by_test_id('scope-apply').click(); pg.wait_for_timeout(300)
+    except Exception: pass
 def check(c, m):
     global fails
     print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
@@ -122,7 +125,7 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='\u2713 ' + t, exact=True).click()
     pg.get_by_role('button', name='\u2713 Bodyweight', exact=True).click(); pg.wait_for_timeout(200)
     check(pg.get_by_role('button', name='\u2713 Bodyweight', exact=True).count() == 1, 'the last enabled type cannot be switched off')
-    pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(400)
+    pg.get_by_role('button', name='Save Changes').click(); pg.wait_for_timeout(400); scope_today(pg)
     st = ls(pg, 'settings:user')
     check(st.get('equipmentOff') == ['Levergym', 'Dumbbells', 'Barbell', 'Cable', 'Machine', 'Kettlebells', 'Bands', 'Smith machine', 'Pull-up bar', 'Other'] and 'equipment' not in st, 'switched-off equipment saved in settings:user (equipmentOff)')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
