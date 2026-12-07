@@ -7,7 +7,7 @@ const box = (done, typed, color) => ({ background: theme.carbon, border: `1px so
 const OPEN = 84;
 
 // One set. Swipe left reveals Delete; tap the set label for warm-up / delete; the check logs the set.
-export function SetRow({ kind, set, num, lastText, trend, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart }) {
+export function SetRow({ kind, set, num, lastText, trend, repDelta, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart }) {
   const [x, setX] = React.useState(0), drag = React.useRef(null), moved = React.useRef(false);
   const warm = !!set.warm, done = !!set.done, timed = kind === 'timed';
   const down = e => { if (readOnly) return; drag.current = { sx: e.clientX, sy: e.clientY, base: x, on: false }; moved.current = false; };
@@ -29,7 +29,7 @@ export function SetRow({ kind, set, num, lastText, trend, ghost, readOnly, holdO
         {done ? set.weight + ' s' : holdOn ? '● ' + fmtClock(holdElapsed) : '▶ Start'}
       </button> : <>
         <input aria-label={'Weight set ' + labelText} type="text" inputMode="decimal" autoComplete="off" disabled={readOnly} placeholder={ph('weight') || (kind === 'bodyweight' ? '+' : '')} value={set.weight || ''} onChange={e => onChange('weight', e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...box(done, !!set.weight, theme.pull), color: set.weight ? theme.text : theme.muted }} />
-        <input aria-label={'Reps set ' + labelText} type="text" inputMode="numeric" autoComplete="off" disabled={readOnly} placeholder={ph('reps')} value={set.reps || ''} onChange={e => onChange('reps', e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...box(done, !!set.reps, theme.push), color: set.reps ? theme.text : theme.muted }} />
+        <div style={{ position: 'relative' }}>{repDelta ? <b data-testid="rep-delta" style={{ position: 'absolute', right: 6, top: 3, fontSize: 10, fontWeight: 800, pointerEvents: 'none', color: repDelta > 0 ? theme.up : theme.warn }}>{(repDelta > 0 ? '+' : '−') + Math.abs(repDelta)}</b> : null}<input aria-label={'Reps set ' + labelText} type="text" inputMode="numeric" autoComplete="off" disabled={readOnly} placeholder={ph('reps')} value={set.reps || ''} onChange={e => onChange('reps', e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...box(done, !!set.reps, theme.push), color: set.reps ? theme.text : theme.muted }} /></div>
       </>}
       <button aria-label={(done ? 'Uncheck set ' : 'Check set ') + labelText} aria-pressed={done} disabled={readOnly} onClick={onCheck} style={{ width: 40, height: 40, borderRadius: 8, border: `1.5px solid ${done ? theme.text : theme.border}`, background: done ? theme.text : 'transparent', color: done ? theme.black : theme.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: readOnly ? 'default' : 'pointer', padding: 0 }}><Tick size={20} /></button>
     </div>

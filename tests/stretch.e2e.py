@@ -1,0 +1,90 @@
+# Run: python3 tests/stretch.e2e.py   (Playwright on the built index.html: warm-up / cool-down cards, player, settings, What's new)
+import json, datetime, sys, pathlib
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(__file__).resolve().parent.parent
+today = datetime.date.today(); mon = today - datetime.timedelta(days=today.weekday())
+seed = {'settings:user': {'startDate': (mon - datetime.timedelta(days=14)).isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'Test'}}
+fails = 0
+def check(c, m):
+    global fails
+    print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
+def store(pg, k): return pg.evaluate("k => JSON.parse(localStorage.getItem('forgefit:'+k))", k)
+def tid(pg, t): return pg.get_by_test_id(t)
+def tick(pg, n):
+    for _ in range(n): pg.clock.run_for(1000); pg.wait_for_timeout(25)
+side = lambda pg: tid(pg, 'player-side').inner_text().lower()
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text and errs.append(m.text))
+    pg.clock.install(); pg.goto('file://' + str(root / 'index.html'))
+    pg.evaluate("s => { localStorage.clear(); Object.entries(s).forEach(([k,v]) => localStorage.setItem('forgefit:'+k, JSON.stringify(v))) }", seed); pg.reload(); pg.wait_for_timeout(700)
+
+    check(tid(pg, 'warm-card').count() == 1 and tid(pg, 'cool-card').count() == 1, 'warm-up and cool-down cards show on a training day')
+    check(tid(pg, 'warm-count').inner_text() == '0/4', 'warm-up has four stretches, none done')
+    check(tid(pg, 'stretch-Arm_Circles').count() == 0, 'collapsed: no rows yet')
+    tid(pg, 'warm-toggle').click(); pg.wait_for_timeout(150)
+    rows = pg.locator('[data-testid="warm-card"] [data-testid^="stretch-"]')
+    check(rows.count() == 4, 'expanded: four rows')
+    first = rows.first.inner_text().split('\n')[0]
+    rows.first.get_by_role('button', name='Check', exact=False).first.click(); pg.wait_for_timeout(150)
+    check(tid(pg, 'warm-count').inner_text() == '1/4', 'checking one by hand counts 1/4')
+    rows.nth(1).get_by_role('button', name='Swap', exact=False).click(); pg.wait_for_timeout(150)
+    check(rows.count() == 4 and rows.first.inner_text().split('\n')[0] == first, 'swap replaces a stretch in place and keeps the list at four')
+    st = store(pg, 'session:draft'); k = list(st.keys())[0]
+    check(st[k]['stretch']['w']['done'] and st[k]['stretch']['w']['swap'], 'checked and swapped stretches are saved in the day draft')
+    tid(pg, 'warm-add').click(); pg.wait_for_timeout(150)
+    pg.get_by_role('dialog').locator('button').nth(3).click(); pg.wait_for_timeout(150)
+    check(rows.count() == 5, '+ Add puts a fifth stretch on the list')
+    tid(pg, 'warm-skip').click(); pg.wait_for_timeout(150)
+    check(tid(pg, 'warm-skipped').count() == 1 and tid(pg, 'warm-card').count() == 0, 'Skip today collapses the warm-up to a one-line note')
+    pg.get_by_role('button', name='Undo', exact=True).click(); pg.wait_for_timeout(150)
+    check(tid(pg, 'warm-card').count() == 1, 'Undo brings it back')
+
+    # player: cool-down, first stretch is one-sided -> Left, a 3 s switch, then Right
+    tid(pg, 'cool-play').click(); pg.wait_for_timeout(200)
+    check(tid(pg, 'stretch-player').count() == 1 and tid(pg, 'player-time').inner_text() == '0:30', 'player opens on 0:30 (hold per side)')
+    check('left' in side(pg), 'one-sided stretch starts on the left')
+    tick(pg, 30)
+    check('switch to right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:03', 'time up: 3 second "Switch to right" countdown')
+    tick(pg, 3)
+    check('right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:30', 'then the right side holds 0:30')
+    tid(pg, 'player-pause').click(); tick(pg, 5)
+    check(tid(pg, 'player-time').inner_text() == '0:30', 'paused: the time does not move')
+    tid(pg, 'player-pause').click(); tick(pg, 2)
+    check(tid(pg, 'player-time').inner_text() in ('0:28', '0:27'), 'resumed: counts down again')
+    tid(pg, 'player-next').click(); pg.wait_for_timeout(150)
+    check(tid(pg, 'player-time').inner_text() == '0:30' and 'left' in side(pg) and '2 of 4' in pg.get_by_test_id('stretch-player').inner_text().lower(), 'Next moves on to stretch 2, starting on its left')
+    tid(pg, 'player-back').click(); pg.wait_for_timeout(150)
+    check(tid(pg, 'player-time').inner_text() == '0:30' and 'right' in side(pg), 'Back returns to the previous step (right side of stretch 1)')
+    tid(pg, 'player-how').click(); pg.wait_for_timeout(300)
+    check(pg.get_by_role('dialog', name='How to').count() + pg.get_by_role('dialog').filter(has_text='How to').count() >= 1, 'the ? opens the How-to guide')
+    pg.get_by_role('button', name='Close', exact=True).last.click(); pg.wait_for_timeout(150)
+    tid(pg, 'player-close').click(); pg.wait_for_timeout(200)
+    tid(pg, 'cool-toggle').click(); pg.wait_for_timeout(150)
+    check(int(tid(pg, 'cool-count').inner_text().split('/')[0]) >= 1, 'a stretch finished in the player is checked off on the card')
+
+    # settings: Program > menu > Stretches
+    pg.get_by_role('button', name='Program', exact=False).last.click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Program menu', exact=False).click() if pg.get_by_role('button', name='Program menu', exact=False).count() else pg.locator('button[aria-label*="enu"]').first.click()
+    pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Stretches', exact=False).click(); pg.wait_for_timeout(250)
+    check(tid(pg, 'st-warm').get_attribute('aria-checked') == 'true' and tid(pg, 'st-foam').get_attribute('aria-checked') == 'false', 'settings: warm-up on, foam roller off by default')
+    tid(pg, 'st-warm').click(); tid(pg, 'st-hold-45').click(); tid(pg, 'st-count-6').click(); tid(pg, 'st-dyn-20').click(); pg.wait_for_timeout(200)
+    s = store(pg, 'settings:user')['stretch']
+    check(s['warm'] is False and s['holdSecs'] == 45 and s['count'] == 6 and s['dynSecs'] == 20 and s['cool'] is True, 'settings save: warm off, hold 45 s, six stretches, dynamic 20 s')
+    pg.keyboard.press('Escape'); pg.mouse.click(195, 20); pg.wait_for_timeout(200)
+    pg.get_by_role('button', name='Log', exact=True).last.click(); pg.wait_for_timeout(300)
+    check(tid(pg, 'warm-card').count() == 0 and tid(pg, 'cool-card').count() == 1, 'warm-up off hides its card; cool-down stays')
+    check(tid(pg, 'cool-count').inner_text().endswith('/6'), 'six stretches in the cool-down now')
+
+    # What's new
+    pg.goto('file://' + str(root / 'index.html') + '#whatsnew'); pg.reload(); pg.wait_for_timeout(700)
+    check(tid(pg, 'whats-new').count() == 1 and 'Warm-up and cool-down' in tid(pg, 'whats-new').inner_text(), "What's new shows the release notes")
+    tid(pg, 'whats-new-done').click(); pg.wait_for_timeout(200)
+    check(tid(pg, 'whats-new').count() == 0, 'Got it closes it')
+    meta = pg.evaluate("() => Object.keys(localStorage).map(k => localStorage.getItem(k)).filter(v => v && v.includes('seenVersion'))[0]")
+    check(meta and '"seenVersion":"19.0"' in meta, 'the seen version is remembered')
+    check(not errs, 'no console errors ' + str(errs[:3]))
+    b.close()
+print('all passed' if not fails else str(fails) + ' failed'); sys.exit(1 if fails else 0)

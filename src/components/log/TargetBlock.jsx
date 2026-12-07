@@ -1,0 +1,59 @@
+import React from 'react';
+import { theme, disp } from '../../theme.js';
+import { fmtNum } from '../../log.js';
+
+const cap = { fontSize: 8.5, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.sub, fontFamily: theme.font };
+const tagStyle = c => ({ display: 'inline-block', verticalAlign: 'middle', marginLeft: 6, fontSize: 11, fontWeight: 800, color: c, border: `1px solid ${c}66`, background: c + '1A', borderRadius: 5, padding: '1px 5px', fontFamily: theme.font });
+
+export const targetColor = tg => tg.kind === 'up' ? theme.gold : tg.kind === 'rep' ? theme.up : theme.sub;
+export const targetWord = tg => tg.kind === 'up' ? 'go up' : tg.kind === 'rep' ? '+' + (tg.reps - tg.fromReps) + ' rep' + (tg.reps - tg.fromReps === 1 ? '' : 's') : 'repeat';
+export const targetLine = tg => 'Target ' + fmtNum(tg.weight) + ' × ' + tg.reps + ' · ' + targetWord(tg);
+export const chipText = tg => tg.kind === 'up' ? '▲ Go up' : tg.kind === 'rep' ? '+' + (tg.reps - tg.fromReps) + (tg.reps - tg.fromReps === 1 ? ' rep' : ' reps') : tg.gap ? '= Repeat' : '= Repeat';
+
+export function whyText(tg, ex) {
+  if (tg.kind === 'up') return 'All ' + tg.n + ' sets hit ' + tg.fromReps + ' last time, the top of ' + ex.reps + '.';
+  if (tg.kind === 'rep') return 'Every set hit ' + tg.fromReps + ' last time.';
+  if (tg.gap) return tg.gap + ' weeks since you last did this. Repeat it before you progress.';
+  if (tg.n < tg.planned) return 'Only ' + tg.n + ' of ' + tg.planned + ' sets last time.';
+  if (tg.mode === 'weight') return 'Hit ' + tg.hi + ' on every set to go up.';
+  const i = tg.lastSets.findIndex(r => r < tg.fromReps);
+  return i >= 0 ? 'Set ' + (i + 1) + ' got ' + tg.lastSets[i] + ' last time. Hit ' + tg.fromReps + ' on every set before adding a rep.' : 'Repeat last time.';
+}
+
+// This week: the target in big numbers, the change as small tags on them, the reason in the smallest text.
+export function TargetBlock({ tg, ex, unit, folded }) {
+  const c = targetColor(tg), chip = <span style={{ fontSize: 11, fontWeight: 800, color: tg.kind === 'repeat' ? theme.text : theme.black, background: tg.kind === 'up' ? theme.gold : tg.kind === 'rep' ? theme.up : theme.raised, borderRadius: 5, padding: '3px 7px', whiteSpace: 'nowrap' }}>{chipText(tg)}</span>;
+  if (folded) return <div data-testid="hint-folded" data-kind={tg.kind} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: theme.carbon, borderRadius: 10, padding: '9px 12px', margin: '12px 0 0' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}><span style={cap}>{'This week'}</span><span style={{ ...disp, fontSize: 18, color: theme.text }}>{fmtNum(tg.weight) + ' × ' + tg.reps}</span></div>{chip}</div>;
+  const up = tg.kind === 'up', rep = tg.kind === 'rep';
+  return <div data-testid="hint" data-kind={tg.kind} style={{ background: theme.carbon, borderRadius: 10, padding: '11px 12px 10px', margin: '12px 0 0' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}><span style={cap}>{'This week'}</span>{chip}</div>
+    <div style={{ display: 'flex', gap: 14, alignItems: 'baseline' }}>
+      <div style={{ flex: 1, whiteSpace: 'nowrap' }}><span style={{ ...disp, fontSize: 32, lineHeight: '36px', color: up ? theme.gold : theme.text }}>{fmtNum(tg.weight)}</span><span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' ' + unit}</span>{up && <span style={tagStyle(theme.gold)}>{'+' + fmtNum(Math.round((tg.weight - tg.from) * 100) / 100)}</span>}</div>
+      <div style={{ flex: 1, whiteSpace: 'nowrap' }}><span style={{ ...disp, fontSize: 32, lineHeight: '36px', color: rep ? theme.up : theme.text }}>{tg.reps}</span><span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' reps'}</span>{up && <span style={tagStyle(theme.sub)}>{'↓ from ' + tg.fromReps}</span>}{rep && <span style={tagStyle(theme.up)}>{'+' + (tg.reps - tg.fromReps)}</span>}</div>
+    </div>
+    <div style={{ fontSize: 10.5, color: theme.muted, marginTop: 6, lineHeight: 1.4 }}>{whyText(tg, ex)}</div>
+  </div>;
+}
+
+// Last time on one line; sets that fell short of the best set are amber.
+export function LastLine({ last, today, tg }) {
+  if (!last || !last.sets.length) return null;
+  const sets = last.sets, ws = sets.map(s => parseFloat(s.weight) || 0), same = ws.every(w => w === ws[0]), aim = Math.max(...sets.map(s => parseFloat(s.reps) || 0));
+  const days = Math.round((new Date(today + 'T12:00:00') - new Date(last.date + 'T12:00:00')) / 86400000), label = days >= 5 && days <= 9 ? 'Last week' : 'Last time';
+  return <div data-testid="last-line" style={{ display: 'flex', gap: 8, alignItems: 'baseline', margin: '10px 2px 0' }}>
+    <span style={{ ...cap, width: 62, flexShrink: 0 }}>{label}</span>
+    <span style={{ fontSize: 14, color: theme.text, fontWeight: 600, fontFamily: theme.font }}>
+      {same && <>{fmtNum(ws[0]) + ' × '}</>}
+      {sets.map((s, i) => { const r = parseFloat(s.reps) || 0, short = tg && tg.kind === 'repeat' && !tg.gap && r < aim;
+        return <React.Fragment key={i}>{i > 0 && ' · '}<span style={{ color: short ? theme.warn : theme.text }}>{(same ? '' : fmtNum(ws[i]) + '×') + r}</span></React.Fragment>; })}
+    </span></div>;
+}
+
+export function NoteBlock({ text }) {
+  if (!text) return null;
+  return <div data-testid="note-block" style={{ display: 'flex', gap: 8, margin: '8px 0 0', background: theme.carbon, borderLeft: `2px solid ${theme.gold}`, borderRadius: 6, padding: '7px 10px' }}>
+    <span style={{ fontSize: 12, color: theme.sub }}>{'✎'}</span><span style={{ fontSize: 12.5, color: theme.text, lineHeight: 1.4, whiteSpace: 'pre-line' }}>{text}</span></div>;
+}
+
+export const progLabel = (p, unit, jump) => (p.mode === 'none' ? 'no suggestion' : p.mode === 'weight' ? 'same reps' : '+' + p.step + ' rep' + (p.step === 1 ? '' : 's') + ' a week') + (p.mode === 'none' ? '' : ' · jump ' + fmtNum(jump));

@@ -74,6 +74,39 @@ export function progressionHint(ex, last, jump) {
   return { kind: 'repeat', weight: w, ...info };
 }
 
+// ---- next target (reps and weight) ----
+// prog: { mode: 'reps' | 'weight' | 'none', step: 1-3, jump }. Modes:
+//  reps   – same reps on every set; add `step` reps a week up to the top of the range, then add the jump and drop to the bottom.
+//  weight – reps stay at the top of the range; add the jump when every set hits it.
+// A short set last time (or fewer sets than planned) repeats the target. Reps always land inside the current range, so a phase change snaps them.
+// Three weeks or more away from a lift repeats last time instead of progressing.
+export const PROG_MODES = ['reps', 'weight', 'none'];
+export const GAP_DAYS = 21;
+export function nextTarget(ex, last, prog, todayKey) {
+  const p = prog || {}, mode = p.mode || 'reps', step = Math.min(Math.max(Math.round(p.step) || 1, 1), 3), jump = p.jump > 0 ? p.jump : 0;
+  if (mode === 'none' || exerciseKind(ex) !== 'loaded' || !last || !last.sets.length) return null;
+  const band = parseBand(ex.reps); if (!band) return null;
+  const lo = band.lo, hi = band.hi, clamp = r => Math.min(Math.max(r, lo), hi);
+  const sets = last.sets, planned = Math.max(Number(ex.sets) || 0, 1);
+  const w = Math.max(...sets.map(s => num(s.weight))); if (!(w > 0)) return null;
+  const at = sets.filter(s => num(s.weight) === w), reps = at.map(s => num(s.reps));
+  const aim = Math.max(...reps), complete = at.length >= planned, even = reps.every(r => r >= aim);
+  const base = { from: w, fromReps: aim, lo, hi, n: at.length, planned, hit: reps.filter(r => r >= aim).length, jump, mode, step, lastSets: at.map(s => num(s.reps)) };
+  const gap = todayKey && last.date ? Math.round((parseDateKey(todayKey) - parseDateKey(last.date)) / 86400000) : 0;
+  if (gap >= GAP_DAYS) return { kind: 'repeat', weight: w, reps: clamp(aim), gap: Math.round(gap / 7), ...base };
+  if (mode === 'weight') {
+    const allTop = complete && reps.every(r => r >= hi);
+    return allTop && jump > 0 ? { kind: 'up', weight: Math.round((w + jump) * 100) / 100, reps: hi, ...base } : { kind: 'repeat', weight: w, reps: hi, ...base };
+  }
+  if (complete && even && aim >= hi) return jump > 0 ? { kind: 'up', weight: Math.round((w + jump) * 100) / 100, reps: lo, ...base } : { kind: 'repeat', weight: w, reps: hi, ...base };
+  if (complete && even) return { kind: 'rep', weight: w, reps: clamp(aim + step), ...base };
+  return { kind: 'repeat', weight: w, reps: clamp(aim), ...base };
+}
+export const progOf = (settings, exId) => {
+  const s = settings || {}, per = (s.exProg && s.exProg[exId]) || {};
+  return { mode: per.mode || s.progMode || 'reps', step: per.step || s.progStep || 1, jump: jumpFor(s, s.exJump, exId) };
+};
+
 // ---- ghost (prefill) values: grey placeholders, never stored until the set is checked ----
 export function ghostFor(ex, last, sets, i) {
   const s = sets[i], kind = exerciseKind(ex);

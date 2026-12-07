@@ -3,7 +3,7 @@ import { theme } from '../../theme.js';
 import { Sheet, MenuRow } from './Sheet.jsx';
 import { PrimaryButton } from '../ui.jsx';
 import { GuideSheet } from './GuideSheet.jsx';
-import { JUMP_CHOICES, fmtNum, swapCandidates, weeksAgo, lastSessions, exerciseKind } from '../../log.js';
+import { JUMP_CHOICES, fmtNum, swapCandidates, weeksAgo, lastSessions, exerciseKind, parseBand } from '../../log.js';
 import { formatShortDate, parseDateKey } from '../../utils.js';
 
 const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub });
@@ -51,25 +51,35 @@ export function SwapSheet({ ex, ctx, canReplace, onClose, onSwap }) {
   </Sheet>;
 }
 
-export function JumpSheet({ ex, unit, current, isOverride, defaultJump, last, onClose, onSave }) {
-  const choices = JUMP_CHOICES[unit === 'kg' ? 'kg' : 'lbs'], [val, setVal] = React.useState(current), [custom, setCustom] = React.useState(!choices.includes(current)), [scope, setScope] = React.useState('one');
-  return <Sheet eyebrow="Weight jump" title={ex.name} onClose={onClose}>
-    <div style={{ fontSize: 12, color: theme.sub, marginBottom: 10 }}>{'How much “Try…” adds to last time’s weight'}</div>
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-      {choices.map(c => <button key={c} style={chip(!custom && Number(val) === c)} onClick={() => { setVal(c); setCustom(false); }}>{fmtNum(c)}</button>)}
-      <button style={chip(custom)} onClick={() => setCustom(true)}>{'Custom'}</button>
+export function ProgressionSheet({ ex, unit, prog, isOverride, defaultJump, last, lastReps, onClose, onSave }) {
+  const choices = JUMP_CHOICES[unit === 'kg' ? 'kg' : 'lbs'], [mode, setMode] = React.useState(prog.mode), [step, setStep] = React.useState(prog.step), [val, setVal] = React.useState(prog.jump), [custom, setCustom] = React.useState(!choices.includes(prog.jump)), [scope, setScope] = React.useState('one');
+  const band = parseBand(ex.reps), lo = band ? band.lo : 0, hi = band ? band.hi : 0, j = Number(val) || 0, w = last || 0, ww = n => (w ? fmtNum(w + n) : '–');
+  const seq = []; if (band && step > 0) { for (let r = lo; r < hi; r += step) seq.push(r); seq.push(hi); }
+  const exRep = band ? (w ? fmtNum(w) : '–') + '×' + seq.join(' → ' + (w ? fmtNum(w) : '–') + '×') + ' → ' + ww(j) + '×' + lo : '';
+  const exWt = band ? (w ? fmtNum(w) : '–') + '×' + hi + ' → ' + ww(j) + '×' + hi : '';
+  const opt = (id, title, body, example) => <button key={id} data-testid={'prog-' + id} onClick={() => setMode(id)} style={{ textAlign: 'left', border: `1.5px solid ${mode === id ? theme.text : theme.border}`, borderRadius: 10, padding: '10px 12px', background: theme.carbon, fontFamily: 'inherit', cursor: 'pointer', display: 'block', width: '100%' }}>
+    <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{title}</div><div style={{ fontSize: 11.5, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{body}</div>{example && <div style={{ fontSize: 11, color: theme.muted, marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>{example}</div>}</button>;
+  return <Sheet eyebrow="Progression" title={ex.name} onClose={onClose}>
+    <div style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{'How you progress'}</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+      {opt('reps', 'Add reps, then weight', 'Add reps each week until the top of the range, then add weight and drop to the bottom.', exRep)}
+      {opt('weight', 'Same reps, add weight', 'Reps stay at the top of the range. Add weight when every set hits them; repeat if one falls short.', exWt)}
+      {opt('none', 'No suggestion', 'Just show last time.')}
     </div>
-    {custom && <input aria-label="Custom jump" type="text" inputMode="decimal" value={val} onChange={e => setVal(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.carbon, border: 'none', borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: theme.font, marginBottom: 12, boxSizing: 'border-box' }} />}
+    {mode === 'reps' && <><div style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{'Reps added each week'}</div>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>{[1, 2, 3].map(n => <button key={n} data-testid={'prog-step-' + n} style={{ ...chip(step === n), flex: 1, padding: '9px 0' }} onClick={() => setStep(n)}>{'+' + n}</button>)}</div></>}
+    {mode !== 'none' && <><div style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 8 }}>{'Weight jump'}</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        {choices.map(c => <button key={c} style={chip(!custom && Number(val) === c)} onClick={() => { setVal(c); setCustom(false); }}>{fmtNum(c)}</button>)}
+        <button style={chip(custom)} onClick={() => setCustom(true)}>{'Custom'}</button>
+      </div>
+      {custom && <input aria-label="Custom jump" type="text" inputMode="decimal" value={val} onChange={e => setVal(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: '100%', background: theme.carbon, border: 'none', borderRadius: 10, padding: '11px 12px', color: theme.text, fontSize: 16, fontFamily: theme.font, marginBottom: 12, boxSizing: 'border-box' }} />}</>}
     <div style={segWrap}>
       <button style={seg(scope === 'one')} onClick={() => setScope('one')}>{'This exercise only'}</button>
       <button style={seg(scope === 'all')} onClick={() => setScope('all')}>{'All exercises (default)'}</button>
     </div>
-    <div style={{ background: theme.carbon, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: theme.sub, marginBottom: 6 }}><span>{'Last time'}</span><b style={{ color: theme.text }}>{last ? fmtNum(last) + ' ' + unit : '–'}</b></div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: theme.sub }}><span>{'Next hint'}</span><b style={{ color: theme.gold }}>{last ? fmtNum(last + (Number(val) || 0)) + ' ' + unit : '–'}</b></div>
-    </div>
-    <div style={{ fontSize: 10, color: theme.muted, marginBottom: 12, lineHeight: 1.5 }}>{'The default also lives in Settings. Without any setting it is ' + fmtNum(defaultJump) + ' ' + unit + '.'}</div>
-    <PrimaryButton onClick={() => { const n = Number(val); if (n > 0) onSave(n, scope); }} color={theme.accent} style={{ width: '100%' }}>{'Save'}</PrimaryButton>
+    <div style={{ fontSize: 10, color: theme.muted, marginBottom: 12, lineHeight: 1.5 }}>{'The jump default also lives in Settings. Without any setting it is ' + fmtNum(defaultJump) + ' ' + unit + '.'}</div>
+    <PrimaryButton onClick={() => { const n = Number(val); onSave({ mode, step, jump: n > 0 ? n : prog.jump }, scope); }} color={theme.accent} style={{ width: '100%' }}>{'Save'}</PrimaryButton>
   </Sheet>;
 }
 

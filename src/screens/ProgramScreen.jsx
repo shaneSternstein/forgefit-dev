@@ -8,6 +8,8 @@ import { DaySheet } from '../components/program/DaySheet.jsx';
 import { MoveSheet } from '../components/log/MoveSheet.jsx';
 import { ScheduleSheet } from '../components/program/ScheduleSheet.jsx';
 import { scheduleOf } from '../schedule.js';
+import { StretchSettingsSheet } from '../components/log/Stretch.jsx';
+import { stretchCfg } from '../stretches.js';
 import { normalizeFocus } from '../focus.js';
 import { SetupWizard } from '../components/SetupWizard.jsx';
 import { SavedPrograms } from '../components/program/SavedPrograms.jsx';
@@ -117,11 +119,13 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '2px 0 4px' }}>{'Plan'}</div>
       <MenuRow title="Shape program" sub="Plan, balance and focus" onClick={() => { setSheet(null); setFixGrp(null); setShape('plan'); }} />
       <MenuRow title="Schedule" sub={(sc => sc.type === 'cycle' ? 'Rolling cycle: ' + sc.len + ' days, ' + sc.sessions + ' sessions' : 'Fixed week: ' + sc.sessions + ' sessions')(scheduleOf(settings, days))} onClick={() => setSheet('schedule')} />
+      <MenuRow title="Stretches" sub={(c => (c.warm ? 'Warm-up on' : 'Warm-up off') + ' · ' + (c.cool ? 'cool-down on' : 'cool-down off'))(stretchCfg(settings))} onClick={() => setSheet('stretch')} />
       <MenuRow title="Reset this week to the plan" sub="Clear changes saved for single days this week" onClick={() => { setSheet(null); resetDays(cards.filter(c => !c.logged && overrides[c.key]), 'This week follows the plan'); }} />
       <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '14px 0 4px' }}>{'Start over'}</div>
       <MenuRow title="Start a new program" sub="Guided setup, build your own, or restart at Week 1" onClick={() => { setStartPick('guided'); setSheet('start'); }} />
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}
     </Sheet>}
+    {sheet === 'stretch' && <StretchSettingsSheet settings={settings} onSave={onSaveSettings} onClose={() => setSheet(null)} />}
     {sheet === 'schedule' && <ScheduleSheet ctx={ctx} sessions={sessions} draft={{}} onClose={() => setSheet(null)} onApply={async (res, msg) => { snapNow('Before changing the schedule'); const snap = { days, overrides, settings }; setSheet(null); await onSaveDays(res.days); await onSaveOverrides(res.overrides); await onSaveSettings(res.settings); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
     {sheet === 'start' && <Sheet eyebrow="Start over" title="Start a new program" onClose={() => setSheet(null)}>
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, margin: '-6px 0 10px' }}>{'Your logged workouts, history and streaks stay. A copy of this plan is saved first.'}</div>

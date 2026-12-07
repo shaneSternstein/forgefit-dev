@@ -1,0 +1,16 @@
+// RELEASE NOTES. Every push to the LIVE site must add an entry here (newest first) and bump the version.
+// People see the "What's new" screen once, the first time they open the app on a version they have not seen.
+// Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
+export const RELEASES = [
+  { version: '19.0', date: '2026-12-07', title: 'Targets, stretches and a Last week card', items: [
+    { h: 'Clearer targets on Log', t: 'Each exercise now leads with this week\'s target (weight and reps), then last time, then your note. Checking a set accepts the target, and each checked set shows how many reps you gained or lost.' },
+    { h: 'Rep suggestions', t: 'Add reps each week until you reach the top of the range, then add weight and start low again. Change the style per exercise from "Progression" on the card, or for all exercises.' },
+    { h: 'Warm-up and cool-down', t: 'Dynamic stretches before you lift and static holds after, picked from the muscles that day works. Tap Play all for a guided timer that switches sides for you. Turn them on or off in Program > Stretches, or skip a day.' },
+    { h: 'Last week card', t: 'Progress > Overview now shows how last week went next to this one, and the muscle balance moved to the bottom of the page.' }
+  ] }
+];
+export const APP_VERSION = RELEASES[0].version;
+const num = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
+export const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+// Releases the person has not seen yet (newest first, at most 3). Nothing seen yet: just the latest.
+export const unseenReleases = seen => !seen ? RELEASES.slice(0, 1) : RELEASES.filter(r => newer(r.version, seen)).slice(0, 3);

@@ -48,17 +48,17 @@ with sync_playwright() as p:
     check('Push A' in pg.get_by_test_id('log-title').text_content(), 'Monday is Push A')
     check(pg.get_by_role('button', name='Check set W', exact=True).count() == 1, 'last time\'s warm-up comes back as a W set')
     check(ph(pg, 'W') == '45' and ph(pg, 'W', 'Reps') == '8', 'warm-up shows grey numbers from last time (45 x 8)')
-    check(ph(pg, '1') == '135' and ph(pg, '1', 'Reps') == '10', 'working set shows grey last-time numbers (135 x 10)')
+    check(ph(pg, '1') == '140' and ph(pg, '1', 'Reps') == '6', 'working set shows the grey target (140 x 6: top of 6-10 last time, so up and back to the bottom)')
+    check('135×10' in pg.get_by_test_id('set-row-1').inner_text(), 'the Last column still shows last time (135 x 10)')
     check(pg.get_by_label('Weight set 1', exact=True).input_value() == '', 'prefill is ghost text only (nothing stored yet)')
     hint = pg.get_by_test_id('hint').inner_text()
-    check('Go up' in hint and '140' in hint and 'All 4 sets hit 10 reps at 135' in hint, 'all sets hit the top of 6-10: hint says try 140 (135 + default jump 5): ' + hint.replace('\n', ' '))
+    check('Go up' in hint and '140' in hint and 'All 4 sets hit 10 last time' in hint, 'all sets hit the top of 6-10: hint says try 140 (135 + default jump 5): ' + hint.replace('\n', ' '))
     check(pg.get_by_role('button', name='Check set 1', exact=True).get_attribute('aria-pressed') == 'false', 'sets start unchecked')
     pg.screenshot(path='/tmp/log-1.png')
 
-    # hint fills the weight but never logs by itself
-    pg.get_by_role('button', name='Use 140').click(); pg.wait_for_timeout(150)
-    check(pg.get_by_label('Weight set 1', exact=True).input_value() == '140' and pg.get_by_label('Weight set 4', exact=True).input_value() == '140' and pg.get_by_role('button', name='Check set 1', exact=True).get_attribute('aria-pressed') == 'false', 'tapping the hint fills 140 into the open sets without checking them')
-    check(pg.get_by_label('Weight set W', exact=True).input_value() == '', 'the hint leaves warm-ups alone')
+    # the target shows as grey numbers and is never stored until the set is checked
+    check(pg.get_by_label('Weight set 1', exact=True).input_value() == '' and pg.get_by_label('Weight set 4', exact=True).input_value() == '', 'the target is grey text only')
+    check(pg.get_by_text('Use 140').count() == 0, 'there is no Use button: checking a set accepts the target')
 
     # explicit check: one tap accepts the grey numbers; the warm-up is logged but flagged
     chk(pg, 'W')
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     check('Next:' in pg.get_by_test_id('rest-dock').inner_text(), 'dock names the next set')
     chk(pg, '1')
     d = store(pg, 'session:draft')[D(0)]['exSets']['flat_bench']
-    check(d[0]['warm'] and d[0]['done'] and d[0]['weight'] == '45' and d[0]['reps'] == '8' and d[1]['done'] and d[1]['weight'] == '140' and d[1]['reps'] == '10', 'one tap on the check logs the grey numbers (warm-up 45 x 8 flagged warm, set 1 = 140 x 10)')
+    check(d[0]['warm'] and d[0]['done'] and d[0]['weight'] == '45' and d[0]['reps'] == '8' and d[1]['done'] and d[1]['weight'] == '140' and d[1]['reps'] == '6', 'one tap on the check logs the grey numbers (warm-up 45 x 8 flagged warm, set 1 = 140 x 10)')
     check(pg.get_by_role('button', name='Uncheck set 1', exact=True).get_attribute('aria-pressed') == 'true', 'checked set shows as done')
     check(pg.get_by_test_id('hint').count() == 0, 'the hint goes away once you start logging')
     # end-time clock: jump 45 s ahead, the dock follows the clock, not a tick count
@@ -84,7 +84,11 @@ with sync_playwright() as p:
     check(pg.get_by_test_id('rest-dock').count() == 0, 'Skip closes the dock')
     chk(pg, '2')
     d = store(pg, 'session:draft')[D(0)]['exSets']['flat_bench']
-    check(d[2]['weight'] == '140' and d[2]['reps'] == '10' and d[2]['done'], 'set 2 logs 140 x 10')
+    check(d[2]['weight'] == '140' and d[2]['reps'] == '6' and d[2]['done'], 'set 2 logs the target, 140 x 6')
+    pg.get_by_label('Reps set 2', exact=True).fill('10'); pg.wait_for_timeout(120)
+    d = store(pg, 'session:draft')[D(0)]['exSets']['flat_bench']
+    check(d[2]['reps'] == '10' and d[2]['done'], 'a checked set can still be edited (typed 10 reps)')
+    check(pg.get_by_test_id('hint-folded').count() == 1 and '140 × 6' in pg.get_by_test_id('hint-folded').inner_text(), 'after the first set the target folds to one line')
     pg.get_by_test_id('rest-dock').get_by_role('button', name='Skip').click()
     # typed numbers win over the ghost
     pg.get_by_label('Weight set 3', exact=True).fill('142.5'); pg.get_by_label('Reps set 3', exact=True).fill('8'); chk(pg, '3')
@@ -123,7 +127,7 @@ with sync_playwright() as p:
     pg.get_by_role('dialog').get_by_role('button', name='2.5', exact=True).click(); sheet_btn(pg, 'This exercise only').click(); sheet_btn(pg, 'Save').click(); pg.wait_for_timeout(200)
     st = store(pg, 'settings:user')
     check(st.get('exJump', {}).get('inc_bench') == 2.5 and not st.get('weightJump'), 'jump override saved for this exercise only')
-    check('jump 2.5' in pg.get_by_role('button', name='Change weight jump').inner_text(), 'the "jump" link shows the override')
+    check('jump 2.5' in pg.get_by_role('button', name='Change progression').inner_text(), 'the "jump" link shows the override')
 
     # ---- history
     pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('History').click(); pg.wait_for_timeout(150)

@@ -19,6 +19,8 @@ export const theme = {
     accent: "#E0263A",
     gold: "#F4BF3F",      // wins only
     good: "#2CAD58",
+    up: "#5FD38D",        // more reps, plan met
+    warn: "#F0C14B",      // a set that fell short
     btn: "linear-gradient(135deg,#D61F35,#F0402F 50%,#FF7A2A)",
     font: "FF,system-ui,-apple-system,sans-serif",
     fontDisplay: "FD,FF,system-ui,sans-serif"
