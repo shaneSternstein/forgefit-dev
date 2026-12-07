@@ -78,6 +78,21 @@ with sync_playwright() as p:
     check(tid(pg, 'warm-card').count() == 0 and tid(pg, 'cool-card').count() == 1, 'warm-up off hides its card; cool-down stays')
     check(tid(pg, 'cool-count').inner_text().endswith('/6'), 'six stretches in the cool-down now')
 
+
+    # a saved (finished) day still offers the cool-down but not the warm-up; a future training day shows both
+    k = today.isoformat()
+    pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('forgefit:settings:user')); s.stretch.warm = true; localStorage.setItem('forgefit:settings:user', JSON.stringify(s)); }")
+    pg.evaluate("k => { const d = JSON.parse(localStorage.getItem('forgefit:session:draft') || '{}'); d[k] = { ...(d[k] || {}), finished: true, stretch: {} }; localStorage.setItem('forgefit:session:draft', JSON.stringify(d)); }", k); pg.reload(); pg.wait_for_timeout(700)
+    check(tid(pg, 'cool-card').count() == 1 and tid(pg, 'warm-card').count() == 0, 'after the workout is saved: cool-down stays, warm-up goes')
+    pg.get_by_role('button', name='Next week', exact=True).click(); pg.wait_for_timeout(250)
+    days = pg.locator('[data-testid="week-strip"] button')
+    shown = False
+    for i in range(days.count()):
+        days.nth(i).click(); pg.wait_for_timeout(200)
+        if pg.locator('button[aria-label^="Open "]').count() or pg.locator('[data-testid^="ex-"]').count():
+            shown = tid(pg, 'warm-card').count() == 1 and tid(pg, 'cool-card').count() == 1; break
+    check(shown, 'a training day in a future week shows warm-up and cool-down')
+
     # What's new
     pg.goto('file://' + str(root / 'index.html') + '#whatsnew'); pg.reload(); pg.wait_for_timeout(700)
     check(tid(pg, 'whats-new').count() == 1 and 'Warm-up and cool-down' in tid(pg, 'whats-new').inner_text(), "What's new shows the release notes")
