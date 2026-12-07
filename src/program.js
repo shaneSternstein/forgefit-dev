@@ -86,11 +86,13 @@ export function currentPhaseIndex(settings, phases) {
   return i < 0 ? phases.length - 1 : i;
 }
 // Weekly-set rows for the ribbon and the Balance tab. sc = phase index (default: the current phase); routine mode uses one week.
+export function routineOverrides(overrides) {
+  if (!overrides) return overrides; const t = toDateKey(getToday()), ov = {}; Object.keys(overrides).forEach(k => { if (k >= t) ov[k] = overrides[k]; }); return ov;
+}
 export function balanceRows(settings, days, overrides, phases, routine, sc) {
   const s2 = routine ? 'all' : (sc == null ? currentPhaseIndex(settings, phases) : sc), rg = scopeRange(settings, phases, routine, s2);
   // A routine week describes the plan, not history: one-day lists on days already behind us (often baked when a workout was logged) must not hide later edits to the routine.
-  let ov = overrides; if (routine && overrides) { const t = toDateKey(getToday()); ov = {}; Object.keys(overrides).forEach(k => { if (k >= t) ov[k] = overrides[k]; }); }
-  return weeklyRows(settings, days, ov, phases, normalizeFocus(settings.focus), { start: rg.start, end: rg.end });
+  return weeklyRows(settings, days, routine ? routineOverrides(overrides) : overrides, phases, normalizeFocus(settings.focus), { start: rg.start, end: rg.end });
 }
 const lc = s => s.toLowerCase();
 export function behindLine(rows) {

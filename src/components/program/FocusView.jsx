@@ -2,7 +2,7 @@ import React from 'react';
 import { theme } from '../../theme.js';
 import { Radar } from '../Radar.jsx';
 import { weeklyRows, aimOf, normalAim, DEFAULT_AIMS } from '../../bands.js';
-import { scopeRange } from '../../program.js';
+import { scopeRange, routineOverrides } from '../../program.js';
 import { FOCUS_GROUPS, FOCUS_PRESETS, DIAL_LABELS, applyPreset, setDial, dialOf, presetByName, normalizeFocus } from '../../focus.js';
 import { PhaseChips } from './PhaseChips.jsx';
 
@@ -14,7 +14,7 @@ const dial = on => ({ padding: '5px 10px', borderRadius: 8, border: `1px solid $
 export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims }) {
   const [edit, setEdit] = React.useState(false), focus = normalizeFocus(settings.focus), preset = presetByName(focus.preset), [nums, setNums] = React.useState(false);
   const rg = scopeRange(settings, draft.phases, routine, routine ? 'all' : sc);
-  const rows = React.useMemo(() => weeklyRows(settings, draft.days, draft.overrides, draft.phases, focus, { start: rg.start, end: rg.end }), [settings, draft, sc, routine]);
+  const rows = React.useMemo(() => weeklyRows(settings, draft.days, routine ? routineOverrides(draft.overrides) : draft.overrides, draft.phases, focus, { start: rg.start, end: rg.end }), [settings, draft, sc, routine]);
   const aims = FOCUS_GROUPS.map(g => aimOf(settings, focus, g)), by = {}; (rows || []).forEach(r => { by[r.name] = r.value; });
   const max = Math.max(24, ...aims.map(a => a[1]), ...FOCUS_GROUPS.map(g => by[g] || 0)), top = Math.ceil(max / 4) * 4;
   return <div>

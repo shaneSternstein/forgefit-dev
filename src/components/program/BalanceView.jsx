@@ -1,7 +1,7 @@
 import React from 'react';
 import { theme, dispTitle } from '../../theme.js';
 import { weeklyRows, suggest, trim, STATUS } from '../../bands.js';
-import { scopeRange } from '../../program.js';
+import { scopeRange, routineOverrides } from '../../program.js';
 import { normalizeFocus } from '../../focus.js';
 import { FULL_LIBRARY, enabledEquipment } from '../../library.js';
 import { primaryGroup, profileFor } from '../../balance.js';
@@ -49,7 +49,7 @@ export function BalanceBars({ rows, testId }) {
 
 // Balance: how many sets a week each muscle gets against its aim. Tap a Behind muscle to Fix it with specific exercises.
 export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd, onReview, startGroup, onFocus }) {
-  const focus = normalizeFocus(settings.focus), { days, overrides } = draft, dp = draft.phases;
+  const focus = normalizeFocus(settings.focus), { days, overrides: rawOv } = draft, overrides = routine ? routineOverrides(rawOv) : rawOv, dp = draft.phases;
   const rg = scopeRange(settings, dp, routine, routine ? 'all' : sc), range = { start: rg.start, end: rg.end };
   const rows = React.useMemo(() => weeklyRows(settings, days, overrides, dp, focus, range), [settings, days, overrides, dp, sc, routine]);
   const [grp, setGrp] = React.useState(startGroup || null);
