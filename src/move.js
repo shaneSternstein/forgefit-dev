@@ -19,7 +19,7 @@ const same = (a, b) => a.rest === b.rest && JSON.stringify(a.cardio || null) ===
   && (a.rest || (a.day.id === b.day.id && a.day.label === b.day.label && listSig(a.exercises) === listSig(b.exercises)));
 
 // Write an entry as the date's override, or drop the override when it already matches the program.
-function writeEntry(ov, key, entry, ctx) {
+export function writeEntry(ov, key, entry, ctx) {
   const base = entryOf(parseDateKey(key), noOvr(ctx, key));
   if (same(entry, base)) { delete ov[key]; return; }
   ov[key] = entry.rest ? { rest: true, exercises: [], cardio: entry.cardio || null } : { day: entry.day, exercises: entry.exercises, cardio: entry.cardio || null };

@@ -53,7 +53,7 @@ export const SPLITS = {
     { key: 'hybrid', name: 'Push / Pull / Legs / Upper / Lower / Arms', desc: 'The big three, a full upper and lower, then an arms and shoulders day.', days: [D('Push', 'push'), D('Pull', 'pull'), D('Legs', 'legs'), D('Upper', 'upper'), D('Lower', 'lower'), D('Arms + shoulders', 'upper', 'sharms')] }]
 };
 export const splitFor = (dayCount, key) => (SPLITS[dayCount] || SPLITS[4]).find(s => s.key === key) || (SPLITS[dayCount] || SPLITS[4])[0];
-const WEEKDAYS = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+export const WEEKDAYS = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
 // Rolling cycle: `n` sessions in groups of `g`, each group followed by one rest day (g = 1 is every other day). Returns { layout: positions of the sessions, len }.
 export const RHYTHMS = [[1, 'Every other day', 'Train, rest, train, rest'], [2, '2 on, 1 off', 'Two sessions in a row, then a rest day'], [3, '3 on, 1 off', 'Three sessions in a row, then a rest day']];
 export function cycleLayout(n, g) {

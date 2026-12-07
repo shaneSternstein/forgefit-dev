@@ -1,0 +1,21 @@
+// Run: node tests/guide.test.js   (how-to guide mapping: every alias points at a real database entry)
+const esbuild = require('esbuild'), path = require('path');
+const C = esbuild.buildSync({ stdin: { contents: "export * from './src/guide.js'; export { DEFAULT_PROGRAM_DAYS } from './src/constants.js'; export { IMPORTED_LIBRARY } from './src/importedLibrary.js'; export { EXERCISE_LIBRARY } from './src/constants.js';", resolveDir: path.join(__dirname, '..') }, bundle: true, write: false, format: 'iife', globalName: 'M', platform: 'node', logLevel: 'error' });
+const mod = {}; new Function('module', C.outputFiles[0].text + '; module.exports = M;')(mod);
+const { DEFAULT_PROGRAM_DAYS, GUIDE_ALIAS, guideFor, imageUrl, videoUrl, IMPORTED_LIBRARY, EXERCISE_LIBRARY } = mod.exports;
+let fails = 0; const check = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const ids = new Set(IMPORTED_LIBRARY.map(x => x.id)), handIds = new Set(EXERCISE_LIBRARY.map(x => x.id));
+check(Object.values(GUIDE_ALIAS).every(v => ids.has(v)), 'every alias points at a real database id');
+check(Object.keys(GUIDE_ALIAS).every(k => handIds.has(k)), 'every alias key is one of your exercises');
+const none = EXERCISE_LIBRARY.filter(e => !guideFor(e));
+check(none.map(e => e.id).sort().join() === ['lb_burpee', 'lb_mountain', 'lb_nordic'].join(), 'only burpee, mountain climbers and nordic curl lack a guide: ' + none.map(e => e.id));
+const progEx = DEFAULT_PROGRAM_DAYS.flatMap(d => d.exercises || []);
+const progNone = progEx.filter(e => !guideFor(e)).map(e => e.id + ':' + e.name);
+check(progEx.length > 20 && progNone.every(s => /nordic|mountain|burpee/i.test(s)), 'every exercise in the default program has a guide (program ids differ from library ids): ' + progNone.join(', '));
+check(guideFor({ id: 'lever_squat', name: 'Lever Squat' }) && guideFor({ id: 'lever_squat', name: 'Lever Squat' }).id === 'Barbell_Squat', 'program id lever_squat reaches the squat guide');
+check(guideFor({ id: 'fe_Pushups', name: 'x' }).exact === true && guideFor({ id: 'fe_Pushups', name: 'x' }).id === 'Pushups', 'imported exercises map straight to their database id');
+check(guideFor({ id: 'lb_flat_bench', name: 'Flat Lever Bench Press' }).exact === false, 'machine moves are marked as closest match');
+check(guideFor({ id: 'custom_1', name: 'My Special Thing' }) === null, 'custom exercises have no guide');
+check(imageUrl('Pushups', 1).endsWith('/exercises/Pushups/1.jpg'), 'image url');
+check(videoUrl('Push-Up').includes('youtube.com') && videoUrl('Push-Up').includes('Push-Up'), 'video link');
+console.log(fails ? 'FAILS ' + fails : 'all passed'); if (fails) process.exit(1);

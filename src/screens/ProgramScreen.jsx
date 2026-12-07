@@ -6,6 +6,8 @@ import { theme, dispTitle } from '../theme.js';
 import { Sheet, MenuRow } from '../components/log/Sheet.jsx';
 import { DaySheet } from '../components/program/DaySheet.jsx';
 import { MoveSheet } from '../components/log/MoveSheet.jsx';
+import { ScheduleSheet } from '../components/program/ScheduleSheet.jsx';
+import { scheduleOf } from '../schedule.js';
 import { normalizeFocus } from '../focus.js';
 import { SetupWizard } from '../components/SetupWizard.jsx';
 import { SavedPrograms } from '../components/program/SavedPrograms.jsx';
@@ -110,6 +112,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       <MenuRow title="Phases & structure" sub="Edit phases, day names and the full template" onClick={() => { setSheet(null); setShape('plan'); }} />
       <MenuRow title="Balance" sub="Sets a week per muscle, and how to fix gaps" onClick={() => { setSheet(null); setFixGrp(null); setShape('balance'); }} />
       <MenuRow title="Focus" sub="Your target muscle balance: presets and dials" onClick={() => { setSheet(null); setShape('focus'); }} />
+      <MenuRow title="Schedule" sub={(sc => sc.type === 'cycle' ? 'Rolling cycle: ' + sc.len + ' days, ' + sc.sessions + ' sessions' : 'Fixed week: ' + sc.sessions + ' sessions')(scheduleOf(settings, days))} onClick={() => setSheet('schedule')} />
       <MenuRow title="Reset this week to the plan" sub="Clear changes saved for single days this week" onClick={() => { setSheet(null); resetDays(cards.filter(c => !c.logged && overrides[c.key]), 'This week follows the plan'); }} />
       <MenuRow title="Run setup again" sub="Answer a few questions and get a new starting plan" onClick={() => setSheet('setup')} />
       <MenuRow title="Saved programs" sub="Favorites and automatic copies you can go back to" onClick={() => setSheet('saved')} />
@@ -117,6 +120,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
       {!routine && <MenuRow title="Routine mode" sub="Stop following phases, repeat one week" onClick={() => setSheet('routine')} />}
       <MenuRow title="New program" sub="Restart the week count at Week 1" danger onClick={() => setSheet('newprogram')} />
     </Sheet>}
+    {sheet === 'schedule' && <ScheduleSheet ctx={ctx} sessions={sessions} draft={{}} onClose={() => setSheet(null)} onApply={async (res, msg) => { snapNow('Before changing the schedule'); const snap = { days, overrides, settings }; setSheet(null); await onSaveDays(res.days); await onSaveOverrides(res.overrides); await onSaveSettings(res.settings); setPlanKey(k => k + 1); setToast({ kind: 'rec', label: msg, snap, id: Date.now() }); }} />}
     {sheet === 'setup' && <SetupWizard onCancel={() => setSheet(null)} onDone={plan => setConfirmPlan(plan)} startLabel="Replace my program" note="Your current program is saved first, under Saved programs > Automatic copies. Logged workouts and streaks stay as they are." />}
     {confirmPlan && <Sheet title="Replace your program?" onClose={() => setConfirmPlan(null)} z={900}>
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 16 }}>{'Your plan is replaced by this new one and the week count restarts at Week 1. A copy of your current program is saved first (Program menu, Saved programs), so you can go back. All logged workouts, records and streaks stay.'}</div>
