@@ -1,5 +1,8 @@
 # ForgeFit handoff (v19)
 
+## RULE: mockup before building (Shane, Dec 7)
+- For every revision or new feature, show a mockup (an HTML file in `docs/`, ideally two or three options next to the current version) and get his go-ahead before changing the app.
+
 ## RULE: every push to LIVE needs release notes (v19)
 - Before pushing to the live `forgefit` repo, add an entry at the TOP of `RELEASES` in `src/release.js` (version bumped, date, title, 3 to 6 items with a plain-language heading and one or two sentences saying what changed and where to find it). `APP_VERSION` follows the newest entry, so the build, backups and the crash log all show the same number.
 - The first time someone opens the app on a version they have not seen, `WhatsNew` (`src/components/WhatsNew.jsx`) covers the screen with those notes (up to 3 unseen releases, newest first). "Got it" stores `seenVersion` in the meta key (`forgefit:` meta, same place as `lastWelcomeDate`). New installs record the version when onboarding finishes and skip it.

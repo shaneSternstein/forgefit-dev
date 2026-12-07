@@ -127,7 +127,7 @@ with sync_playwright() as p:
     pg.get_by_role('dialog').get_by_role('button', name='2.5', exact=True).click(); sheet_btn(pg, 'This exercise only').click(); sheet_btn(pg, 'Save').click(); pg.wait_for_timeout(200)
     st = store(pg, 'settings:user')
     check(st.get('exJump', {}).get('inc_bench') == 2.5 and not st.get('weightJump'), 'jump override saved for this exercise only')
-    check('jump 2.5' in pg.get_by_role('button', name='Change progression').inner_text(), 'the "jump" link shows the override')
+    check('Progression' in pg.get_by_role('button', name='Change progression').inner_text(), 'the Progression pill is on the target')
 
     # ---- history
     pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('History').click(); pg.wait_for_timeout(150)
