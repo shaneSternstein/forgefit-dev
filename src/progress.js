@@ -150,6 +150,32 @@ export function weekProjection(ctx) {
   return { rows, focus: focus.preset, empty: full.empty && !rest };
 }
 
+// ---- the week that just ended ----
+// Volume = weight x reps on finished work sets of loaded exercises (the same sum the "lifted" milestone uses). Warm-ups, holds and bodyweight sets count as sets, not volume.
+export function weekVolume(sessions, monday) {
+  let vol = 0, sets = 0; const perDay = {};
+  for (let i = 0; i < 7; i++) {
+    const dk = toDateKey(addDays(monday, i)), s = sessions && sessions[dk]; if (!s) continue;
+    let v = 0, n = 0, ex = 0;
+    Object.values(s.exercises || {}).forEach(arr => { const w = (arr || []).filter(isWorkSet); if (w.length) ex++; w.forEach(t => { n++; if (isLoaded(t)) v += num(t.weight) * num(t.reps); }); });
+    if (n) perDay[dk] = { volume: Math.round(v), sets: n, exercises: ex }; vol += v; sets += n;
+  }
+  return { volume: Math.round(vol), sets, perDay };
+}
+// Last week's numbers for the Progress card, or null until there is a finished week with something planned or done.
+export function lastWeek(ctx) {
+  const { settings, days, overrides, phases, sessions } = ctx, mon = addDays(startOfWeek(getToday()), -7), sun = addDays(mon, 6), prevMon = addDays(mon, -7);
+  const info = weekInfo(mon, ctx); if (info.skipped || (!info.planned && !info.done)) return null;
+  const vol = weekVolume(sessions, mon), prev = weekVolume(sessions, prevMon), prevInfo = weekInfo(prevMon, ctx);
+  const volDelta = prev.volume > 0 && !prevInfo.skipped ? Math.round((vol.volume - prev.volume) / prev.volume * 100) : null;
+  const a = toDateKey(mon), b = toDateKey(sun), prs = allPRs(sessions).filter(p => p.date >= a && p.date <= b);
+  const focus = normalizeFocus(settings.focus), bal = ffBalance('1W', 0, settings, days, overrides, phases, sessions, { start: mon, end: sun });
+  const short = [], above = [];
+  if (info.planned && !bal.empty) bal.groups.forEach(g => { const aim = aimOf(settings, focus, g.name), done = r1(g.actVal); if (done < aim[0] - 1e-9) short.push(g.name); else if (done > aim[1] + 1e-9) above.push(g.name); });
+  const rows = info.days.filter(d => d.state === 'done' || d.state === 'missed').map(d => ({ dk: d.dk, label: d.label || 'Workout', state: d.state, ...(vol.perDay[d.dk] || { volume: 0, sets: 0, exercises: 0 }) }));
+  return { monday: a, sunday: b, planned: info.planned, done: info.done, missed: Math.max(0, info.planned - info.done), met: info.planned > 0 && info.done >= info.planned, counted: info.counted, volume: vol.volume, volDelta, prs, short, above, rows };
+}
+
 // ---- cardio ----
 export function cardioWeeks(rides, cat, n = 8, today = getToday()) {
   const cur = startOfWeek(today), out = [];

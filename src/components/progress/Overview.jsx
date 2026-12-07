@@ -4,8 +4,9 @@ import { Card, GradIcon } from '../ui.jsx';
 import { Sheet } from '../log/Sheet.jsx';
 import { PrimaryButton } from '../ui.jsx';
 import { ConsistencyCard, MilestoneCard, Bar } from './Consistency.jsx';
+import { LastWeekCard } from './LastWeek.jsx';
 import { addDays, toDateKey, getToday, parseDateKey, formatWeekdayShort } from '../../utils.js';
-import { cardioTotals, allPRs, estMax, sessionDone } from '../../progress.js';
+import { cardioTotals, allPRs, estMax, sessionDone, lastWeek } from '../../progress.js';
 
 // One muscle: sets done (solid) and still planned (hatched) on a track, with the aim range behind them.
 function Row({ r, scale, onClick }) {
@@ -47,13 +48,15 @@ export function PauseSheet({ onPick, onClose }) {
   </Sheet>;
 }
 
-export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, onProgram, onSaveSettings }) {
+export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, onProgram, onSaveSettings, onOpenWorkout }) {
   const [pauseOpen, setPauseOpen] = React.useState(false), { settings, sessions, rides } = ctx;
   const since = toDateKey(addDays(getToday(), -30)), w30 = Object.keys(sessions || {}).filter(k => k >= since && sessionDone(sessions, k)).length;
   const prs = allPRs(sessions), pr30 = prs.filter(p => p.date >= since).length, cardio30 = cardioTotals(rides, 'All', 30).min, recent = prs.slice(-3).reverse();
+  const lw = React.useMemo(() => lastWeek(ctx), [ctx]);
   const savePause = p => { onSaveSettings({ ...settings, pause: p }); setPauseOpen(false); };
   return <>
     <ConsistencyCard cons={cons} settings={settings} onPause={() => setPauseOpen(true)} onResume={() => { const { pause, ...rest } = settings; onSaveSettings(rest); }} />
+    <LastWeekCard lw={lw} unit={ctx.settings.unit || 'lbs'} exName={exName} onOpenWorkout={onOpenWorkout} />
     <MilestoneCard ms={ms} onOpen={onMilestones} />
     <WeekBalance proj={proj} onDrill={onDrill} onProgram={onProgram} />
     <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}><Tile v={w30} l="WORKOUTS · 30D" /><Tile v={pr30} l="PRS · 30D" /><Tile v={hm(cardio30) || '0m'} l="CARDIO · 30D" /></div>

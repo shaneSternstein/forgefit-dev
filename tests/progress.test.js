@@ -60,6 +60,18 @@ ok(['none', 'on', 'risk', 'counted', 'full', 'lost'].includes(cA.state), 'this w
 const wi = M.weekInfo(mon, ctxOf({}));
 ok(wi.days.length === 7 && wi.planned === 4 && wi.done === 0, 'week info: 7 days, 4 planned, 0 done with nothing logged');
 
+// ---- last week card
+const lw = M.lastWeek(ctxOf(sA)), v1 = M.weekVolume(sA, M.addDays(mon, -7)), v2 = M.weekVolume(sA, M.addDays(mon, -14));
+ok(lw && lw.planned === 4 && lw.done === 2 && lw.missed === 2 && !lw.met && lw.monday === K(M.addDays(mon, -7)) && lw.sunday === K(M.addDays(mon, -1)), 'last week: 2 of 4 planned, 2 missed, Monday to Sunday');
+ok(lw.volume === v1.volume && v1.volume > 0 && v2.volume > v1.volume && lw.volDelta === Math.round((v1.volume - v2.volume) / v2.volume * 100) && lw.volDelta < 0, 'last week volume is weight x reps of work sets, with the % change against the week before');
+ok(lw.rows.length === 4 && lw.rows.filter(r => r.state === 'missed').length === 2 && lw.rows.filter(r => r.state === 'done').every(r => r.volume > 0 && r.exercises > 0), 'rows: done days carry volume and exercise count, missed days are listed');
+ok(M.lastWeek(ctxOf({})) == null || M.lastWeek(ctxOf({})).done === 0, 'nothing logged and nothing done: no volume');
+const sM = build(weeksOf(17, 1, 4)), lwM = M.lastWeek(ctxOf(sM));
+ok(lwM.met && lwM.missed === 0 && lwM.volDelta === 0, 'a full week meets the plan, flat volume reads 0%');
+ok(M.lastWeek({ ...ctxOf({}), settings: { ...settings, startDate: K(mon) } }) === null, 'before the first finished week there is no card');
+const warm = { [K(M.addDays(mon, -7))]: { exercises: { x: [S(100, 10, { warm: true }), S(100, 5), S(50, 10, { done: false }), S(0, 10), S(45, '', { hold: true })] } } };
+ok(M.weekVolume(warm, M.addDays(mon, -7)).volume === 500, 'volume ignores warm-ups, unchecked sets, bodyweight and holds');
+
 // ---- milestones
 const cm = M.milestones(ctxOf(sA), cA), nWork = Object.keys(sA).length;
 ok(cm.workouts === nWork && cm.next.target === 50 || cm.next.target === 100 || nWork < 1, 'next workout milestone is on the ladder (' + cm.next.target + ' after ' + nWork + ')');

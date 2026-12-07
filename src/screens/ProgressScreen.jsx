@@ -36,7 +36,7 @@ export function ProgressScreen({ settings, sessions, rides, days, overrides, pha
     <Label style={{ marginBottom: 2 }}>{'Progress'}</Label>
     <div style={{ ...dispTitle, fontSize: 30, color: theme.text, marginBottom: 12 }}>{'Your Gains'}</div>
     <div role="tablist" style={{ display: 'flex', gap: 4, background: theme.steel, border: 'none', borderRadius: 8, padding: 3, marginBottom: 12 }}>{TABS.map(([k, l]) => <button key={k} role="tab" data-testid={'seg-' + k} aria-selected={seg === k} onClick={() => setSeg(k)} style={{ flex: 1, border: 'none', borderRadius: 6, padding: '9px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: seg === k ? theme.text : 'transparent', color: seg === k ? theme.black : theme.muted }}>{l}</button>)}</div>
-    {seg === 'overview' && <Overview ctx={ctx} cons={cons} ms={mil} proj={proj} exName={exName} onMilestones={() => setMs(true)} onDrill={g => setDrill(g)} onProgram={onOpenProgram} onSaveSettings={onSaveSettings} />}
+    {seg === 'overview' && <Overview ctx={ctx} cons={cons} ms={mil} proj={proj} exName={exName} onMilestones={() => setMs(true)} onDrill={g => setDrill(g)} onProgram={onOpenProgram} onSaveSettings={onSaveSettings} onOpenWorkout={k => setPage(k)} />}
     {seg === 'strength' && <StrengthTab ctx={ctx} ex={ex} onOpen={setExId} passProps={{ settings, sessions, days, overrides, phases }} />}
     {seg === 'cardio' && <CardioTab ctx={ctx} onSaveSettings={onSaveSettings} />}
     {seg === 'history' && <HistoryTab ctx={ctx} onOpenWorkout={k => setPage(k)} />}

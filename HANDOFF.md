@@ -261,3 +261,9 @@ Adding or editing an exercise on Log, for a day that follows the plan, shows a s
 Program header: star (testid saved-star, opens Saved programs, filled when the current days+phases match a favorite) and the ... menu.
 Menu groups: Plan (Shape program opens on the Plan tab with Balance and Focus as tabs, Schedule, Reset this week to the plan) and Start over (Start a new program, Routine mode when not already on it). Removed rows: Phases & structure, Balance, Focus, Run setup again, Saved programs, Equipment (Settings has it).
 Start a new program sheet (testids start-guided / start-own / start-restart / start-continue): Guided setup opens the wizard, Build my own opens the wizard with own=true (the days step ends with "Build my plan" and uses blankPlan), Restart this plan from this week uses the old New program confirm. Test: tests/menu.e2e.py. Mockup: docs/forgefit-menu-mockups.html.
+
+## Last week card (Progress → Overview)
+- Sits directly under the Consistency card. `lastWeek(ctx)` in src/progress.js (null until one finished week exists); card in src/components/progress/LastWeek.jsx.
+- Shows sessions done of planned ("Plan met" / "N missed"), volume (work sets, weight x reps, formatted like 31.4k) with % vs the week before, records count with names, and a one-line note of muscles short of / above their aim (from the 1W Balance data).
+- "Details ›" lists the week's workouts (label, exercise count, volume); missed days read "Missed"; tapping a done row opens that workout.
+- Tests: progress.test.js (last week card), progress.e2e.py.
