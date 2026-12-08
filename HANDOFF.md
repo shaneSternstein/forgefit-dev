@@ -319,4 +319,4 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - Pictures are regenerated from the real app with `python3 tools/help-shots.py` (seed account in `tools/help-shots/`). Re-run after UI changes that affect a pictured screen.
 - Deploy must copy `help/` and `sw.js`. Tests: `tests/info.e2e.py`.
 - Settings > "Getting started guide" replays the first-week intro cards (separate from these decks).
-- After retaking pictures, run `python3 tools/help-trim.py` so no picture starts or ends mid-line.
+- After retaking pictures, run `python3 tools/help-trim.py` then `python3 tools/help-split.py` (splits tall pictures into two readable views and writes src/helpSplit.js), then rebuild.

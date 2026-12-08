@@ -2,6 +2,7 @@ import React from 'react';
 import { theme } from '../theme.js';
 import { Icon } from './ui.jsx';
 import { HELP_DECKS, HELP_TITLES } from '../helpDecks.js';
+import { SPLIT } from '../helpSplit.js';
 
 // The info icon in the top bar. It opens a short swipeable deck for the tab you are on (Log, Program or Progress).
 // Pictures are real screenshots in help/, retaken with tools/help-shots.py. Slides with more than one picture dissolve between them.
@@ -19,7 +20,8 @@ const chip = (c, i) => <span key={i} style={{ display: 'inline-flex', alignItems
   {c.t}</span>;
 
 function Stage({ slide, active, reduce }) {
-  const n = slide.frames.length;
+  const frames = slide.frames.flatMap(f => SPLIT[f] || [f]);
+  const n = frames.length;
   const [i, setI] = React.useState(reduce ? n - 1 : 0), [hold, setHold] = React.useState(false);
   React.useEffect(() => { if (!reduce) setI(0); }, [active, reduce]);
   React.useEffect(() => {
@@ -33,10 +35,10 @@ function Stage({ slide, active, reduce }) {
   return <>
     <button aria-label={n < 2 ? 'Picture' : hold ? 'Play the pictures' : 'Pause the pictures'} data-testid={'info-stage-' + slide.id} onClick={() => n > 1 && setHold(h => !h)}
       style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(52vh, 440px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
-      {slide.frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" onLoad={e => { const r = e.target.naturalWidth / e.target.naturalHeight; setRatios(m => m[k] === r ? m : { ...m, [k]: r }); }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
+      {frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" onLoad={e => { const r = e.target.naturalWidth / e.target.naturalHeight; setRatios(m => m[k] === r ? m : { ...m, [k]: r }); }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
       {hold && <span style={{ position: 'absolute', right: 8, top: 8, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', background: 'rgba(0,0,0,.7)', color: theme.sub, padding: '3px 7px', borderRadius: 5 }}>{'Paused'}</span>}
     </button>
-    {n > 1 && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 8 }}>{slide.frames.map((f, j) => <i key={f} style={{ width: 14, height: 3, borderRadius: 2, background: j === i ? '#FF7A2A' : '#333' }} />)}</div>}
+    {n > 1 && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 8 }}>{frames.map((f, j) => <i key={f} style={{ width: 14, height: 3, borderRadius: 2, background: j === i ? '#FF7A2A' : '#333' }} />)}</div>}
   </>;
 }
 
