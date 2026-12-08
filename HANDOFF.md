@@ -320,3 +320,6 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - Deploy must copy `help/` and `sw.js`. Tests: `tests/info.e2e.py`.
 - Settings > "Getting started guide" replays the first-week intro cards (separate from these decks).
 - After retaking pictures, run `python3 tools/help-trim.py` then `python3 tools/help-split.py` (splits tall pictures into two readable views and writes src/helpSplit.js), then rebuild.
+
+## Exercise chart (Progress > exercise)
+- `Chart` in `src/components/progress/ExercisePage.jsx`: labelled axes, touch/drag scrubbing with a readout (date, best set, est. max, change), time views 3M / 6M / 1Y / All (views that add nothing are hidden; opens on All under 12 sessions, otherwise the shortest view with 4+ sessions), no dots (one gold dot marks the best), weekly best in All when over 100 sessions, target line and the date the pace line crosses it. Test: `tests/chart.e2e.py`.

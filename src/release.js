@@ -2,6 +2,12 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.2', date: '2026-12-07', title: 'Help on every tab and a new app icon', items: [
+    { h: 'Tap the i on any tab', t: 'Log, Program and Progress each have their own short slide guide with pictures. Swipe through, or tap Next.' },
+    { h: 'Getting started cards', t: 'Five quick cards for your first week. Replay them any time from Settings > Getting started guide.' },
+    { h: 'New app icon', t: 'ForgeFit has a new icon. Delete the old shortcut and add it to your home screen again to see it.' },
+    { h: 'Install works properly', t: 'On Android the app now installs as a real app with its own icon.' }
+  ] },
   { version: '19.1', date: '2026-12-07', title: 'Easier notes and a tidier Log card', items: [
     { h: 'Tap the note to edit it', t: 'On an exercise card in Log, tap the note itself to change it. No note yet? Tap + Note.' },
     { h: 'Clearer buttons at the bottom', t: '+ Set, + Warm-up and + Note are now outlined buttons, so it is obvious they can be tapped.' },
