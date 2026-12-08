@@ -79,7 +79,7 @@ with sync_playwright() as p:
 
     # ---- equipment migration from v12 settings
     pg, errs = load(b, {'equipment': ['Bodyweight', 'Dumbbells']})
-    pg.locator('button').first.click(); pg.wait_for_timeout(300)
+    pg.get_by_label('Settings', exact=True).click(); pg.wait_for_timeout(300)
     on = lambda n: pg.get_by_role('button', name='\u2713 ' + n, exact=True).count() == 1
     check(on('Bodyweight') and on('Dumbbells') and not on('Barbell') and not on('Levergym'), 'v12 equipment list keeps the old on/off choices')
     check(on('Kettlebells') and on('Bands') and on('Smith machine') and on('Pull-up bar'), 'the 4 new equipment types default to on')

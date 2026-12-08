@@ -22,7 +22,7 @@
 - manifest.webmanifest (name, standalone, colors, icons) and four link tags in index_template.html. Chrome reports no installability errors.
 - Deploy: icons/ and manifest.webmanifest must be copied to the repo root next to index.html.
 - Mockups: docs/forgefit-app-icon-final.html and earlier rounds in docs/.
-- Not built yet: info icon and per-screen help sheets (docs/forgefit-intro-help-mockups.html), one-time tips (first target, first finished week).
+- Info icon (dev only, Dec 7): `InfoButton` left of Settings in the top bar (App.jsx), `InfoSheet.jsx` holds `HELP` text per tab (log/program/progress) and a Replay the intro link; test `tests/info.e2e.py`; mockup docs/forgefit-info-sheets-mockup.html. Not built yet: one-time tips (first target, first finished week).
 
 ## Targets and progression (v19)
 - Log exercise card order: target block (this week, big weight and reps, change tags, chip, reason) > Last week/Last time line > note block > set rows. After the first checked set the target folds to one line. Closed cards show "Target 45 × 10 · +1 rep" or "New · no target yet". Checked sets show a +N/-N rep delta against last time. Checking a set accepts the grey target numbers (no Use button).

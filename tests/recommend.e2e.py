@@ -115,7 +115,7 @@ with sync_playwright() as p:
 
     # equipment via Settings
     pg, errs = load(b)
-    pg.locator('button').first.click(); pg.wait_for_timeout(300)
+    pg.get_by_label('Settings', exact=True).click(); pg.wait_for_timeout(300)
     check(pg.get_by_text('Equipment (used by recommendations)').count() == 1, 'Settings has an Equipment section')
     check(pg.get_by_role('button', name=re.compile('^\u2713 ')).count() == 11, 'all 11 equipment types start enabled')
     for t in ['Levergym', 'Dumbbells', 'Barbell', 'Cable', 'Machine', 'Kettlebells', 'Bands', 'Smith machine', 'Pull-up bar', 'Other']:

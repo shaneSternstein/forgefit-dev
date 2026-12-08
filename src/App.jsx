@@ -11,6 +11,7 @@ import { SettingsModal } from './components/SettingsModal.jsx';
 import { RestDock } from './components/log/Docks.jsx';
 import { Welcome } from './components/Welcome.jsx';
 import { WhatsNew } from './components/WhatsNew.jsx';
+import { InfoButton, InfoSheet } from './components/InfoSheet.jsx';
 import { Intro } from './components/Intro.jsx';
 import { unseenReleases, APP_VERSION as RELEASE_VERSION } from './release.js';
 import { consistency } from './progress.js';
@@ -22,7 +23,7 @@ const TABS = [{ id: 'log', label: 'Log', icon: 'sessions' }, { id: 'program', la
 export function App() {
   const [ready, setReady] = React.useState(false), [settings, setSettings] = React.useState(null), [sessions, setSessions] = React.useState({}), [rides, setRides] = React.useState({});
   const [days, setDays] = React.useState(DEFAULT_PROGRAM_DAYS), [overrides, setOverrides] = React.useState({}), [phases, setPhases] = React.useState(PHASE_SUMMARIES);
-  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null); const [intro, setIntro] = React.useState(false);
+  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null); const [intro, setIntro] = React.useState(false); const [info, setInfo] = React.useState(false);
   // The app opens on Log (there is no Home tab any more).
   const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
   // Rest timer: an end-time clock, so the display is right even after the phone slept.
@@ -113,6 +114,7 @@ export function App() {
 
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: theme.font, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(11,11,12,0.94)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
+      <InfoButton onClick={() => setInfo(true)} />
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
@@ -129,6 +131,7 @@ export function App() {
       </button>; })}
     </div>
     {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} />}
+    {info && <InfoSheet tab={tab} onClose={() => setInfo(false)} onReplayIntro={() => { setInfo(false); setIntro(true); }} />}
     {intro && <Intro onDone={() => setIntro(false)} />}
     {news && <WhatsNew releases={news} onDone={() => { setMeta({ seenVersion: RELEASE_VERSION }); setNews(null); }} />}
     {welcome && <Welcome settings={view} cons={consistency({ settings: view, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings: view, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
