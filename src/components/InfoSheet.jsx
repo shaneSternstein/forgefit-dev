@@ -27,11 +27,13 @@ function Stage({ slide, active, reduce }) {
     const t = setInterval(() => setI(x => (x + 1) % n), HOLD);
     return () => clearInterval(t);
   }, [reduce, hold, active, n]);
-  const mask = 'linear-gradient(#000 90%, transparent)';
+  const [ratios, setRatios] = React.useState({});
+  const rs = Object.values(ratios); const ratio = rs.length ? Math.min(...rs) : 0.8;
+  const mask = 'linear-gradient(#000 94%, transparent)';
   return <>
     <button aria-label={n < 2 ? 'Picture' : hold ? 'Play the pictures' : 'Pause the pictures'} data-testid={'info-stage-' + slide.id} onClick={() => n > 1 && setHold(h => !h)}
-      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', maxHeight: 'min(46vh, 380px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
-      {slide.frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" style={{ position: j === 0 ? 'relative' : 'absolute', left: 0, top: 0, width: '100%', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
+      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(52vh, 440px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
+      {slide.frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" onLoad={e => { const r = e.target.naturalWidth / e.target.naturalHeight; setRatios(m => m[k] === r ? m : { ...m, [k]: r }); }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
       {hold && <span style={{ position: 'absolute', right: 8, top: 8, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', background: 'rgba(0,0,0,.7)', color: theme.sub, padding: '3px 7px', borderRadius: 5 }}>{'Paused'}</span>}
     </button>
     {n > 1 && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 8 }}>{slide.frames.map((f, j) => <i key={f} style={{ width: 14, height: 3, borderRadius: 2, background: j === i ? '#FF7A2A' : '#333' }} />)}</div>}
