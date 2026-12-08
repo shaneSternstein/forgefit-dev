@@ -1,0 +1,172 @@
+<title>ForgeFit Tutorial Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: flow strip, then three options side by side (wrap to one column on phones). Dark only, matching the app. */
+:root{--bg:#050506;--ink:#0B0B0C;--card:#161618;--well:#101012;--line:#2A2A2D;--fg:#F5F5F5;--mut:#A6A6AB;--dim:#6E6E73;--acc:#E0263A;--grad:linear-gradient(135deg,#D61F35,#F0402F 50%,#FF7A2A);--ok:#5FD38D;--gold:#F4BF3F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--mut);font-size:13.5px;line-height:1.55;max-width:720px;margin:0 0 20px;text-wrap:pretty}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 26px;font-size:12px;font-weight:700}
+.flow span{padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.flow .new{background:var(--grad);border-color:transparent;color:#fff}
+.flow i{color:var(--dim);font-style:normal}
+.grid{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:340px;max-width:100%;min-width:0}
+.col h2{font-size:15px;margin:0 0 4px}
+.col p{font-size:12.5px;color:var(--mut);line-height:1.5;margin:0 0 12px;min-height:66px;text-wrap:pretty}
+.pros{font-size:11.5px;color:var(--dim);line-height:1.5;margin:12px 0 0}
+.pros b{color:var(--mut)}
+.phone{background:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px;position:relative;overflow:hidden}
+.cap{font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.ex{background:var(--card);border-radius:12px;padding:14px 12px 10px}
+.name{font-size:17px;font-weight:700}.meta{font-size:11px;color:var(--dim);margin-top:2px}
+.tgt{background:var(--well);border-radius:10px;padding:11px 12px 10px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font-size:11px;font-weight:800;color:var(--ink);background:var(--ok);border-radius:5px;padding:3px 7px}
+.n{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}.u{font-size:13px;color:var(--mut);font-weight:700}
+.why{font-size:10.5px;color:var(--dim);margin-top:6px}
+.pill{font-size:10.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
+.pill.big{font-size:12px;color:var(--fg);border-color:#3a3a3e;padding:8px 14px;background:transparent}
+.note{margin:8px 0 0;background:var(--well);border-left:2px solid var(--gold);border-radius:6px;padding:7px 10px;font-size:12.5px}
+.g{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:6px;align-items:center;margin:6px 0;text-align:center;font-size:12px;color:var(--mut)}
+.in{background:var(--well);border-radius:7px;padding:8px 0;color:var(--fg);font-weight:700}.ck{background:#232326;border-radius:7px;padding:8px 0;color:var(--fg)}
+.foot{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+.warm{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.warm b{font-size:14px}.warm small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.btn{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;color:#fff;background:var(--grad)}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.btn:focus-visible,.dot:focus-visible,.cl button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* A: coach marks */
+.dim{position:absolute;inset:0;background:rgba(5,5,6,.72);pointer-events:none;transition:opacity .2s}
+.spot{position:relative;z-index:2;box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(5,5,6,.0);border-radius:10px}
+.lift{position:relative;z-index:6;outline:2px solid #FF7A2A;outline-offset:3px;border-radius:10px}
+.tip{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;background:#F5F5F5;color:#0B0B0C;border-radius:14px;padding:13px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.tip b{font-size:14px;display:block;margin-bottom:3px}.tip span{font-size:12.5px;line-height:1.45;display:block;color:#3a3a3e}
+.tip .nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.tip .skip{background:none;border:0;font:inherit;font-size:12px;font-weight:700;color:#6E6E73;cursor:pointer}
+.tip .cnt{font-size:11px;font-weight:700;color:#6E6E73}
+.tip .btn{padding:8px 16px}
+.acoach{height:560px}
+/* B: cards */
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-12px;height:520px}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:22px 20px 70px;display:flex;flex-direction:column}
+.card h3{font-size:22px;line-height:1.15;margin:18px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.card p{font-size:13.5px;color:var(--mut);line-height:1.5;margin:0;min-height:0;text-wrap:pretty}
+.art{background:var(--card);border-radius:14px;padding:16px;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.dots{display:flex;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#3a3a3e;border:0;padding:0;cursor:pointer}.dot.on{background:var(--acc);width:20px;border-radius:4px}
+.skipb{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+/* C: checklist */
+.cl{background:var(--card);border-radius:12px;padding:14px 12px 8px;margin-bottom:10px;border:1px solid #3a2a2d}
+.cl .hd{display:flex;justify-content:space-between;align-items:center}.cl .hd b{font-size:14px}
+.prog{height:4px;background:var(--well);border-radius:2px;margin:10px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--grad);width:25%;transition:width .25s}
+.cl button.it{all:unset;display:flex;gap:10px;align-items:center;width:100%;padding:9px 0;cursor:pointer;border-top:1px solid #232326;font-size:13px}
+.cl button.it:first-of-type{border-top:0}
+.cl .box{width:20px;height:20px;border-radius:6px;border:1.5px solid #4a4a4f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink)}
+.cl .done .box{background:var(--ok);border-color:var(--ok)}.cl .done .t{color:var(--dim);text-decoration:line-through}
+.cl .t small{display:block;color:var(--dim);font-size:11px;text-decoration:none}
+.cl .go{margin-left:auto;font-size:11px;font-weight:800;color:#FF7A2A}
+.hide{font-size:11px;color:var(--dim);text-align:center;padding:8px 0 4px;font-weight:700}
+</style>
+
+<h1>New user tutorial</h1>
+<p class="lead">Three ways to teach the app after the setup wizard. Each one is tappable here. In the app, all three can be skipped, and What's new does not show on the first run, so a new person never sees both at once.</p>
+<div class="flow"><span>Setup wizard</span><i>→</i><span class="new">Tutorial</span><i>→</i><span>Log, first week</span></div>
+
+<div class="grid">
+
+<div class="col">
+<h2>A · Coach marks on the real Log</h2>
+<p>Four tips, one at a time, pointing at the real elements on a sample card. Next and Skip. Teaches in context.</p>
+<div class="phone acoach" id="A">
+  <div class="dim" id="aDim"></div>
+  <div class="ex" id="aEx">
+    <div class="name">Incline Dumbbell Press</div><div class="meta">3 × 8–12 · Chest</div>
+    <div class="tgt" id="aTgt"><div class="row"><span class="cap">This week</span><span class="chip">+1 rep</span></div>
+      <div><span class="n">45</span><span class="u"> lb</span><span class="n" style="margin-left:16px">11</span><span class="u"> reps</span></div>
+      <div class="why row"><span>All 4 sets hit 10 last time</span><span class="pill" id="aProg">Progression ▾</span></div></div>
+    <div class="g"><span>1</span><span class="in">45</span><span class="in">11</span><span class="ck" id="aCk">✓</span></div>
+    <div class="g"><span>2</span><span class="in">45</span><span class="in">11</span><span class="ck"></span></div>
+    <div class="foot"><span class="pill big">+ Set</span><span class="pill big" id="aWarm">+ Warm-up</span><span class="pill big" id="aNote">+ Note</span></div>
+  </div>
+  <div class="tip" id="aTip"><b id="aT"></b><span id="aS"></span>
+    <div class="nav"><button class="skip" id="aSkip">Skip</button><span class="cnt" id="aCnt"></span><button class="btn" id="aNext">Next</button></div></div>
+</div>
+<p class="pros"><b>Good:</b> shows the real thing. <b>Watch:</b> needs positioning code per element, and breaks if the layout moves. Most work to build and test.</p>
+</div>
+
+<div class="col">
+<h2>B · Swipeable intro cards</h2>
+<p>Five full-screen cards between the wizard and the first screen. Swipe or tap Next, Skip at any time.</p>
+<div class="phone" id="B">
+ <div class="deck" id="deck">
+  <div class="card"><div class="art"><div class="cap">Week 1</div><div style="display:flex;gap:6px"><span class="pill big" style="background:var(--grad);border:0;color:#fff">Mon</span><span class="pill big">Tue</span><span class="pill big" style="background:var(--grad);border:0;color:#fff">Wed</span><span class="pill big">Thu</span><span class="pill big" style="background:var(--grad);border:0;color:#fff">Fri</span></div><div class="why">Push · Pull · Legs</div></div><h3>Your week is already planned</h3><p>Open Log and today's workout is waiting. Swipe the days at the top to look ahead or back.</p></div>
+  <div class="card"><div class="art"><div class="tgt" style="margin:0"><div class="cap">This week</div><span class="n">45</span><span class="u"> lb </span><span class="n" style="margin-left:12px">11</span><span class="u"> reps</span></div><div class="g" style="grid-template-columns:26px 1fr 1fr 40px;margin:0"><span>1</span><span class="in">45</span><span class="in">11</span><span class="ck" style="background:var(--ok);color:var(--ink)">✓</span></div></div><h3>Tap the check to accept the target</h3><p>Hit the target? One tap. Did something different? Change the numbers first. Each set shows how many reps you gained.</p></div>
+  <div class="card"><div class="art"><div class="row"><span class="cap">Week 1 → Week 3</span></div><div class="why" style="margin:0">45 lb × 8 → 9 → 10 → 11 → 12</div><div class="why" style="margin:0">Top of the range: add weight, start low again</div><span class="pill big" style="align-self:flex-start">Progression ▾</span></div><h3>Reps first, then weight</h3><p>The target adds reps each week. At the top of the range it adds weight and restarts low. Change the style per exercise.</p></div>
+  <div class="card"><div class="art"><div class="warm" style="margin:0"><div><b>Warm-up</b><small>4 moves · 3 min</small></div><span class="btn">Play all</span></div><div class="warm" style="margin:0"><div><b>Cool-down</b><small>4 holds · 5 min</small></div><span class="btn ghost">Play all</span></div></div><h3>Warm up and cool down, guided</h3><p>Stretches picked from the muscles that day works. A timer switches sides for you. Turn them off in Program, Stretches.</p></div>
+  <div class="card"><div class="art"><div class="cap">Muscle balance</div><svg viewBox="0 0 120 80" width="100%" height="110" role="img" aria-label="Sample balance chart"><g fill="none" stroke="#2A2A2D"><polygon points="60,6 100,28 100,56 60,76 20,56 20,28"/><polygon points="60,26 80,37 80,51 60,62 40,51 40,37"/></g><polygon points="60,10 94,30 84,54 60,66 30,52 26,32" fill="#E0263A55" stroke="#FF7A2A" stroke-width="1.5"/></svg></div><h3>See how you're trending</h3><p>Progress shows last week next to this one, plus which muscles are getting the most work.</p></div>
+ </div>
+ <div class="bar"><button class="skipb" id="bSkip">Skip</button><div class="dots" id="dots"></div><button class="btn" id="bNext">Next</button></div>
+</div>
+<p class="pros"><b>Good:</b> fast to build, easy to skip, easy to update. <b>Watch:</b> people swipe through without reading, then forget it. Needs an illustration per card.</p>
+</div>
+
+<div class="col">
+<h2>C · Getting started checklist</h2>
+<p>A card at the top of the first week's Log. Items tick themselves when the person does them, and the card disappears when done or hidden.</p>
+<div class="phone" id="C">
+ <div class="cl" id="cl">
+  <div class="hd"><b>Getting started</b><span class="cap" id="cCnt">1 of 4</span></div>
+  <div class="prog"><i id="cProg"></i></div>
+  <button class="it done" data-i="0"><span class="box">✓</span><span class="t">Finish setup<small>Your week is ready</small></span></button>
+  <button class="it" data-i="1"><span class="box"></span><span class="t">Log your first set<small>Tap the check to accept the target</small></span><span class="go">Show</span></button>
+  <button class="it" data-i="2"><span class="box"></span><span class="t">Add a note to an exercise<small>Tap + Note, then tap the note to edit it</small></span><span class="go">Show</span></button>
+  <button class="it" data-i="3"><span class="box"></span><span class="t">Try a warm-up<small>Tap Play all for the guided timer</small></span><span class="go">Show</span></button>
+  <div class="hide">Hide this card</div>
+ </div>
+ <div class="warm"><div><b>Warm-up</b><small>4 moves · 3 min</small></div><span class="btn">Play all</span></div>
+ <div class="ex">
+    <div class="name">Incline Dumbbell Press</div><div class="meta">3 × 8–12 · Chest</div>
+    <div class="tgt"><div class="row"><span class="cap">This week</span><span class="chip">Week 1</span></div><span class="n">45</span><span class="u"> lb</span><span class="n" style="margin-left:16px">8</span><span class="u"> reps</span></div>
+    <div class="g"><span>1</span><span class="in">45</span><span class="in">8</span><span class="ck">✓</span></div>
+ </div>
+</div>
+<p class="pros"><b>Good:</b> teaches by doing, never blocks, easy to build. <b>Watch:</b> people can ignore it, and it takes space at the top of the first week.</p>
+</div>
+
+</div>
+
+<script>
+(function(){
+// A
+var steps=[
+ {id:'aTgt',t:'This is your target',s:'Weight and reps for this week. It updates itself as you progress.'},
+ {id:'aCk',t:'Tap the check to accept it',s:'Hit the target? One tap logs the set. Different numbers? Edit them first.'},
+ {id:'aProg',t:'Change how it progresses',s:'Add reps each week, or add weight. Set it per exercise.'},
+ {id:'aNote',t:'Add notes and warm-ups',s:'+ Note for seat settings or cues. + Warm-up adds stretches before you lift.'}
+],i=0,$=function(x){return document.getElementById(x)};
+function showA(){
+ steps.forEach(function(s){$(s.id).classList.remove('lift')});
+ if(i>=steps.length){$('A').querySelector('.tip').hidden=true;$('aDim').hidden=true;return}
+ var s=steps[i];$(s.id).classList.add('lift');$('aT').textContent=s.t;$('aS').textContent=s.s;
+ $('aCnt').textContent=(i+1)+' of '+steps.length;$('aNext').textContent=i==steps.length-1?'Done':'Next';
+}
+$('aNext').onclick=function(){i++;showA();if(i>=steps.length){setTimeout(function(){i=0;$('A').querySelector('.tip').hidden=false;$('aDim').hidden=false;showA()},1800)}};
+$('aSkip').onclick=function(){i=steps.length;showA();setTimeout(function(){i=0;$('A').querySelector('.tip').hidden=false;$('aDim').hidden=false;showA()},1800)};
+showA();
+// B
+var deck=$('deck'),n=deck.children.length,dots=$('dots'),cur=0;
+for(var k=0;k<n;k++){var d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Card '+(k+1));(function(k){d.onclick=function(){go(k)}})(k);dots.appendChild(d)}
+function go(k){deck.scrollTo({left:k*deck.clientWidth,behavior:'smooth'})}
+function upd(){cur=Math.round(deck.scrollLeft/deck.clientWidth);[].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k==cur)});$('bNext').textContent=cur==n-1?'Start':'Next'}
+deck.addEventListener('scroll',function(){clearTimeout(deck._t);deck._t=setTimeout(upd,60)});
+$('bNext').onclick=function(){go(cur==n-1?0:cur+1)};$('bSkip').onclick=function(){go(0)};upd();
+// C
+var items=document.querySelectorAll('#cl .it');
+function cnt(){var d=document.querySelectorAll('#cl .it.done').length;$('cCnt').textContent=d+' of 4';$('cProg').style.width=(d*25)+'%'}
+[].forEach.call(items,function(b){b.onclick=function(){if(b.dataset.i==='0')return;b.classList.toggle('done');b.querySelector('.box').textContent=b.classList.contains('done')?'✓':'';var g=b.querySelector('.go');if(g)g.style.display=b.classList.contains('done')?'none':'';cnt()}});
+cnt();
+})();
+</script>

@@ -312,3 +312,10 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - Shows sessions done of planned ("Plan met" / "N missed"), volume (work sets, weight x reps, formatted like 31.4k) with % vs the week before, records count with names, and a one-line note of muscles short of / above their aim (from the 1W Balance data).
 - "Details ›" lists the week's workouts (label, exercise count, volume); missed days read "Missed"; tapping a done row opens that workout.
 - Tests: progress.test.js (last week card), progress.e2e.py.
+
+## Info decks (per tab)
+- Info icon (top bar, left of Settings) opens a full-screen swipeable deck for the current tab (Log / Program / Progress).
+- Components: `src/components/InfoSheet.jsx` (deck UI), `src/helpDecks.js` (slide text, frames, legends). Pictures are `help/<id>.webp`, loaded lazily from the site root.
+- Pictures are regenerated from the real app with `python3 tools/help-shots.py` (seed account in `tools/help-shots/`). Re-run after UI changes that affect a pictured screen.
+- Deploy must copy `help/` and `sw.js`. Tests: `tests/info.e2e.py`.
+- Settings > "Getting started guide" replays the first-week intro cards (separate from these decks).

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForgeFit Color Study 3</title>
+<style>
+:root{--page:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--line:#d2d2d7;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b0b0c;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#2c2c2e;--card:#161617}}
+:root[data-theme="dark"]{--page:#0b0b0c;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#2c2c2e;--card:#161617}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 16px 90px}
+.kicker{font-size:13px;font-weight:600;color:var(--ink2)}
+h1{font-size:40px;line-height:1.1;margin:6px 0 10px;letter-spacing:-.02em;font-weight:700}
+h2{font-size:26px;margin:56px 0 8px;letter-spacing:-.015em}
+.lede{color:var(--ink2);max-width:720px;margin:0 0 10px;font-size:17px}
+.small{font-size:13px;color:var(--ink2)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line);margin:22px -16px 0;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{font-size:13px;color:var(--ink);text-decoration:none;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.grid>div{background:var(--card);border-radius:16px;padding:16px 18px;border:1px solid var(--line)}
+.grid b{display:block;margin-bottom:4px;font-size:15px}
+.grid p{margin:0;font-size:14px;color:var(--ink2)}
+.grid a{color:inherit}
+.tabs{display:inline-flex;gap:2px;margin:16px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:9px;border:none;background:transparent;color:var(--ink2);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.stage{border-radius:24px;padding:22px;display:flex;gap:18px;overflow-x:auto;margin-top:8px}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;font-size:12.5px;line-height:1.3}
+.chip i{width:28px;height:28px;border-radius:8px;display:block;border:1px solid rgba(128,128,128,.25)}
+.chip code{font-size:10.5px;color:var(--ink2)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cmp>div{border-radius:22px;padding:14px}
+.cmp h4{margin:2px 4px 10px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--ink2);font-weight:600}
+.tw{overflow-x:auto}
+.sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:3px}
+.ok{color:#248a3d}.warn{color:#c93400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ok{color:#30d158}:root:not([data-theme="light"]) .warn{color:#ff9f0a}}
+/* ---------- phone mock ---------- */
+.ph{flex:0 0 300px;width:300px;background:var(--bg);color:var(--text);border-radius:34px;padding:16px 14px 0;font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--frame)}
+.ph .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ph .nav2{display:flex;justify-content:space-between;align-items:center;height:22px;color:var(--accent)}
+.ph .lt{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 2px 2px}
+.ph .lsub{font-size:12px;color:var(--sub);margin:0 2px 12px}
+.ph .sec{font-size:12px;font-weight:600;color:var(--sub);margin:14px 4px 6px}
+.ph .card{background:var(--surface);border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--cardsh)}
+.ph .list{background:var(--surface);border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:var(--cardsh)}
+.ph .li{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative}
+.ph .li+.li:before{content:"";position:absolute;top:0;left:12px;right:0;height:.5px;background:var(--border)}
+.ph .row{display:flex;align-items:center;gap:8px}
+.ph .sub{color:var(--sub);font-size:11.5px}
+.ph .mut{color:var(--muted);font-size:11px}
+.ph .t{font-size:14px;font-weight:600}
+.ph .btn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;height:44px;font-weight:600;font-size:15px;background:var(--btnbg);color:var(--accentInk);margin-top:6px}
+.ph .btn2{display:flex;align-items:center;justify-content:center;border-radius:14px;height:40px;font-weight:600;font-size:14px;background:var(--surface);color:var(--accent);margin-top:8px}
+.ph .seg{display:flex;background:var(--surface);border-radius:9px;padding:2px;margin:0 0 10px}
+.ph .seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;padding:5px 0;border-radius:7px;color:var(--text)}
+.ph .seg span.on{background:var(--raised);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ph .tabbar{display:flex;margin:10px -14px 0;padding:8px 0 16px;background:var(--bar);border-top:.5px solid var(--border)}
+.ph .tabbar span{flex:1;text-align:center;font-size:9.5px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.ph .tabbar span.on{color:var(--accent)}
+.ph .strip{display:flex;gap:4px;margin:0 0 10px}
+.ph .strip span{flex:1;text-align:center;font-size:10px;font-weight:600;color:var(--sub);padding:6px 0 9px;border-radius:9px;position:relative}
+.ph .strip span em{display:block;font-style:normal;font-size:13px;color:var(--text);font-weight:600}
+.ph .strip span.today{background:var(--todaybg);color:var(--accentInk)}
+.ph .strip span.today em{color:var(--accentInk)}
+.ph .strip span b{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+.ph .set{display:grid;grid-template-columns:16px 1fr 1fr 28px;gap:6px;align-items:center;margin-top:6px}
+.ph .box{height:30px;border-radius:9px;background:var(--raised);font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text);font-weight:600}
+.ph .box.ghost{color:var(--muted);font-weight:500}
+.ph .chk{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center}
+.ph .chk.on{background:var(--text);border-color:var(--text)}
+.ph .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.ph .pills{display:flex;gap:3px;margin:10px 0 8px}
+.ph .pills i{flex:1;height:18px;border-radius:5px;display:block}
+.ph .bar{height:6px;border-radius:3px;background:var(--raised);position:relative;overflow:hidden;flex:1}
+.ph .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:3px}
+.ph .bar u{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:var(--sub)}
+.ph .big{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.ph .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 2px;text-align:center}
+.ph .cal .h{font-size:9.5px;color:var(--muted);font-weight:600;padding-bottom:3px}
+.ph .cal span{height:30px;font-size:12px;color:var(--text);position:relative;padding-top:3px;border-radius:9px}
+.ph .cal span.dim{color:var(--muted)}
+.ph .cal span.tod{color:var(--accentInk);background:var(--todaybg);font-weight:700}
+.ph .cal span .ds{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;gap:2px}
+.ph .cal span .ds i{width:5px;height:5px;border-radius:50%;display:block}
+.ph .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);margin-top:8px}
+.ph .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.ph svg{display:block}
+</style></head><body><div class="wrap">
+<div class="kicker">ForgeFit · Color study, third pass</div>
+<h1>Today, refined. Flat or with gradients.</h1>
+<p class="lede">Your picks applied: the refined version of today's colors on near-black, rounded numbers, no wordmark. Two changes from the last pass: the accent moves to a true orange (very close to Apple's system orange), which leaves room for a richer, saturated gold for achievements. Below are the same five screens flat and with gradients.</p>
+<nav class="nav"><a href="#gold">Achievement gold</a><a href="#flat">Flat</a><a href="#grad">Gradients</a><a href="#where">Where gradients go</a><a href="#checks">Checks</a><a href="#next">Next</a></nav>
+
+<h2 id="gold">Achievement gold</h2>
+<p class="lede">The pale gold is gone. Pick between two saturated golds; both screens below update.</p>
+<div class="tabs" role="group" aria-label="Gold" id="goldTabs"><button data-g="rich">Rich gold</button><button data-g="deep">Deep gold</button></div>
+<div class="palette" id="palette"></div>
+
+<h2 id="flat">Flat</h2>
+<p class="lede">Solid colors only, as in the last pass. Calm and very Apple-like.</p>
+<div class="stage" id="stageFlat"></div>
+
+<h2 id="grad">With gradients</h2>
+<p class="lede">The same screens with gradients used the way Apple uses them in Fitness: short, within one color family, and only on things that matter.</p>
+<div class="stage" id="stageGrad"></div>
+
+<h2 id="where">Where the gradients go</h2>
+<div class="grid">
+<div><b>Primary button and today</b><p>A short top-to-bottom shift from light orange to deep orange. It reads as a lit, pressable surface without looking glossy.</p></div>
+<div><b>Achievement symbols</b><p>Trophies run from deep gold to bright gold. The flame runs from orange at its base to gold at its tip, which ties the streak to both the accent and the reward.</p></div>
+<div><b>Big moments</b><p>A new PR and the streak card get a faint glow behind them, gold for the PR and orange for the streak. Nothing else on the screen glows.</p></div>
+<div><b>Never on data</b><p>Day-type dots, balance bars, text and charts stay flat, so the gradients never compete with the numbers. Gradients stay within one family (orange to orange, gold to gold), never across hues.</p></div>
+</div>
+
+<h2 id="checks">Checks</h2>
+<div class="tw" id="checks1"></div>
+
+<h2 id="next">Next</h2>
+<div class="grid">
+<div><b>Pick flat or gradients, and a gold</b><p>Then I'll move every color in the app into these tokens, switch the numbers to the rounded face, apply the shared header, card and button rules to all tabs, remove the wordmark, and replace the emoji with line icons.</p></div>
+</div>
+</div>
+<script>
+// OKLCH -> sRGB hex, reducing chroma until in gamut.
+function oklchToRgb(L, C, h) { const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+  const l_ = L + .3963377774 * a + .2158037573 * b, m_ = L - .1055613458 * a - .0638541728 * b, s_ = L - .0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]; }
+const gam = c => c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055;
+function ok(L, C, h) { let c = C, rgb; for (let i = 0; i < 60; i++) { rgb = oklchToRgb(L, c, h); if (rgb.every(v => v >= -1e-4 && v <= 1 + 1e-4)) break; c *= .96; }
+  return '#' + rgb.map(v => Math.round(Math.min(1, Math.max(0, gam(Math.min(1, Math.max(0, v))))) * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); }
+// Neutral ramp: same hue and a whisper of chroma per theme.
+const ramp = (h, c, Ls) => Ls.map(L => ok(L, c, h));
+function build(d) { const [bg, surface, raised, border] = ramp(d.nh, d.nc, d.surf), [text, sub, muted] = ramp(d.nh, d.nc * .6, d.txt);
+  const D = (h, dl = 0, dc = 0) => ok(d.dL + dl, d.dC + dc, h);
+  return { name: d.name, bg, surface, raised, border, text, sub, muted,
+    accent: ok(...d.accent), accentInk: d.accentInk || ok(.18, .02, d.accent[2]), gold: ok(...d.gold),
+    push: D(d.hues.push), pull: D(d.hues.pull), legs: D(d.hues.legs), full: D(d.hues.full), cardio: D(d.hues.cardio), danger: ok(.66, .19, 25), spec: d }; }
+const H = { push: 8, pull: 255, legs: 150, full: 305, cardio: 210 };
+const DEF = {
+  tuned: { name: 'Today, refined', nh: 275, nc: .012, surf: [.15, .21, .26, .30], txt: [.94, .68, .52], dL: .72, dC: .14, hues: H, accent: [.80, .155, 70], gold: [.88, .10, 95] },
+  ember: { name: 'Ember', nh: 60, nc: .004, surf: [.13, .19, .24, .29], txt: [.95, .70, .53], dL: .72, dC: .14, hues: { ...H, push: 0 }, accent: [.70, .19, 42], gold: [.86, .12, 85] },
+  midnight: { name: 'Midnight', nh: 0, nc: 0, surf: [.0, .19, .245, .29], txt: [.97, .68, .50], dL: .74, dC: .15, hues: H, accent: [.97, 0, 0], accentInk: '#000000', gold: [.86, .13, 90] },
+  titanium: { name: 'Titanium', nh: 250, nc: .014, surf: [.15, .21, .26, .31], txt: [.94, .71, .55], dL: .72, dC: .10, hues: H, accent: [.74, .10, 55], gold: [.86, .09, 88] },
+};
+const GOLDS = { rich: [.86, .16, 92], deep: [.83, .15, 85] };
+const ACC = [.77, .165, 60];
+let goldOpt = 'rich';
+let P = {};
+function makeP() { const base = { ...DEF.tuned, accent: ACC, gold: GOLDS[goldOpt] }; P = { flat: { ...build(base), name: 'Flat' }, grad: { ...build(base), name: 'Gradients' } }; }
+makeP();
+const SIG = ['push', 'pull', 'legs', 'full', 'cardio', 'accent', 'gold'];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const lin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+function lab(h) { const [r, g, b] = hex(h).map(lin); let X = (r * .4124 + g * .3576 + b * .1805) / .95047, Y = r * .2126 + g * .7152 + b * .0722, Z = (r * .0193 + g * .1192 + b * .9505) / 1.08883;
+  const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116; X = f(X); Y = f(Y); Z = f(Z); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; }
+function de(h1, h2) { const [L1, a1, b1] = lab(h1), [L2, a2, b2] = lab(h2), d = Math.PI / 180;
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb = (C1 + C2) / 2, G = .5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + 25 ** 7)));
+  const ap1 = a1 * (1 + G), ap2 = a2 * (1 + G), Cp1 = Math.hypot(ap1, b1), Cp2 = Math.hypot(ap2, b2);
+  const hp = (b, a) => { const h = Math.atan2(b, a) / d; return h < 0 ? h + 360 : h; }, h1p = hp(b1, ap1), h2p = hp(b2, ap2);
+  const dL = L2 - L1, dC = Cp2 - Cp1; let dh = h2p - h1p; if (Cp1 * Cp2 === 0) dh = 0; else if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin(dh / 2 * d), Lb = (L1 + L2) / 2, Cpb = (Cp1 + Cp2) / 2;
+  let hb = h1p + h2p; if (Cp1 * Cp2 !== 0) { if (Math.abs(h1p - h2p) > 180) hb += h1p + h2p < 360 ? 360 : -360; hb /= 2; }
+  const T = 1 - .17 * Math.cos((hb - 30) * d) + .24 * Math.cos(2 * hb * d) + .32 * Math.cos((3 * hb + 6) * d) - .2 * Math.cos((4 * hb - 63) * d);
+  const SL = 1 + .015 * (Lb - 50) ** 2 / Math.sqrt(20 + (Lb - 50) ** 2), SC = 1 + .045 * Cpb, SH = 1 + .015 * Cpb * T;
+  const RT = -2 * Math.sqrt(Cpb ** 7 / (Cpb ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hb - 275) / 25) ** 2)) * d);
+  return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH)); }
+const lum = h => { const [r, g, b] = hex(h).map(lin); return .2126 * r + .7152 * g + .0722 * b; };
+const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+
+
+const NOTES = {
+  tuned: 'Today’s look, cleaned up. The slightly blue-gray canvas stays, amber becomes the single accent, and the day colors are rebuilt at matching strength. This is the smallest change.',
+  ember: 'Fire, done cleanly. The canvas is neutral graphite with no brown, so the heat lives in one ember-orange accent. PR and streak moments get a small ember-to-gold glow on the symbol only.',
+  midnight: 'The premium idea, made modern. True black for OLED, white as the accent (white buttons with black text, like Apple Watch Ultra and WHOOP), and gold as the only warm note. The day colors are the brightest of the four, because everything else is silent.',
+  titanium: 'Metals, refined. Cool gunmetal surfaces with a faint top highlight, like machined aluminum. The primary button is brushed copper, and the day colors are pulled back toward metal so nothing feels candy-colored. Achievement symbols get a soft brushed-gold gradient.'
+};
+const ic = {
+  trophy: (c, f) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${f || 'none'}" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>`,
+  flame: (c, f) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${f || 'none'}" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c.5 3.2 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.4-4.8.2 1.6 1 2.6 1.8 2.6 0-2.8-.3-5 .6-7.8z"/></svg>`,
+  check: c => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  chev: (c, d) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d === 'l' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`,
+  log: c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>`,
+  program: c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  progress: c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg>`,
+  gear: c => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>`,
+  more: c => `<svg width="20" height="20" viewBox="0 0 24 24" fill="${c}"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>`,
+  timer: c => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg>`
+};
+// Achievement glyph fill per theme: flat gold, or a small gradient on the symbol only.
+let gid = 0;
+function award(k, t, kind, size = 18) { const id = 'g' + (gid++);
+  const grad = k === 'grad' ? (kind === 'flame' ? [t.accent, t.gold] : [ok(.70, .14, 75), t.gold, ok(.95, .09, 98)]) : null;
+  const fill = grad ? `url(#${id})` : t.gold; const defs = grad ? `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${grad.map((c, i) => `<stop offset="${i / (grad.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` : '';
+  return ic[kind](fill, fill).replace('<svg ', `<svg style="width:${size}px;height:${size}px;flex:none" `).replace('>', '>' + defs); }
+let cur = 'flat';
+const cssVars = (k, t) => [['btnbg', k === 'grad' ? `linear-gradient(180deg, ${ok(.84, .14, 68)}, ${t.accent} 55%, ${ok(.68, .18, 48)})` : t.accent], ['todaybg', k === 'grad' ? `linear-gradient(180deg, ${ok(.84, .14, 68)}, ${ok(.70, .18, 50)})` : t.accent], ['prbg', k === 'grad' ? `radial-gradient(120% 90% at 50% 0%, ${t.gold}2E, transparent 60%), ${t.surface}` : t.surface], ['streakbg', k === 'grad' ? `radial-gradient(90% 120% at 100% 0%, ${t.accent}24, transparent 55%), ${t.surface}` : t.surface], ['cardsh', 'none'], ['bg', t.bg], ['surface', t.surface], ['raised', t.raised], ['border', t.border], ['text', t.text], ['sub', t.sub], ['muted', t.muted], ['accent', t.accent], ['accentInk', t.accentInk], ['gold', t.gold], ['bar', t.bg + 'F2'], ['frame', t.border]].map(([a, b]) => `--${a}:${b}`).join(';');
+const TC = (t, ty) => t[ty];
+const tabbar = (t, on) => `<div class="tabbar">${[['log', 'Log'], ['program', 'Program'], ['progress', 'Progress']].map(([k, l]) => `<span class="${on === k ? 'on' : ''}">${ic[k](on === k ? t.accent : t.muted)}${l}</span>`).join('')}</div>`;
+
+function logScreen(k, t) {
+  const days = [['M', 1, 'push'], ['T', 2, 'pull'], ['W', 3, 'legs', 1], ['T', 4], ['F', 5, 'full'], ['S', 6, 'cardio'], ['S', 7]];
+  return `<div class="ph" style="${cssVars(k, t)}"><div class="nav2">${ic.chev(t.accent, 'l')}<span style="color:var(--text);font-weight:600;font-size:13px">Week 11</span>${ic.gear(t.accent)}</div>
+  <div class="lt">Legs A</div><div class="lsub">Wednesday · Quads, glutes, core · 52 min</div>
+  <div class="strip">${days.map(([d, n, ty, tod]) => `<span class="${tod ? 'today' : ''}">${d}<em class="num">${n}</em>${ty && !tod ? `<b style="background:${TC(t, ty)}"></b>` : ''}</span>`).join('')}</div>
+  <div class="card"><div class="row"><span class="t" style="flex:1">Lever Squat</span><span class="mut num">2 of 4</span>${ic.more(t.sub)}</div><div class="sub">4 × 8–10 · last time 185 × 8</div>
+   <div class="set"><span class="mut num">1</span><span class="box num">185</span><span class="box num">8</span><span class="chk on">${ic.check(t.bg)}</span></div>
+   <div class="set"><span class="mut num">2</span><span class="box num">185</span><span class="box num">8</span><span class="chk on">${ic.check(t.bg)}</span></div>
+   <div class="set"><span class="mut num">3</span><span class="box ghost num">185</span><span class="box ghost num">8</span><span class="chk"></span></div></div>
+  <div class="list"><div class="li"><span style="flex:1">DB Romanian Deadlift</span><span class="mut num">0 of 3</span></div><div class="li"><span style="flex:1">Reverse Lunge</span><span class="mut num">0 of 3</span></div></div>
+  <div class="btn">Finish Workout</div><div class="btn2">${ic.timer(t.accent)}&nbsp;Rest 1:30</div>
+  ${tabbar(t, 'log')}</div>`;
+}
+function programScreen(k, t) {
+  const days = [['Mon', 'Push', 'push', 'Bench · Incline · Shoulder press', 1], ['Tue', 'Pull', 'pull', 'Pulldown · Row · Face pull', 1], ['Wed', 'Legs A', 'legs', 'Squat · RDL · Lunge', 0], ['Fri', 'Full Body', 'full', 'Deadlift · Push-up · Row', 0], ['Sat', 'Cardio', 'cardio', 'Bike · 45 min', 0]];
+  return `<div class="ph" style="${cssVars(k, t)}"><div class="nav2">${ic.chev(t.accent, 'l')}<span></span><span style="font-size:14px;font-weight:500">Edit</span></div>
+  <div class="lt">Program</div><div class="lsub">Week 11 of 12 · Phase 3, Peak</div>
+  <div class="list">${days.map(([d, l, ty, ex, lg]) => `<div class="li"><span class="dot" style="background:${TC(t, ty)}"></span><div style="flex:1;min-width:0"><div class="row"><span class="t" style="flex:1;font-size:13.5px">${l}</span><span class="mut">${d}</span></div><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ex}</div></div>${lg ? `<span style="width:18px;height:18px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center">${ic.check(t.bg).replace(/13/g, '10')}</span>` : ic.chev(t.muted)}</div>`).join('')}</div>
+  <div class="sec">This week's balance</div>
+  <div class="card"><div class="row"><span style="flex:1">Every muscle on aim</span>${ic.chev(t.muted)}</div></div>
+  ${tabbar(t, 'program')}</div>`;
+}
+function overviewScreen(k, t) {
+  const pills = ['f', 'f', 'c', 'f', 'm', 'f', 'f', 'c', 'f', 'f', 'f', 'n'];
+  const pc = x => x === 'f' ? `background:${t.text}` : x === 'c' ? `background:${t.text}55` : x === 'm' ? `background:${t.raised}` : `background:transparent;box-shadow:inset 0 0 0 1.5px ${t.accent}`;
+  const bal = [['Chest', 10, [8, 12]], ['Back', 11, [9, 14]], ['Shoulders', 6, [7, 10], 1], ['Quads', 8, [7, 11]]];
+  return `<div class="ph" style="${cssVars(k, t)}"><div class="nav2"><span></span>${ic.gear(t.accent)}</div>
+  <div class="lt">Progress</div><div class="lsub">Saturday, December 26</div>
+  <div class="seg"><span class="on">Overview</span><span>Strength</span><span>Cardio</span><span>History</span></div>
+  <div class="card" style="background:var(--streakbg)"><div class="row" style="align-items:flex-end"><div style="flex:1"><div class="sub" style="font-weight:600">Week streak</div><span class="big num">11</span><span class="sub"> weeks</span></div><div style="flex:1"><div class="sub" style="font-weight:600">Day streak</div><span class="row" style="gap:4px">${award(k, t, 'flame', 22)}<span class="big num">6</span></span></div></div>
+   <div class="pills">${pills.map(x => `<i style="${pc(x)}"></i>`).join('')}</div>
+   <div style="font-size:12.5px"><b>3 of 4 done.</b> <span style="color:var(--accent)">One more by Sunday keeps your 11 weeks.</span></div></div>
+  <div class="card"><div class="t" style="margin-bottom:4px">Balance this week</div>${bal.map(([n, v, a, short]) => { const sc = 16; return `<div class="row" style="margin-top:7px"><span style="width:66px;font-size:11.5px">${n}</span><div class="bar"><i style="width:${v / sc * 100}%;background:${short ? t.sub : t.text}"></i><u style="left:${a[0] / sc * 100}%"></u></div><span class="num" style="width:56px;text-align:right;font-size:11px;color:${short ? t.accent : t.sub}">${short ? '1 short' : 'On aim'}</span></div>`; }).join('')}</div>
+  <div class="list"><div class="li">${award(k, t, 'trophy', 20)}<div style="flex:1"><div class="t" style="font-size:13.5px">Flat Bench Press</div><div class="sub">New PR · 185 × 8 · est. max 234</div></div>${ic.chev(t.muted)}</div></div>
+  ${tabbar(t, 'progress')}</div>`;
+}
+function historyScreen(k, t) {
+  const pat = ['', '', 'push', 'pull', '', 'legs', 'c', 'push', 'pull', '', 'full', '', 'c', '', 'push', 'pull', 'legs', '', 'full', 'c', '', 'push', '', 'legs+c', 'pull', 'full', '', 'c', 'push', 'pull', 'legs', '', '', '', ''];
+  return `<div class="ph" style="${cssVars(k, t)}"><div class="nav2">${ic.chev(t.accent, 'l')}<span></span>${ic.chev(t.accent)}</div>
+  <div class="lt">December</div><div class="lsub">18 workouts · 5 cardio</div>
+  <div class="card" style="padding:10px 8px"><div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span class="h" style="height:auto;padding:0">${d}</span>`).join('')}${pat.map((ty, i) => { const d = i - 1, ok = d > 0 && d <= 31, tys = ty ? ty.split('+').map(x => x === 'c' ? 'cardio' : x) : [];
+    return `<span class="num ${d === 26 ? 'tod' : ''} ${d > 26 ? 'dim' : ''}">${ok ? d : ''}${tys.length && ok && d < 26 ? `<span class="ds">${tys.map(x => `<i style="background:${t[x]}"></i>`).join('')}</span>` : ''}</span>`; }).join('')}</div>
+  <div class="legend">${['push', 'pull', 'legs', 'full', 'cardio'].map(x => `<span><i style="background:${t[x]}"></i>${x[0].toUpperCase() + x.slice(1)}</span>`).join('')}</div></div>
+  <div class="list"><div class="li"><span class="dot" style="background:${t.legs}"></span><div style="flex:1"><div class="t" style="font-size:13.5px">Legs A</div><div class="sub">Wed, Dec 2 · 14 sets · 52 min</div></div>${award(k, t, 'trophy', 16)}</div>
+   <div class="li"><span class="dot" style="background:${t.cardio}"></span><div style="flex:1"><div class="t" style="font-size:13.5px">Bike</div><div class="sub">Sat, Nov 28 · 45 min · 13.2 mi</div></div>${ic.chev(t.muted)}</div></div>
+  ${tabbar(t, 'progress')}</div>`;
+}
+function recapScreen(k, t) {
+  return `<div class="ph" style="${cssVars(k, t)}"><div class="nav2"><span></span><span style="font-size:14px;font-weight:600">Done</span></div>
+  <div class="lt">Nice work.</div><div class="lsub">Push A · 48 minutes</div>
+  <div class="card" style="text-align:center;padding:16px 12px;background:var(--prbg)"><div style="display:flex;justify-content:center;margin-bottom:6px">${award(k, t, 'trophy', 34)}</div><div class="sub" style="font-weight:600;color:var(--gold)">New personal record</div><div class="t" style="font-size:16px;margin-top:2px">Flat Bench Press</div><div class="num" style="font-size:22px;font-weight:700;margin-top:2px">185 × 8</div><div class="sub">est. max 234</div></div>
+  <div class="card" style="background:var(--streakbg)"><div class="row">${award(k, t, 'flame', 22)}<div style="flex:1"><div class="t">Full week · 4 of 4</div><div class="sub">11 weeks in a row · 6 day streak</div></div></div></div>
+  <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 4px">${[['18', 'Sets'], ['9,840', 'lbs moved'], ['1', 'PR']].map(([v, l]) => `<div><div class="num" style="font-size:18px;font-weight:700">${v}</div><div class="mut">${l}</div></div>`).join('')}</div>
+  <div class="btn">Done</div><div class="btn2">View Workout</div>
+  ${tabbar(t, 'log')}</div>`;
+}
+const ROLE = [['accent', 'Accent'], ['gold', 'Achievement'], ['push', 'Push'], ['pull', 'Pull'], ['legs', 'Legs'], ['full', 'Full body'], ['cardio', 'Cardio'], ['text', 'Text and done'], ['sub', 'Secondary'], ['muted', 'Tertiary'], ['bg', 'Background'], ['surface', 'Card'], ['raised', 'Raised']];
+function render() {
+  gid = 0; makeP();
+  document.querySelectorAll('#goldTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === goldOpt));
+  const t = P.flat;
+  document.getElementById('palette').innerHTML = ROLE.map(([x, l]) => `<span class="chip"><i style="background:${t[x]}"></i><span>${l}<br><code>${t[x]}</code></span></span>`).join('');
+  for (const [id, k] of [['stageFlat', 'flat'], ['stageGrad', 'grad']]) { const st = document.getElementById(id), tk = P[k]; st.style.background = tk.bg; st.style.boxShadow = `inset 0 0 0 1px ${tk.border}`;
+    st.innerHTML = logScreen(k, tk) + programScreen(k, tk) + overviewScreen(k, tk) + historyScreen(k, tk) + recapScreen(k, tk); }
+  const tk = P.flat, pr = []; for (let i = 0; i < SIG.length; i++) for (let j = i + 1; j < SIG.length; j++) pr.push([SIG[i], SIG[j], de(tk[SIG[i]], tk[SIG[j]])]); pr.sort((a, b) => a[2] - b[2]);
+  const mk = SIG.map(x => [x, cr(tk[x], tk.surface)]).sort((a, b) => a[1] - b[1])[0], f = (v, lo) => `<span class="${v >= lo ? 'ok' : 'warn'}">${v.toFixed(1)}</span>`;
+  document.getElementById('checks1').innerHTML = `<table><thead><tr><th>Closest pairs</th><th>Text on cards</th><th>Weakest colored mark</th><th>Button label</th></tr></thead><tbody><tr><td>${pr.slice(0, 4).map(p => `<span class="sw" style="background:${tk[p[0]]}"></span><span class="sw" style="background:${tk[p[1]]}"></span>${p[0]} / ${p[1]} ${f(p[2], 15)}`).join('<br>')}</td><td>primary ${f(cr(tk.text, tk.surface), 7)}:1<br>secondary ${f(cr(tk.sub, tk.surface), 4.5)}:1<br>tertiary ${f(cr(tk.muted, tk.surface), 3)}:1</td><td>${mk[0]} ${f(mk[1], 3)}:1</td><td>${f(cr(tk.accentInk, tk.accent), 4.5)}:1</td></tr></tbody></table><p class="small">Green passes: pair distance 15 or more, primary text 7:1, secondary 4.5:1, tertiary and colored marks 3:1. Gradients stay within one color family, so the same checks hold at both ends.</p>`;
+}
+document.getElementById('goldTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { goldOpt = b.dataset.g; render(); } });
+render();
+</script></body></html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForgeFit UX redesign wireframes v3</title>
+<style>
+:root{color-scheme:dark;--bg:#0D0F14;--card:#171A22;--bd:#262b36;--tx:#E6E6EB;--mu:#8B92A5;--act:#A855F7;--tg:#F59E0B;--pl:#3B82F6;--ok:#10B981;--bad:#E94560;--push:#E94560;--pull:#3B82F6;--legs:#10B981}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,sans-serif}
+body{max-width:430px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:18px 0 6px}h3{font-size:13px;margin:12px 0 4px}
+.mu{color:var(--mu);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--bd);background:none;color:var(--mu);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.chip.a{border-color:var(--tg);color:var(--tg)}.chip.a.on{background:var(--tg);color:#000}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:8px 0}
+.ph{background:var(--bg);border:1px solid #3a4150;border-radius:24px;overflow:hidden;position:relative;height:740px;display:flex;flex-direction:column;margin:10px 0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;font-size:10px;letter-spacing:.2em;color:var(--push);font-weight:700}
+.scr{flex:1;overflow-y:auto;padding:6px 12px 14px;scrollbar-width:none}
+.tabs{display:flex;border-top:1px solid var(--bd);background:var(--bg)}
+.tabs div{flex:1;text-align:center;padding:9px 0 8px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.tabs div.on{color:var(--tg);box-shadow:inset 0 2px 0 var(--tg)}
+.lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-family:monospace}
+.ttl{font-size:20px;font-weight:800}
+.row{display:flex;align-items:center;gap:8px}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+.btn.p{background:var(--tg);border-color:var(--tg);color:#000;font-weight:700}
+.btn.b{border-color:#3B82F666;color:var(--pl);background:#3B82F61a}
+.dc{border:1px solid var(--bd);background:var(--card);border-radius:13px;padding:9px 11px;margin:6px 0;cursor:pointer;position:relative}
+.dc.done{opacity:.62}.dc.today{border-color:var(--tg)}
+.dc .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.mt{display:inline-block;font-size:10px;background:var(--bd);border-radius:6px;padding:1px 7px;margin:3px 3px 0 0;color:var(--tx)}
+.cd{font-size:11px;color:var(--act);margin-top:3px}
+.ov{display:inline-block;font-size:9px;color:var(--tg);border:1px solid var(--tg);border-radius:5px;padding:0 4px;margin-left:5px}
+.dim{position:absolute;inset:0;background:#000b;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#14171e;border-radius:20px 20px 0 0;border-top:1px solid #3a4150;max-height:92%;overflow-y:auto;padding:12px 14px 16px;z-index:6;scrollbar-width:none}
+.grab{width:38px;height:4px;border-radius:2px;background:#3a4150;margin:0 auto 10px}
+.toast{position:absolute;left:12px;right:12px;bottom:58px;background:#222733;border:1px solid #3a4150;border-radius:11px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;z-index:7}
+.n{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--tg);color:#000;font:700 9px/1 system-ui;font-style:normal;vertical-align:middle;margin-left:4px;flex-shrink:0}
+.hot{position:relative}
+body.showhot .hot{outline:1.5px dashed var(--tg);outline-offset:2px}
+.ex{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--bd)}
+.ex .gh{color:var(--mu);font-size:14px;letter-spacing:-2px;width:16px;flex-shrink:0}
+.ex b{font-size:13px;font-weight:600}
+.sw{position:relative;overflow:hidden}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:70px;background:var(--bad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.bar{position:relative;height:7px;background:var(--bd);border-radius:4px;flex:1}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--pl)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tg)}
+.g{width:46px;text-align:right;font-size:11px;font-family:monospace}
+.opt{border:1.5px solid var(--bd);border-radius:11px;padding:10px 12px;margin:7px 0;cursor:pointer}.opt.on{border-color:var(--tg);background:#F59E0B14}
+.inp{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px;text-align:center;font-family:monospace;font-size:13px}
+.note{border-left:3px solid var(--tg);padding:2px 9px;font-size:12px;color:var(--mu);margin:8px 0}
+ol.an{margin:6px 0 0 0;padding:0;list-style:none}ol.an li{display:flex;gap:8px;margin:7px 0;font-size:12.5px;color:#cfd2dc}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.old{color:var(--bad)}.new{color:var(--ok)}
+svg{display:block}
+.pv{display:inline-block;font-size:9px;border:1px dashed var(--mu);border-radius:5px;padding:0 5px;color:var(--mu);margin-left:6px;letter-spacing:.06em}
+label.sh{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mu);margin:2px 0 6px}
+</style><style>
+.grp{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:10px 0 0;font-family:monospace}
+.pill{display:inline-block;font-size:10px;border-radius:99px;padding:1px 8px;border:1px solid var(--bd);color:var(--mu)}
+.pill.l{color:var(--bad);border-color:#E9456066}.pill.h{color:var(--tg);border-color:#F59E0B66}.pill.o{color:var(--ok);border-color:#10B98166}
+.hint{display:flex;align-items:center;gap:8px;background:#10B98114;border:1px solid #10B98155;border-radius:10px;padding:6px 10px;font-size:12px;margin:8px 0 2px}
+.wu{opacity:.75}.cur{outline:1.5px solid var(--pl);outline-offset:1px;border-radius:9px}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:3px;margin:8px 0}.seg div{flex:1;text-align:center;padding:6px 4px;border-radius:7px;font-size:12px;color:var(--mu);cursor:pointer}.seg div.on{background:var(--pl);color:#fff;font-weight:700}
+.spark{width:70px;height:22px}
+
+.dock{border-top:1px solid var(--bd);background:#12151c;padding:8px 12px 10px}
+.big{font:800 34px/1 monospace;letter-spacing:.02em}
+.band{position:relative;height:9px;background:var(--bd);border-radius:5px;flex:1;overflow:hidden}.band i{position:absolute;top:0;bottom:0;background:#10B98133}.band u{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:5px}
+.swp{position:relative;overflow:hidden;border-radius:8px}.swp .in{margin-right:64px}.swp .dl{position:absolute;right:0;top:0;bottom:0;width:64px;background:var(--bad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.tile{flex:1;text-align:center;margin:0;padding:10px 2px}.tile b{display:block;font:800 18px monospace}.tile span{font-size:9px;color:var(--mu)}
+.dsg{display:flex;gap:4px}.dsg span{font-size:10px;padding:3px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}.dsg span.on{background:var(--tg);color:#000;border-color:var(--tg);font-weight:700}
+
+</style>
+</head><body>
+<h1>ForgeFit UX redesign, v3</h1>
+<div class="mu">Revised again after your notes: bigger docked timers (rest and timed holds), tunable weight jump, swipe-to-delete sets, Focus back on Balance, no Home tab, Strength and Cardio back in Progress, plus rest-day, cardio and empty states. Nothing is built. Tap inside the phone to click through.</div>
+<div id="flow"></div>
+<label class="sh"><input type="checkbox" onchange="document.body.classList.toggle('showhot',this.checked)"> Show tap targets</label>
+<label class="sh" id="rtl" style="display:none"><input type="checkbox" onchange="S.routine=this.checked;draw()"> Routine version (no weeks or phases)</label>
+<div id="stage"></div>
+<div id="notes"></div>
+
+<h2>What changed in this revision</h2>
+<div class="card" style="font-size:12.5px;line-height:1.6">
+<b>Timers.</b> A full-width dock above the tab bar with big digits, for rest and for timed holds like planks (count up to your target range, Stop &amp; log). Both use an end-time clock so they stay correct if the phone sleeps.<br>
+<b>Weight jump.</b> Tunable: a default in Settings and a per-exercise override from the hint.<br>
+<b>Sets.</b> Swipe left to delete any set, including warm-ups; long-press the W badge to toggle warm-up and working.<br>
+<b>Recap.</b> Lives on after the sheet: every workout in History opens to a workout page with the recap on top.<br>
+<b>Focus.</b> Back where the verdict is: "Focus: Balanced ▾" on the Balance sheet, and named on the board strip and in Progress.<br>
+<b>Home tab.</b> Removed. The app opens on Log. See the map below.<br>
+<b>Progress.</b> Four segments again: Overview, Strength, Cardio, History. Strength Output, the cardio chart and the Stats numbers are back.<br>
+<b>New screens.</b> Timed hold, load jump, rest day, log cardio, Focus, workout page, empty states.
+</div>
+
+<h2>Where did Home go?</h2>
+<div class="card"><table>
+<tr><th>Home had</th><th>Now lives in</th></tr>
+<tr><td>Greeting</td><td>Dropped (first-run welcome stays in onboarding)</td></tr>
+<tr><td>Week progress bar and weekly coaching line</td><td>Program board header (program mode only)</td></tr>
+<tr><td>Streak, cardio, PR tiles</td><td>Progress Overview, and a slim week strip on Log</td></tr>
+<tr><td>Today card and Begin button</td><td>The Log tab itself, which opens on the workout</td></tr>
+<tr><td>Rest day message</td><td>Log's rest-day screen (cardio plan, tomorrow, last workout)</td></tr>
+</table></div>
+
+<h2>Progression and jump rule</h2>
+<div class="card" style="font-size:12.5px;line-height:1.6">Simple double progression. If every working set last time hit the top of the rep range at one weight, suggest last weight plus your jump. If reps were missed, suggest repeating. Otherwise nothing. The jump defaults to 5 lbs or 2.5 kg and can be set in Settings and overridden per exercise (for example 2.5 on presses, 10 on leg press). Warm-ups never count. It only suggests; it never fills automatically.</div>
+
+<h2>How it maps to your data</h2>
+<div class="card" style="font-size:12.5px;line-height:1.6">No storage migration for Program or Progress. Log adds small fields: a warm-up flag on sets, the explicit done flag (already exists), a default jump in settings plus a per-exercise jump map, and a "swapped today" per-date override. Timed exercises become data-driven (a rep target in seconds) instead of hard-coded to two ids. Focus and equipment settings are unchanged; only where you reach them moves. Existing history reads as before.</div>
+
+<h2>Tradeoffs and risks</h2>
+<div class="card" style="font-size:12.5px;line-height:1.6">
+<b>Timers in a web app.</b> A browser cannot keep a countdown alive or beep while the phone is locked. The end-time clock makes the display correct when you return. An optional "keep screen on during a workout" setting (Screen Wake Lock, where the browser supports it) covers the in-gym case; I have not checked support on every device.<br><br>
+<b>No Home.</b> Fewer taps to start lifting, in exchange for losing the greeting and the dashboard feel. Log stays the default tab and the week strip keeps progress in view.<br><br>
+<b>Explicit check and prefill.</b> An accidental ✓ logs numbers you did not do; the grey styling and swipe-to-delete keep it recoverable.<br><br>
+<b>Hold timer.</b> Count up with a target band is simplest. A countdown mode is a small toggle if you prefer it.<br><br>
+<b>Swipe gestures.</b> Delete and reorder rely on touch gestures. They need on-device testing, and Program keeps an arrows-in-Reorder-mode fallback.<br><br>
+<b>Scope toast.</b> "This phase" by default; the risk is expecting a one-off to be one-off. Undo is the safety net.
+</div>
+
+<script>
+var TY={push:'#E94560',pull:'#3B82F6',legs:'#10B981'};
+var S={scr:'log',menuH:false,swapScope:0,more:false,bal:'Add',toast:0,scopeTxt:0,exp:null,routine:false,jump:2.5,jumpScope:0,preset:'Balanced',period:'3M',dSel:{Shoulders:2,Biceps:0}};
+var FLOW=[
+ ['Log · proposed v14',[['log','1 Logging'],['hold','2 Timed hold'],['menu','3 Exercise menu'],['swap','4 Swap'],['jump','5 Load jump'],['recap','6 Recap'],['rest','7 Rest day'],['cardio','8 Log cardio']]],
+ ['Program · proposed v15',[['board','9 Week board'],['day','10 Day sheet'],['balance','11 Balance'],['focus','12 Focus'],['weeks','13 All weeks'],['pmenu','14 Menu & phases']]],
+ ['Progress · proposed v16',[['ov','15 Overview'],['str','16 Strength'],['car','17 Cardio'],['hist','18 History'],['wk','19 Workout page']]],
+ ['States',[['empty','20 Empty states']]]];
+function go(s,o){S.scr=s;if(o)for(var k in o)S[k]=o[k];draw()}
+function n(i){return '<i class="n">'+i+'</i>'}
+function nav(on){return '<div class="tabs">'+['Log','Program','Progress'].map(function(t){return '<div class="'+(t==on?'on':'')+'">'+t+'</div>'}).join('')+'</div>'}
+function hdr(){return '<div class="top"><span>FORGEFIT</span><span class="mu">⚙</span></div>'}
+function weekStrip(){var L=['M','T','W','T','F','S','S'],ty=['push',null,null,null,null,null,null];return '<div class="row" style="margin:6px 0 2px;gap:4px">'+L.map(function(d,i){var on=ty[i],t=i==1;return `<span style="flex:1;height:30px;border-radius:6px;position:relative;font-size:10px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;color:${on?'var(--tx)':'var(--mu)'};background:${on?'#ffffff0d':'transparent'};border:1px solid ${t?'var(--tg)':'var(--bd)'}">${d}${on?`<i style="position:absolute;left:4px;right:4px;bottom:3px;height:3px;border-radius:2px;background:${TY[on]}"></i>`:''}</span>`}).join('')+'</div>'}
+function dockRest(){return '<div class="dock hot"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--act)">Rest</span><span class="mu">Next: Row · set 3 · 75 × 10</span></div><div class="row" style="gap:10px;margin:4px 0"><div class="big" style="color:var(--act)">01:12</div><div class="band"><u style="width:60%;background:var(--act)"></u></div></div><div class="row" style="gap:6px"><button class="btn" style="flex:1">−15</button><button class="btn" style="flex:1">+15</button><button class="btn" style="flex:1">Skip</button></div></div>'}
+function dockHold(){return '<div class="dock hot" style="background:#10B9810f"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--ok)">Hold · set 2</span><span class="mu">target 45–60 sec</span></div><div class="row" style="gap:10px;margin:4px 0"><div class="big" style="color:var(--ok)">00:42</div><div class="band"><i style="left:75%;width:25%"></i><u style="width:70%"></u></div></div><div class="row" style="gap:6px"><button class="btn p" style="flex:2;background:var(--ok);border-color:var(--ok)">Stop &amp; log</button><button class="btn" style="flex:1">Cancel</button></div></div>'}
+function setRow(l,prev,w,r,state,wu){var d=state=='done',c=state=='cur',bg=d?'background:#10B98122':c?'border-color:var(--pl)':'';
+ return `<div class="row ${wu?'wu':''}" style="margin:4px 0"><span style="width:22px;font-size:11px;color:${wu?'var(--tg)':'var(--mu)'}">${l}</span><span style="width:58px;font-size:11px" class="mu">${prev}</span><span class="inp" style="flex:1;${bg}">${w||'<span class="mu">75</span>'}</span><span class="inp" style="flex:1;${bg}">${r||'<span class="mu">10</span>'}</span><span class="hot" style="width:34px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:${d?'#10B981':'var(--card)'};border:1px solid ${d?'#10B981':'var(--bd)'};color:${d?'#000':'var(--mu)'}">✓</span></div>`}
+function hint(){var t=70+S.jump;return `<div class="hint hot"><span>↑</span><span style="flex:1">Last time 4×10 at 70. Try <b>${t} lbs</b></span><button class="btn p" style="padding:3px 9px">Use ${t}</button></div><div class="row" style="justify-content:flex-end"><span class="mu hot" style="font-size:11px;cursor:pointer" onclick="go('jump')">jump ${S.jump} ▾</span>${n(2)}</div>`}
+/* ---------- Log ---------- */
+function log(){var s=hdr()+`<div class="scr"><div class="row" style="justify-content:space-between"><button class="btn">‹</button><div style="text-align:center"><b>Today · Pull A</b><div class="mu">Back, biceps, rear delts · 18 min</div></div><button class="btn">›</button></div>`+weekStrip();
+ s+=`<div class="card" style="margin-top:8px;padding:8px 12px;opacity:.75"><div class="row" style="justify-content:space-between"><b style="font-size:13px">✓ Wide Grip Pulldown</b><span class="mu">4/4 · best 80×10</span></div></div>`;
+ s+=`<div class="card" style="border-color:#3B82F688"><div class="row" style="justify-content:space-between"><b>Isolateral Bent Over Row</b><div class="row"><span class="mu">1/4</span><span class="hot mu" style="padding:2px 8px;cursor:pointer" onclick="go('menu')">⋯</span></div></div><div class="mu">Levergym · 4×8–10</div>`+hint();
+ s+=`<div class="row mu" style="margin:6px 0 2px;font-size:9px;letter-spacing:.1em"><span style="width:22px">SET</span><span style="width:58px">LAST</span><span style="flex:1;text-align:center">LBS</span><span style="flex:1;text-align:center">REPS</span><span style="width:34px;text-align:center">✓</span></div>`;
+ s+=`<div class="swp"><div class="in">${setRow('W','45×8','45','8','done',true)}</div><div class="dl">Delete</div></div><div class="mu" style="margin:0 0 2px 0;font-size:10px">${n(3)} swipe left deletes any set (shown on the warm-up). Long-press W to toggle warm-up / working.</div>`;
+ s+=setRow('1','70×10','70','10','done')+setRow('2','70×10','','','cur')+setRow('3','70×10','','','')+setRow('4','70×9','','','');
+ s+=`<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mu" style="font-size:12px">+ Set</span><span class="mu" style="font-size:12px">+ Warm-up</span></div><div class="mu" style="margin-top:6px">${n(1)} greyed numbers are last time. Tap ✓ to accept them, or type over them first. ✓ starts the rest timer.</div></div>`;
+ s+=`<div class="card" style="padding:8px 12px;opacity:.7"><b style="font-size:13px">Low Cable Row</b><div class="mu">Levergym · 3×10–12 · 0/3</div></div><div class="btn p" style="width:100%;text-align:center;padding:12px;margin:4px 0 12px" onclick="go('recap')">Finish session</div></div>`;
+ return s+dockRest()+nav('Log')}
+function hold(){var s=hdr()+`<div class="scr"><div class="row" style="justify-content:space-between"><button class="btn">‹</button><div style="text-align:center"><b>Today · Legs A</b><div class="mu">Quads, hamstrings, core · 31 min</div></div><button class="btn">›</button></div>`+weekStrip();
+ s+=`<div class="card" style="margin-top:8px;padding:8px 12px;opacity:.75"><div class="row" style="justify-content:space-between"><b style="font-size:13px">✓ DB Romanian Deadlift</b><span class="mu">3/3</span></div></div>`;
+ s+=`<div class="card" style="border-color:#10B98188"><div class="row" style="justify-content:space-between"><b>Plank</b><span class="mu">1/3</span></div><div class="mu">Bodyweight · 3 × 45–60 sec</div><div class="row mu" style="margin:8px 0 2px;font-size:9px;letter-spacing:.1em"><span style="width:22px">SET</span><span style="width:58px">LAST</span><span style="flex:1;text-align:center">TIME</span><span style="width:34px;text-align:center">✓</span></div>`;
+ s+=`<div class="row" style="margin:4px 0;opacity:.6"><span style="width:22px" class="mu">1</span><span style="width:58px;font-size:11px" class="mu">50 s</span><span class="inp" style="flex:1;background:#10B98122">52 s</span><span class="hot" style="width:34px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#10B981;color:#000">✓</span></div>`;
+ s+=`<div class="row" style="margin:4px 0"><span style="width:22px" class="mu">2</span><span style="width:58px;font-size:11px" class="mu">50 s</span><span class="inp hot" style="flex:1;border-color:var(--ok);color:var(--ok);font-weight:700">● 00:42</span>${n(1)}<span style="width:34px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);color:var(--mu)">✓</span></div>`;
+ s+=`<div class="row" style="margin:4px 0"><span style="width:22px" class="mu">3</span><span style="width:58px;font-size:11px" class="mu">50 s</span><span class="inp hot" style="flex:1;color:var(--ok)">▶ Start</span><span style="width:34px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);color:var(--mu)">✓</span></div>`;
+ s+=`<div class="mu" style="margin-top:6px">${n(2)} timed exercises (any rep target in seconds) get Start in place of the reps box, not just two hard-coded ids.</div></div><div class="card" style="padding:8px 12px;opacity:.7"><b style="font-size:13px">DB Russian Twist</b><div class="mu">Dumbbells · 3×15 each · 0/3</div></div></div>`;
+ return s+dockHold()+nav('Log')}
+function exMenu(){var s=log()+`<div class="dim" onclick="go('log')"></div><div class="sheet"><div class="grab"></div><div class="ttl" style="font-size:16px">Isolateral Bent Over Row</div>`;
+ [['Swap exercise','Same muscles, your equipment',"go('swap')"],['Skip today','Marks it skipped, not missed',''],['History','Last 3 sessions of this exercise',"S.menuH=!S.menuH;draw()"],['Weight jump','Currently '+S.jump+' lbs',"go('jump')"]].forEach(function(x){s+=`<div class="ex hot" onclick="${x[2]}"><div style="flex:1"><b>${x[0]}</b><div class="mu">${x[1]}</div></div><span class="mu">›</span></div>`});
+ if(S.menuH)s+='<div class="card" style="margin:2px 0 6px;font-family:monospace;font-size:12px">'+[['Nov 28','70×10 70×10 70×10 70×9'],['Nov 21','65×10 65×10 70×8 70×8'],['Nov 14','65×10 65×10 65×9 65×8']].map(function(r){return '<div class="row" style="justify-content:space-between;margin:3px 0"><span class="mu">'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('')+'</div>';
+ ['Move down','Add exercise','Add note','How to (later)'].forEach(function(x){s+='<div class="ex"><span>'+x+'</span></div>'});
+ return s+`<div class="mu" style="margin-top:6px">${n(1)} machine taken: Swap is two taps</div><div class="mu">${n(2)} History without leaving the workout</div></div>`}
+function swapSheet(){var s=log()+`<div class="dim" onclick="go('log')"></div><div class="sheet" style="height:84%"><div class="grab"></div><div class="lbl">Swap</div><div class="ttl" style="font-size:16px">Isolateral Bent Over Row</div>`;
+ s+='<div class="seg hot">'+['Just today','Replace in program'].map(function(t,i){return `<div class="${S.swapScope==i?'on':''}" onclick="S.swapScope=${i};draw()">${t}</div>`}).join('')+'</div>'+n(1);
+ [['Seated Cable Row','Cable · back, biceps','Did it 3 weeks ago'],['DB Single Arm Row','Dumbbells · back, biceps','Did it 2 weeks ago'],['Wide Grip Lever Row','Levergym · back, rear delts',''],['Barbell Bent Over Row','Barbell · back, biceps, lower back','New']].forEach(function(x){s+=`<div class="ex hot" onclick="go('log')"><div style="flex:1"><b>${x[0]}</b><div class="mu">${x[1]}${x[2]?' · <span style="color:var(--ok)">'+x[2]+'</span>':''}</div></div><button class="btn b">Swap</button></div>`});
+ return s+`<div class="mu" style="margin-top:8px">${n(2)} ranked by same muscles, then ones you have done, within your equipment</div><div class="mu">${n(3)} sets already logged stay with the original exercise</div></div>`}
+function jumpSheet(){var s=log()+`<div class="dim" onclick="go('log')"></div><div class="sheet"><div class="grab"></div><div class="lbl">Weight jump</div><div class="ttl" style="font-size:16px">Isolateral Bent Over Row</div><div class="mu" style="margin:2px 0 6px">How much "Try…" adds to last time's weight</div>`;
+ s+='<div class="chips hot">'+[1.25,2.5,5,10].map(function(v){return `<button class="chip ${S.jump==v?'a on':''}" onclick="S.jump=${v};draw()">${v}</button>`}).join('')+'<button class="chip">Custom</button></div>'+n(1);
+ s+='<div class="seg">'+['This exercise only','All exercises (default)'].map(function(t,i){return `<div class="${S.jumpScope==i?'on':''}" onclick="S.jumpScope=${i};draw()">${t}</div>`}).join('')+'</div>'+n(2);
+ s+=`<div class="card"><div class="row" style="justify-content:space-between"><span class="mu">Last time</span><b>70 lbs</b></div><div class="row" style="justify-content:space-between;margin-top:4px"><span class="mu">Next hint</span><b style="color:var(--ok)">${70+S.jump} lbs</b></div></div><div class="mu">The default also lives in Settings (lbs: 2.5, 5, 10, custom; kg: 1.25, 2.5, 5).</div><button class="btn p" style="width:100%;margin-top:10px" onclick="go('log')">Save</button></div>`;return s}
+function recap(){var s=log()+`<div class="dim"></div><div class="sheet" style="height:84%"><div class="grab"></div><div class="lbl">Session saved</div><div class="ttl" style="font-size:18px">Pull A · 48 min</div>`;
+ s+='<div class="row" style="gap:8px;margin:10px 0">'+[['6','Exercises'],['21','Sets'],['9,450','lbs volume'],['2','PRs']].map(function(x){return '<div class="card tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
+ s+='<div class="lbl">New PRs</div>'+[['Wide Grip Pulldown','80 lbs','+5'],['DB Hammer Curl','35 lbs','+5']].map(function(x){return '<div class="ex"><span style="color:var(--bad)">🏆</span><b style="flex:1">'+x[0]+'</b><span style="font-family:monospace">'+x[1]+'</span><span style="color:var(--ok);font-size:11px">'+x[2]+'</span></div>'}).join('');
+ s+='<div class="lbl" style="margin-top:10px">Next time</div>'+[['Wide Grip Pulldown','try 82.5 lbs'],['Isolateral Bent Over Row','repeat 72.5 lbs']].map(function(x){return '<div class="ex"><b style="flex:1">'+x[0]+'</b><span class="mu">'+x[1]+'</span></div>'}).join('');
+ s+=`<div class="mu" style="margin-top:10px">${n(1)} Back, biceps and rear delts covered as planned.</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="go('wk')">View workout</button><button class="btn p" style="flex:1" onclick="go('log')">Done</button></div><div class="mu" style="margin-top:6px">${n(2)} the same recap stays available in History after you close this</div></div>`;return s}
+function rest(){var s=hdr()+`<div class="scr"><div class="row" style="justify-content:space-between"><button class="btn">‹</button><div style="text-align:center"><b>Today</b><div class="mu">Sunday · Rest day</div></div><button class="btn">›</button></div>`+weekStrip();
+ s+=`<div class="card" style="margin-top:8px;text-align:center;padding:16px"><div style="font-size:16px;font-weight:700">Rest day</div><div class="mu">Recovery is part of the plan.</div></div>`;
+ s+=`<div class="card"><div class="lbl">Planned cardio${n(1)}</div><div style="margin:4px 0;color:var(--act)">Bike · Easy spin 20–30 min</div><button class="btn p hot" style="width:100%" onclick="go('cardio')">Log cardio</button></div>`;
+ s+=`<div class="card"><div class="lbl">Tomorrow${n(2)}</div><b>Mon · Push A</b><div class="mu">Flat Bench, Incline Bench, Shoulder Press +3</div></div>`;
+ s+=`<div class="card hot" onclick="go('wk')" style="cursor:pointer"><div class="lbl">Last workout${n(3)}</div><div class="row" style="justify-content:space-between"><b>Sat · Legs B</b><span class="mu">20 sets · 55 min ›</span></div></div></div>`;return s+nav('Log')}
+function cardioSheet(){var s=rest()+`<div class="dim" onclick="go('rest')"></div><div class="sheet" style="height:88%"><div class="grab"></div><div class="ttl" style="font-size:17px">Log cardio</div><div class="lbl" style="margin-top:8px">Activity</div><div class="chips">`+['Bike','Run','Row','Elliptical','Walk','Swim','Stairs','Other'].map(function(a,i){return `<button class="chip ${i==0?'a on':''}">${a}</button>`}).join('')+`</div>`;
+ s+='<div class="row" style="gap:8px">'+[['Duration (min)','30'],['Distance (mi)','9.5'],['Calories','250']].map(function(x){return '<div style="flex:1"><div class="lbl">'+x[0]+'</div><div class="inp" style="margin-top:4px">'+x[1]+'</div></div>'}).join('')+'</div>';
+ s+=`<div class="lbl" style="margin-top:12px">Effort (6/10)</div><div class="band" style="margin:6px 0 12px"><u style="width:55%;background:var(--act)"></u></div><button class="btn p" style="width:100%" onclick="go('rest')">Save cardio</button><div class="mu" style="margin-top:8px">${n(1)} unchanged from today, just reachable from the rest-day screen too</div></div>`;return s}
+/* ---------- Program ---------- */
+var DAYS=[['Mon','Push A','push','Flat Bench, Incline Bench, Shoulder Press +3','','done'],['Tue','Pull A','pull','Pulldown, Bent Over Row, Cable Row +3','','today'],['Wed','Legs A','legs','Squat, RDL, Reverse Lunge +3','Bike · Easy spin 20–30 min',''],['Thu','Push B','push','Decline Bench, DB Incline Press +4','',''],['Fri','Pull B','pull','Underhand Pulldown, Wide Row +4','',''],['Sat','Legs B','legs','Narrow Squat, Sumo Deadlift +4','Bike · Long endurance 45–60 min','']];
+function board(){var R=S.routine,b=hdr()+`<div class="scr"><div class="row" style="justify-content:space-between;margin-top:2px"><div><div class="lbl">Program</div><div class="row hot" ${R?'':`onclick="go('weeks')"`} style="gap:6px"><span class="ttl">${R?'Routine':'Week 3'}</span>${R?'':n(1)+'<span class="mu">▾</span>'}</div><div class="mu">${R?'Repeats every week':'Phase 1 · Nov 30 – Dec 6'}</div></div><div class="row">${R?'':'<button class="btn">‹</button><button class="btn">›</button>'}<button class="btn hot" onclick="go('pmenu')">⋯</button>${n(4)}</div></div>`;
+ if(!R)b+=`<div class="mu" style="font-style:italic;margin:4px 0">Strength habits forming. Push the rep ceiling: if you hit 12 reps, go heavier next week.${n(5)}</div>`;
+ b+=`<div class="card hot" style="margin:10px 0 6px;cursor:pointer" onclick="go('balance')"><div class="row"><div style="flex:1"><div class="row" style="gap:4px"><b style="font-size:13px">Hamstrings and chest are light</b>${n(2)}</div><div class="mu">vs focus: ${S.preset} · tap for easy fixes</div></div><button class="btn p">Fix</button></div></div>`;
+ DAYS.forEach(function(d){b+=`<div class="dc hot ${d[5]}" onclick="go('day')"><div class="row"><span class="dot" style="background:${TY[d[2]]}"></span><b style="flex:1;font-size:14px">${d[0]} · ${d[1]}</b><span class="mu">${d[5]=='done'?'✓ logged':d[5]=='today'?'<span style="color:var(--tg)">today</span>':''}</span></div><div class="mu" style="margin-top:3px">${d[3]}</div>${d[4]?'<div class="cd">'+d[4]+'</div>':''}</div>`});
+ b+=`<div class="dc" style="opacity:.55"><b style="font-size:14px">Sun · Rest</b></div><div class="mu" style="text-align:center;margin-top:8px">${n(3)} tap a day to edit it</div></div>`;
+ if(S.toast)b+=`<div class="toast" style="flex-direction:column;align-items:stretch;gap:6px;bottom:50px"><div class="row" style="justify-content:space-between"><span>Saved for <b>${['Phase 1','this week only','all phases','every week'][S.scopeTxt]}</b></span><b style="color:var(--tg);cursor:pointer" onclick="S.toast=0;draw()">Undo</b></div><div class="row" style="gap:6px">`+(R?['this week only','every week']:['this week only','Phase 1','all phases']).map(function(t){return `<button class="chip" onclick="S.scopeTxt=${['Phase 1','this week only','all phases','every week'].indexOf(t)};draw()">${t}</button>`}).join('')+'</div></div>';
+ return b+nav('Program')}
+function daySheet(){var s=board()+`<div class="dim" onclick="go('board')"></div><div class="sheet" style="height:90%"><div class="grab"></div><div class="row" style="justify-content:space-between"><div><div class="lbl">Wed · Week 3</div><div class="ttl" style="font-size:18px">Legs A</div></div><div class="row"><button class="btn hot">⋯</button>${n(5)}</div></div>`;
+ [['Lever Squat','Levergym','4×8–10'],['DB Romanian Deadlift','Dumbbells','3×10–12'],['DB Reverse Lunge','Dumbbells','3×10 each'],['Lever Calf Raise','Levergym','4×15–20'],['Plank','Bodyweight','3×45–60 sec'],['DB Russian Twist','Dumbbells','3×15 each']].forEach(function(e,i){var open=S.exp===i;
+  s+=`<div class="ex hot" onclick="S.exp=${open?'null':i};draw()"><span class="gh">⋮⋮</span>${i==0?n(1):''}<div style="flex:1"><b>${e[0]}</b><div class="mu">${e[1]} · ${e[2]}</div></div><span class="mu">${open?'▴':'▾'}</span></div>`;
+  if(open)s+='<div class="card" style="margin:4px 0 8px"><div class="row" style="justify-content:space-between"><span>Sets</span><div class="row"><button class="btn">−</button><span class="inp" style="width:44px">4</span><button class="btn">+</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><span>Target reps</span><span class="inp" style="width:90px">8–10</span></div><div class="row" style="margin-top:8px;gap:6px"><button class="btn b">Swap…</button><button class="btn" style="color:var(--bad)">Delete</button></div></div>'});
+ s+=`<div class="row" style="margin-top:8px"><button class="btn" style="flex:1">+ Add exercise</button></div><div class="card hot" style="margin-top:8px;cursor:pointer" onclick="go('balance')"><div class="row" style="justify-content:space-between"><span style="font-size:13px">Hamstrings are light. <b style="color:var(--tg)">See fixes ›</b></span>${n(2)}</div></div>`;
+ s+=`<div class="card"><div class="lbl">Cardio${n(3)}</div><div class="row" style="margin-top:6px"><span class="inp" style="flex:1;text-align:left">Bike ▾</span><span class="inp" style="flex:2;text-align:left">Easy spin 20–30 min</span></div></div><div class="mu">${n(4)} swipe a row to delete, long-press the handle to reorder</div><div class="row" style="margin-top:10px;gap:8px"><button class="btn" style="flex:1" onclick="go('board')">Cancel</button><button class="btn p hot" style="flex:2" onclick="go('board',{toast:1,scopeTxt:0})">Done</button></div></div>`;return s}
+function balance(){var s=board()+`<div class="dim" onclick="go('board')"></div><div class="sheet" style="height:94%"><div class="grab"></div><div class="row" style="justify-content:space-between"><div class="ttl" style="font-size:18px">Balance</div><span class="mu" style="cursor:pointer" onclick="go('board')">Close</span></div>`;
+ s+=`<div class="row" style="margin:6px 0"><span class="chip a on hot" onclick="go('focus')">Focus: ${S.preset} ▾</span>${n(1)}</div><div style="font-size:13px;margin:4px 0 6px">Hamstrings and chest are light. Shoulders and biceps run heavy.${n(2)}</div>`;
+ s+='<div class="chips" style="margin:4px 0"><button class="chip on">Whole program</button><button class="chip">Phase 1</button><button class="chip">Phase 2</button><button class="chip">Phase 3</button></div>';
+ var G=[['Chest',13,10],['Back',18,19],['Shoulders',12,17],['Biceps',9,13],['Triceps',9,11],['Core',8,6],['Quads',11,9],['Hamstrings',8,4],['Glutes',8,7],['Calves',4,4]];
+ s+='<div class="card" style="padding:2px 10px">'+G.map(function(g){var d=g[2]-g[1],t=d<=-2?['Light','l']:d>=2?['Heavy','h']:['On','o'];return '<div class="ex"><b style="flex:1">'+g[0]+'</b><span class="pill '+t[1]+'">'+t[0]+'</span></div>'}).join('')+'</div>'+`<div class="mu">${n(3)} plain words</div>`+detailsBlock();
+ s+=`<div class="card" style="margin-top:8px"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Top picks</b>${n(5)}<span class="mu">for all groups ▾</span></div>`;
+ [['Add Romanian Deadlift','Legs A · 3×10–12 · Barbell','Hamstrings'],['Add Dumbbell Flyes','Push B · 3×12–15 · Dumbbells','Chest'],['Add Cable Crunch','Legs A · 3×12–15 · Cable','Core']].forEach(function(x){s+=`<div class="ex hot"><div style="flex:1"><b>${x[0]}</b><div class="mu">${x[1]} · <span style="color:var(--ok)">helps ${x[2]}</span></div></div><button class="btn b">Add</button></div>`});
+ s+=`<button class="btn p" style="width:100%;margin-top:8px">Apply all 3</button><div class="mu" style="margin-top:8px;text-align:center;cursor:pointer" onclick="S.more=!S.more;draw()">${S.more?'Hide options ▴':'More options ▾'}</div>`;
+ if(S.more){s+='<div class="chips" style="margin:6px 0">'+['Add','Replace','Full routine'].map(function(m){return `<button class="chip ${S.bal==m?'on':''}" onclick="S.bal='${m}';draw()">${m}</button>`}).join('')+'</div><div class="chips" style="flex-wrap:nowrap;overflow:auto;margin:0"><button class="chip on">All groups</button><button class="chip" style="color:var(--bad)">Hamstrings</button><button class="chip" style="color:var(--bad)">Chest</button><button class="chip" style="color:var(--bad)">Core</button></div>'+[['Add Lying Leg Curl','Legs B · Machine'],['Add Face Pull','Pull A · Cable'],['Replace Row with Seated Row','Pull B · same sets']].map(function(x){return '<div class="ex"><div style="flex:1"><b>'+x[0]+'</b><div class="mu">'+x[1]+'</div></div><button class="btn b">Apply</button></div>'}).join('')+`<div class="row" style="justify-content:center;gap:14px;margin-top:8px"><button class="btn hot">‹</button>${n(6)}<span class="mu">1–6 of 24</span><button class="btn hot">›</button></div>`}
+ return s+'</div></div>'}
+var GL=['Chest','Back','Shoulders','Biceps','Triceps','Core','Quads','Hamstrings','Glutes','Calves'];
+var PLAN=[10,19,17,13,11,6,9,4,7,4],FOC={'Balanced':[13,18,12,9,9,8,11,8,8,4],'Upper focus':[17,21,14,10,10,8,7,5,5,3]};
+function focusVals(){return FOC[S.preset]||FOC.Balanced}
+function radarG(series,max,ringAt){var cx=130,cy=112,r=78,o='<svg viewBox="0 0 260 235" width="100%">';
+ function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/10;return[cx+Math.cos(a)*r*v/max,cy+Math.sin(a)*r*v/max]}
+ [.5,1].forEach(function(k){o+='<polygon points="'+GL.map(function(_,i){return pt(i,max*k).join(',')}).join(' ')+'" fill="none" stroke="#8B92A533"/>'});
+ GL.forEach(function(l,i){var q=pt(i,max*1.2);o+='<text x="'+q[0]+'" y="'+q[1]+'" font-size="8.5" fill="#8B92A5" text-anchor="middle">'+l+'</text>'});
+ if(ringAt)o+='<polygon points="'+GL.map(function(_,i){return pt(i,ringAt).join(',')}).join(' ')+'" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3"/>';
+ series.forEach(function(sr){o+='<polygon points="'+sr.v.map(function(v,i){return pt(i,v).join(',')}).join(' ')+'" fill="'+(sr.fill?sr.c+'33':'none')+'" stroke="'+sr.c+'" stroke-width="2"'+(sr.dash?' stroke-dasharray="5 3"':'')+'/>'});
+ return o+'</svg>'}
+function detailsBlock(){var f=focusVals(),rel=PLAN.map(function(v,i){return Math.round(v/f[i]*100)});
+ var s=`<div class="mu" style="margin-top:8px;text-align:center;cursor:pointer" onclick="S.det=!S.det;draw()">${S.det?'Hide details ▴':'Details ▾'}</div>`;
+ if(!S.det)return s;
+ s+=`<div class="seg hot" style="margin-top:6px">`+['Shape','Vs focus'].map(function(t,i){return `<div class="${(S.shape||0)==i?'on':''}" onclick="S.shape=${i};draw()">${t}</div>`}).join('')+`</div>${n(4)}<div class="card" style="padding:4px 8px">`;
+ if((S.shape||0)==0)s+=radarG([{v:PLAN,c:'#3B82F6',fill:1},{v:f,c:'#F59E0B',dash:1}],24)+'<div class="mu" style="text-align:center"><span style="color:var(--pl)">■</span> Plan &nbsp; <span style="color:var(--tg)">■</span> Focus</div></div><div class="mu">Where your training goes vs what your focus asks for. The shape is not round because bigger muscles get a bigger share.</div>';
+ else s+=radarG([{v:rel,c:'#3B82F6',fill:1}],150,100)+'<div class="mu" style="text-align:center"><span style="color:var(--pl)">■</span> Plan as % of focus &nbsp; <span style="color:var(--tg)">▭</span> on focus = 100%</div></div><div class="mu">Each group as a percent of its focus. A perfectly round ring means exactly on focus; dents are light, bulges are heavy.</div>';
+ return s}
+function focusSheet(){var P=['Balanced','Upper focus','Lower focus','Push/pull even','Glute focus','V-taper','Athletic','Powerlifting','Posterior chain','Classic physique','Shoulders and arms','Custom'],f=focusVals();
+ var s=board()+`<div class="dim" onclick="go('balance')"></div><div class="sheet" style="height:94%"><div class="grab"></div><div class="row" style="justify-content:space-between"><div class="ttl" style="font-size:18px">Focus</div><span class="mu" style="cursor:pointer" onclick="go('balance')">Done</span></div><div class="mu" style="margin:2px 0 6px">What "light" and "heavy" are measured against</div><div class="chips hot">`+P.map(function(p){return `<button class="chip ${S.preset==p?'a on':''}" onclick="S.preset='${p}';draw()">${p}</button>`}).join('')+'</div>'+n(1);
+ s+=`<div class="mu" style="margin:6px 0">${S.preset=='Balanced'?'Every dial on Normal. Coverage is scaled to muscle size, so Back and Quads get a bigger share than Calves or Core.':S.preset=='Upper focus'?'Weights chest, back, shoulders and arms higher, with legs at a lower share.':'Preset targets update to match.'}</div>`;
+ s+=`<div class="card" style="padding:4px 8px"><div class="row" style="justify-content:space-between;padding:4px 6px 0"><b style="font-size:13px">Your focus shape</b>${n(2)}<span class="mu hot" style="cursor:pointer" onclick="S.nums=!S.nums;draw()">${S.nums?'Hide numbers':'Show numbers'}</span></div>`+radarG([{v:PLAN,c:'#3B82F6',fill:0,thin:1},{v:f,c:'#F59E0B',dash:1,fill:1}],24)+`<div class="mu" style="text-align:center"><span style="color:var(--tg)">■</span> Focus (changes as you tune) &nbsp; <span style="color:var(--pl)">■</span> Your plan for reference</div>`;
+ if(S.nums)s+='<div class="mu" style="padding:6px 8px;line-height:1.7">'+GL.map(function(g,i){return g+' '+f[i]}).join(' · ')+' (%)</div>';
+ s+='</div><div class="card"><b style="font-size:13px">Dials by group</b>'+n(3)+['Chest','Back','Shoulders','Biceps','Triceps'].map(function(g){var v=S.dSel[g]!==undefined?S.dSel[g]:1;return '<div class="row" style="justify-content:space-between;margin-top:8px"><span>'+g+'</span><span class="dsg">'+['Low','Normal','High'].map(function(l,i){return '<span class="'+(v==i?'on':'')+'">'+l+'</span>'}).join('')+'</span></div>'}).join('')+'<div class="mu" style="margin-top:8px">+ 5 more groups</div></div></div>';return s}
+function weeks(){var s=board()+`<div class="dim" onclick="go('board')"></div><div class="sheet" style="height:86%"><div class="grab"></div><div class="row" style="justify-content:space-between"><div class="ttl" style="font-size:18px">All weeks</div><span class="mu" onclick="go('board')" style="cursor:pointer">Close</span></div>`;
+ [['Phase 1',1,4],['Phase 2',5,8],['Phase 3',9,12]].forEach(function(p){s+='<div class="lbl" style="margin:12px 0 4px">'+p[0]+' · weeks '+p[1]+'–'+p[2]+'</div>';for(var w=p[1];w<=p[2];w++){var past=w<3,cur=w==3,dots='';for(var d=0;d<6;d++)dots+='<span style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:3px;background:'+(past||(cur&&d==0)?'#10B981':'#262b36')+'"></span>';s+=`<div class="ex hot" onclick="go('board')" style="${cur?'border:1px solid var(--tg);border-radius:10px;padding:8px':''}"><b style="width:62px">Week ${w}</b><span style="flex:1">${dots}</span><span class="mu">${past?'✓':cur?'now':''}</span></div>`}});
+ return s+`<div class="mu" style="margin-top:8px">${n(1)} one line per week &nbsp; ${n(2)} swipe a future week to delete</div><button class="btn" style="width:100%;margin-top:8px">+ Add week</button></div>`}
+function pmenu(){var s=board()+`<div class="dim" onclick="go('board')"></div><div class="sheet"><div class="grab"></div>`;
+ [['Phases & structure','Rename phases, change lengths',"S.exp=7;draw()"],['Focus','Presets and dials',"go('focus')"],['Equipment','What gear you have',''],['Switch to routine','Repeat one week, no phases',''],['Start new program','Back to week 1 starting today','']].forEach(function(x){s+=`<div class="ex hot" onclick="${x[2]}"><div style="flex:1"><b>${x[0]}</b><div class="mu">${x[1]}</div></div><span class="mu">›</span></div>`});
+ s+=`<div class="mu">${n(1)} phases are optional and live here; Focus is also reachable from Balance</div>`;
+ if(S.exp===7)s+=`<div class="card" style="margin-top:10px"><div class="lbl">Phases & structure</div><div class="mu" style="margin:4px 0 8px">Phases let exercises or cardio change as the weeks go on. If you repeat the same week, switch to a routine.${n(2)}</div>`+[['Phase 1',4],['Phase 2',4],['Phase 3',4]].map(function(p){return '<div class="row" style="margin:6px 0"><span class="inp" style="flex:1;text-align:left">'+p[0]+'</span><button class="btn">−</button><b style="width:28px;text-align:center">'+p[1]+'w</b><button class="btn">+</button></div>'}).join('')+'<button class="btn" style="width:100%;margin-top:4px">+ Add phase</button></div>';
+ return s+'</div>'}
+/* ---------- Progress ---------- */
+function segs(on){return `<div class="chips hot" style="margin:8px 0">`+[['ov','Overview'],['str','Strength'],['car','Cardio'],['hist','History']].map(function(t){return `<button class="chip ${on==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`}).join('')+n(1)+'</div>'}
+function bars(v,c){var m=Math.max.apply(null,v),o='<svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none">';v.forEach(function(x,i){var w=300/v.length,h=x/m*60;o+='<rect x="'+(i*w+w*.2)+'" y="'+(66-h)+'" width="'+w*.6+'" height="'+h+'" rx="2" fill="'+c+'"/>'});return o+'</svg>'}
+function periods(){return '<div class="row hot" style="gap:6px;margin-top:6px">'+['1W','1M','3M','1Y','All'].map(function(p){return `<span class="chip ${p==S.period?'on':''}" style="padding:3px 10px" onclick="S.period='${p}';draw()">${p}</span>`}).join('')+'</div>'}
+function ov(){var s=hdr()+'<div class="scr"><div class="lbl">Progress</div><div class="ttl">Your gains</div>'+segs('ov');
+ s+='<div class="row" style="gap:8px"><div class="card tile"><b>18</b><span>Workouts · 30d</span></div><div class="card tile"><b>365</b><span>Strength output</span></div></div><div class="row" style="gap:8px"><div class="card tile"><b>12</b><span>PRs</span></div><div class="card tile"><b>3h 0m</b><span>Cardio time</span></div></div>'+n(2);
+ s+='<div class="card" style="margin-top:8px"><div class="row" style="justify-content:space-between"><b style="font-size:13px">This week</b><span class="mu">4 of 6 sessions</span></div>'+weekStrip()+'<div class="mu" style="margin-top:4px">Streak 2 weeks · rest days do not break it</div></div>';
+ s+=`<div class="card hot"><b style="font-size:13px">Balance</b>${n(3)}<div style="font-size:13px;margin-top:4px">Hamstrings and chest are light vs your focus: ${S.preset}.</div><div class="mu" style="margin-top:4px">Plan vs what you did · Fix in Program ›</div></div></div>`+nav('Progress');return s}
+function spark(up){return '<svg viewBox="0 0 70 22" width="70" height="22"><polyline fill="none" stroke="'+(up?'#10B981':'#8B92A5')+'" stroke-width="2" points="'+(up?'0,18 14,15 28,16 42,10 56,7 70,3':'0,12 14,12 28,13 42,11 56,12 70,12')+'"/></svg>'}
+function str(){var s=hdr()+'<div class="scr"><div class="lbl">Progress</div><div class="ttl">Your gains</div>'+segs('str');
+ s+='<div class="card"><div class="lbl">Strength output'+n(2)+'</div><div class="row" style="align-items:baseline;gap:6px;margin:4px 0"><span class="ttl" style="font-size:30px">365</span><span class="mu">pts total</span></div><div class="row" style="gap:8px"><div class="card tile" style="background:var(--bg)"><b style="font-size:15px">41 pts</b><span>Weekly avg</span></div><div class="card tile" style="background:var(--bg)"><b style="font-size:15px">30 pts</b><span>Per session</span></div></div>'+bars([3,5,4,7,6,9,8,10],'#E94560')+periods()+'<div class="mu" style="margin-top:6px">Relative to your own best for each exercise, so a heavier set scores more per rep.</div></div>';
+ [['Chest',[['Flat Bench Press','PR 80 · est. 1RM 105',1],['Incline Bench Press','PR 65 · est. 1RM 86',1]]],['Back',[['Wide Grip Pulldown','PR 80 · est. 1RM 107',1],['Bent Over Row','PR 75 · est. 1RM 100',0]]]].forEach(function(g){s+='<div class="lbl" style="margin:10px 0 2px">'+g[0]+'</div><div class="card" style="padding:2px 12px">'+g[1].map(function(e){return '<div class="ex hot"><div style="flex:1"><b>'+e[0]+'</b><div class="mu">'+e[1]+'</div></div>'+spark(e[2])+'<span class="mu">›</span></div>'}).join('')+'</div>'});
+ return s+`<div class="mu" style="margin-top:8px">${n(3)} tap an exercise for its chart and every session</div></div>`+nav('Progress')}
+function car(){var s=hdr()+'<div class="scr"><div class="lbl">Progress</div><div class="ttl">Your gains</div>'+segs('car');
+ s+='<div class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Cardio distance'+n(2)+'</div><span class="btn hot" style="padding:3px 10px">Bike ▾</span></div><div class="row" style="align-items:baseline;gap:6px;margin:6px 0"><span class="ttl" style="font-size:30px">57</span><span class="mu">mi</span></div><div class="row" style="gap:8px"><div class="card tile" style="background:var(--bg)"><b style="font-size:15px">6.4 mi</b><span>Weekly avg</span></div><div class="card tile" style="background:var(--bg)"><b style="font-size:15px">9.5 mi</b><span>Activity avg</span></div></div>'+bars([2,0,5,3,8,6,9,4],'#A855F7')+periods()+'</div>';
+ s+='<div class="card"><b style="font-size:13px">Cardio totals</b>'+n(3)+[['Workouts','6'],['Time','3h 0m'],['Calories','1,500 kcal']].map(function(x){return '<div class="ex"><span style="flex:1">'+x[0]+'</span><b style="font-family:monospace">'+x[1]+'</b></div>'}).join('')+'</div></div>'+nav('Progress');return s}
+var LOGGED={2:'push',3:'pull',5:'legs',6:'push',9:'pull',10:'legs',12:'push'},CARD={3:1,6:1,10:1};
+function histCal(){var h='<div class="row" style="gap:4px;margin-bottom:4px">'+['M','T','W','T','F','S','S'].map(function(d){return '<span style="flex:1;text-align:center;font-size:9px;color:var(--mu)">'+d+'</span>'}).join('')+'</div>';
+ var cells=[];for(var i=0;i<1;i++)cells.push(null);for(var d=1;d<=31;d++)cells.push(d);while(cells.length%7)cells.push(null);
+ for(var r=0;r<cells.length/7;r++){h+='<div class="row" style="gap:4px;margin-bottom:4px">';for(var c=0;c<7;c++){var d=cells[r*7+c];
+  if(!d){h+='<span style="flex:1;height:34px"></span>';continue}
+  var t=LOGGED[d],today=d==2,fut=d>2;
+  h+=`<span style="flex:1;height:34px;border-radius:6px;position:relative;font-size:11px;padding:4px 0 0 5px;color:${t?'var(--tx)':fut?'#8B92A566':'var(--mu)'};background:${t?'#ffffff0d':'transparent'};border:1px solid ${today?'var(--tg)':t?'var(--bd)':'transparent'}">${d}${t?`<i style="position:absolute;left:4px;right:4px;bottom:3px;height:3px;border-radius:2px;background:${TY[t]}"></i>`:''}${CARD[d]?'<i style="position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:1px;background:var(--act)"></i>':''}</span>`}
+  h+='</div>'}
+ return h+'<div class="row mu" style="gap:10px;font-size:10px;margin-top:2px"><span><i style="display:inline-block;width:10px;height:3px;background:'+TY.push+'"></i> Push</span><span><i style="display:inline-block;width:10px;height:3px;background:'+TY.pull+'"></i> Pull</span><span><i style="display:inline-block;width:10px;height:3px;background:'+TY.legs+'"></i> Legs</span><span><i style="display:inline-block;width:5px;height:5px;background:var(--act)"></i> Cardio</span></div>'}
+function hist(){var s=hdr()+'<div class="scr"><div class="lbl">Progress</div><div class="ttl">Your gains</div>'+segs('hist');
+ s+=`<div class="row" style="justify-content:space-between;margin:2px 0 6px"><button class="btn">‹</button><b>December 2026</b><button class="btn">›</button></div><div class="card hot" style="padding:8px">${n(2)}`+histCal()+'</div>';
+ [['Today','Pull A','21 sets · 48 min','2 PRs'],['Mon','Push A','22 sets · 52 min',''],['Sat','Legs B','20 sets · 55 min','1 PR'],['Fri','Pull B','21 sets · 47 min','']].forEach(function(x){s+=`<div class="card hot" onclick="go('wk')" style="padding:8px 12px;cursor:pointer"><div class="row"><span class="mu" style="width:44px">${x[0]}</span><b style="flex:1">${x[1]}</b><span class="mu">${x[2]}</span></div>${x[3]?'<div style="color:var(--tg);font-size:11px;margin-left:44px">🏆 '+x[3]+'</div>':''}</div>`});
+ return s+`<div class="mu">${n(3)} tap a day or a workout to open it</div></div>`+nav('Progress')}
+function wk(){var s=hdr()+`<div class="scr"><button class="btn" onclick="go('hist')">‹ History</button><div class="lbl" style="margin-top:8px">Tue Dec 1 · Week 3</div><div class="ttl">Pull A · 48 min</div>`;
+ s+='<div class="row" style="gap:8px;margin:10px 0">'+[['6','Exercises'],['21','Sets'],['9,450','lbs volume'],['2','PRs']].map(function(x){return '<div class="card tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'+n(1);
+ s+='<div class="card"><div class="lbl">New PRs</div>'+[['Wide Grip Pulldown','80 lbs'],['DB Hammer Curl','35 lbs']].map(function(x){return '<div class="ex"><span style="color:var(--bad)">🏆</span><b style="flex:1">'+x[0]+'</b><span style="font-family:monospace">'+x[1]+'</span></div>'}).join('')+'<div class="mu" style="margin-top:6px">Back, biceps and rear delts covered as planned.</div></div>';
+ s+=`<div class="lbl" style="margin:8px 0 2px">Sets${n(2)}</div><div class="card" style="padding:2px 12px">`+[['Wide Grip Pulldown','W 45×8 · 65×10 70×10 75×10 80×10 🏆'],['Isolateral Bent Over Row','70×10 72.5×10 72.5×10 72.5×9'],['Low Cable Row','60×12 60×12 60×11'],['High Cable Bicep Curl','35×12 35×11 35×10']].map(function(x){return '<div class="ex"><div style="flex:1"><b>'+x[0]+'</b><div class="mu" style="font-family:monospace">'+x[1]+'</div></div></div>'}).join('')+'</div><button class="btn" style="width:100%;margin-top:8px">Edit session</button>'+`<div class="mu" style="margin-top:6px">${n(3)} the recap stays here for every workout, so it is never lost after the sheet closes</div></div>`+nav('Progress');return s}
+function empty(){var s=hdr()+`<div class="scr"><div class="row" style="justify-content:space-between"><button class="btn">‹</button><div style="text-align:center"><b>Today</b><div class="mu">Routine</div></div><button class="btn">›</button></div>`;
+ s+=`<div class="card" style="margin-top:14px;text-align:center;padding:22px 14px"><div style="font-size:16px;font-weight:700">No exercises yet</div><div class="mu" style="margin:4px 0 12px">Add exercises to your routine, or start from a ready-made plan.</div><button class="btn p" style="width:100%" >Add exercises</button><button class="btn" style="width:100%;margin-top:8px">Start from a 3-day or 6-day plan</button></div>${n(1)}`;
+ s+=`<div class="lbl" style="margin:18px 0 4px">Other empty states${n(2)}</div><div class="card"><b style="font-size:13px">Progress · Strength</b><div class="mu">Log your first workout to see trends and PRs here.</div></div><div class="card"><b style="font-size:13px">Progress · History</b><div class="mu">Your workouts will appear here.</div></div><div class="card"><b style="font-size:13px">Balance</b><div class="mu">Add a few exercises to your plan to see how balanced it is.</div></div></div>`;return s+nav('Log')}
+var NOTE={
+ log:['Greyed numbers are last time. Tap ✓ to accept them, or type over them. ✓ starts the rest timer. In the current app, completion is invisible.','Progression hint with a tunable jump. Tap "jump" to change it.','Swipe left deletes any set, including warm-ups. Long-press W to toggle warm-up and working. Warm-ups never count toward PRs, volume or the muscle math.','Slim week strip replaces the Home tab’s progress.','Rest dock above the tab bar: big digits, −15 / +15 / Skip, and what is next. Only appears while resting. It uses an end-time clock so it is correct after the phone sleeps.'],
+ hold:['Timed exercises show a Start button instead of the reps box. The big hold timer docks above the tab bar, counting up with the target band (45–60 sec) shaded. Stop &amp; log fills the time and ticks the set. Optional beeps at 45 and 60.','Any exercise whose rep target is in seconds is timed, including imported holds. In the current app only plank and farmer carry are, by hard-coded id.'],
+ menu:['Machine taken: Swap is two taps. In the current app nothing can change mid-workout.','History shows the last 3 sessions of this exercise without leaving the workout.'],
+ swap:['Swaps are for today by default. "Replace in program" is one tap away.','Ranked by same muscles, then things you have done, within your equipment.','Sets already logged stay with the original exercise.'],
+ jump:['Pick 1.25, 2.5, 5, 10 or a custom jump.','Apply to this exercise only, or set it as the default for all (also in Settings). The hint preview updates as you choose.'],
+ recap:['One plain line about muscles covered, instead of a chart.','The recap does not disappear: View workout opens the same recap in History, and every past workout has one.'],
+ rest:['Planned cardio with Log cardio.','Tomorrow preview.','Last workout, one tap to its page. This is what the Home tab’s rest-day message becomes.'],
+ cardio:['Same fields as now (activity, duration, distance, calories, effort). Reachable from Log on any day.'],
+ board:['Week switcher. ‹ › move between weeks; the title opens All weeks.','Balance in plain words, naming your Focus, with a Fix button.','Day cards show exercises and cardio.','⋯ holds rarely used things.','Weekly coaching line moves here from Home (program mode only).'],
+ day:['Reorder, expand and edit a row in place, swipe to delete.','One plain line linking to Balance when this day could help a light muscle.','Cardio sits inside the day.','Swipe to delete and long-press to reorder; arrows in Reorder mode if touch drag is unreliable.','Done saves immediately; a toast offers scope and Undo. Try Done.'],
+ balance:['Focus is the first thing on the sheet: "Focus: Balanced ▾". Tap it for presets and dials.','Headline in plain words.','Light / On / Heavy tags.','Details: Shape (plan vs focus) or Vs focus (a round ring means exactly on focus). Try Details.','Top picks: 3 best moves, one Apply all.','More options: Add, Replace, Full routine, group chips and the paging arrows.'],
+ focus:['Presets, as in v13. Balanced means every dial is on Normal.','Your focus as a radar that reshapes live as you pick a preset or move a dial, with your plan drawn faintly for reference. Numbers are one tap away.','Dials per group (Low / Normal / High).'],
+ weeks:['One line per week with 6 dots (green = logged).','Add week and delete future weeks live here.'],
+ pmenu:['Phases are optional and live here. Focus is also here, plus on Balance and named on the board.'],
+ ov:['Four segments: Overview, Strength, Cardio, History.','Workouts, strength output, PRs and cardio time, with the old Stats numbers folded in.','Balance in plain words, naming your Focus, with a jump to Program.'],
+ str:['Strength output is back at the top, with its period chips.','Strength output chart, then the muscle-group exercise list with trend and estimated 1RM.','Tap an exercise for its chart and every session.'],
+ car:['Cardio distance with the activity picker and period chips, as today.','Weekly and per-activity averages, as today.','Workouts, time and calories.'],
+ hist:['Segments.','Flat day cells, no ovals: a thin bar per workout type (push, pull, legs) and a small square for cardio. Today has an outline. Tap a day to open it.','Tap a workout to open its page.'],
+ wk:['The recap lives at the top of every workout page.','Sets for every exercise, warm-ups marked W, PRs flagged.','The recap stays after the sheet closes.'],
+ empty:['New routine with nothing in it: add exercises or start from a ready-made plan.','Empty states for the other screens, so nothing looks broken on day one.']
+};
+function draw(){var s=S.scr;
+ document.getElementById('flow').innerHTML=FLOW.map(function(g){return '<div class="grp">'+g[0]+'</div><div class="chips" style="margin:4px 0">'+g[1].map(function(f){return `<button class="chip ${f[0]==s?'on':''}" onclick="go('${f[0]}',{exp:null,menuH:false,toast:0})">${f[1]}</button>`}).join('')+'</div>'}).join('');
+ var isProg=['board','day','balance','focus','weeks','pmenu'].indexOf(s)>=0;document.getElementById('rtl').style.display=isProg?'flex':'none';
+ var body={log:log,hold:hold,menu:exMenu,swap:swapSheet,jump:jumpSheet,recap:recap,rest:rest,cardio:cardioSheet,board:board,day:daySheet,balance:balance,focus:focusSheet,weeks:weeks,pmenu:pmenu,ov:ov,str:str,car:car,hist:hist,wk:wk,empty:empty}[s]();
+ document.getElementById('stage').innerHTML='<div class="ph">'+body+'</div>';
+ var name='';FLOW.forEach(function(g){g[1].forEach(function(f){if(f[0]==s)name=f[1]})});
+ document.getElementById('notes').innerHTML='<div class="card"><b style="font-size:13px">'+name+'</b><ol class="an">'+(NOTE[s]||[]).map(function(t,i){return '<li>'+n(i+1)+'<span>'+t+'</span></li>'}).join('')+'</ol></div>'}
+draw();
+</script></body></html>

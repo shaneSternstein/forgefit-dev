@@ -1,0 +1,117 @@
+<title>ForgeFit Intro Cards</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: flow strip, then three options side by side (wrap to one column on phones). Dark only, matching the app. */
+:root{--bg:#050506;--ink:#0B0B0C;--card:#161618;--well:#101012;--line:#2A2A2D;--fg:#F5F5F5;--mut:#A6A6AB;--dim:#6E6E73;--acc:#E0263A;--grad:linear-gradient(135deg,#D61F35,#F0402F 50%,#FF7A2A);--ok:#5FD38D;--gold:#F4BF3F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--mut);font-size:13.5px;line-height:1.55;max-width:720px;margin:0 0 20px;text-wrap:pretty}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 26px;font-size:12px;font-weight:700}
+.flow span{padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.flow .new{background:var(--grad);border-color:transparent;color:#fff}
+.flow i{color:var(--dim);font-style:normal}
+.grid{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:340px;max-width:100%;min-width:0}
+.col h2{font-size:15px;margin:0 0 4px}
+.col p{font-size:12.5px;color:var(--mut);line-height:1.5;margin:0 0 12px;min-height:66px;text-wrap:pretty}
+.pros{font-size:11.5px;color:var(--dim);line-height:1.5;margin:12px 0 0}
+.pros b{color:var(--mut)}
+.phone{background:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px;position:relative;overflow:hidden}
+.cap{font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.ex{background:var(--card);border-radius:12px;padding:14px 12px 10px}
+.name{font-size:17px;font-weight:700}.meta{font-size:11px;color:var(--dim);margin-top:2px}
+.tgt{background:var(--well);border-radius:10px;padding:11px 12px 10px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font-size:11px;font-weight:800;color:var(--ink);background:var(--ok);border-radius:5px;padding:3px 7px}
+.n{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}.u{font-size:13px;color:var(--mut);font-weight:700}
+.why{font-size:10.5px;color:var(--dim);margin-top:6px}
+.pill{font-size:10.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
+.pill.big{font-size:12px;color:var(--fg);border-color:#3a3a3e;padding:8px 14px;background:transparent}
+.note{margin:8px 0 0;background:var(--well);border-left:2px solid var(--gold);border-radius:6px;padding:7px 10px;font-size:12.5px}
+.g{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:6px;align-items:center;margin:6px 0;text-align:center;font-size:12px;color:var(--mut)}
+.in{background:var(--well);border-radius:7px;padding:8px 0;color:var(--fg);font-weight:700}.ck{background:#232326;border-radius:7px;padding:8px 0;color:var(--fg)}
+.foot{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+.warm{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.warm b{font-size:14px}.warm small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.btn{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;color:#fff;background:var(--grad)}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.btn:focus-visible,.dot:focus-visible,.cl button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+.screens{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.scr{width:300px;max-width:100%;min-width:0}
+.scr .lab{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.ph{background:var(--ink);border:1px solid var(--line);border-radius:22px;height:580px;padding:20px 18px 18px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.ph h3{font-size:24px;line-height:1.12;margin:22px 0 8px;letter-spacing:-.015em;text-wrap:balance}
+.ph p.body{font-size:13.5px;color:var(--mut);line-height:1.5;margin:0;text-wrap:pretty}
+.stage{background:var(--card);border-radius:16px;padding:14px;height:250px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--dim);height:20px}
+.foot2{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#3a3a3e}.dot.on{background:var(--acc);width:20px;border-radius:4px}
+.days{display:flex;gap:5px}.d{flex:1;text-align:center;border-radius:9px;background:var(--well);padding:6px 0;font-size:10px;color:var(--mut);font-weight:700}.d b{display:block;font-size:14px;color:var(--fg);margin-top:2px}
+.d.t{background:var(--grad);color:#fff}.d.t b{color:#fff}.d.r{opacity:.45}
+.li{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-top:1px solid #232326}.li:first-child{border-top:0}.li span:last-child{color:var(--dim)}
+.tap{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.18);box-shadow:0 0 0 7px rgba(255,255,255,.1)}
+.gain{font-size:11px;font-weight:800;color:var(--ok)}
+.wk{display:flex;align-items:flex-end;gap:7px;height:96px}.wk div{flex:1;border-radius:6px 6px 2px 2px;background:#2c2c30;position:relative}.wk div.hi{background:var(--grad)}.wk em{position:absolute;top:-16px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;color:var(--mut);font-weight:700}
+.wl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim);font-weight:700;margin-top:5px}.wl span{flex:1;text-align:center}
+.mv{display:flex;justify-content:space-between;align-items:center;background:var(--well);border-radius:10px;padding:9px 11px;font-size:12.5px}.mv small{color:var(--dim);font-size:11px}
+.ring{width:56px;height:56px;border-radius:50%;border:5px solid #2c2c30;border-top-color:#FF7A2A;border-right-color:#F0402F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp .box{background:var(--well);border-radius:10px;padding:9px 10px}.cmp .box .v{font-size:20px;font-weight:900;margin-top:2px}.cmp .box .dl{font-size:11px;font-weight:800;color:var(--ok)}
+.notes{margin-top:30px;max-width:720px;color:var(--mut);font-size:13px;line-height:1.6}.notes h2{font-size:15px;color:var(--fg);margin:0 0 6px}.notes li{margin-bottom:6px}
+</style>
+<h1>Intro cards</h1>
+<p class="lead">The five cards at full size, in the order a new person sees them after the setup wizard. Skip is on every card; the last card's button says Start and drops them on the Log. Illustrations are drawn from the real app pieces.</p>
+<div class="screens">
+
+<div class="scr"><div class="lab">1 of 5</div><div class="ph">
+ <div class="top"><span>Welcome</span><span>Skip</span></div>
+ <div class="stage"><div class="days"><div class="d r">MON<b>7</b></div><div class="d t">TUE<b>8</b></div><div class="d">WED<b>9</b></div><div class="d r">THU<b>10</b></div><div class="d">FRI<b>11</b></div></div>
+  <div class="cap" style="margin-top:6px">Today · Push</div>
+  <div class="ex" style="background:var(--well);padding:8px 12px"><div class="li"><span>Incline Dumbbell Press</span><span>3 × 8–12</span></div><div class="li"><span>Cable Fly</span><span>3 × 12–15</span></div><div class="li"><span>Triceps Pushdown</span><span>3 × 10–12</span></div></div></div>
+ <h3>Your week is already planned</h3><p class="body">Open Log and today's workout is waiting. Swipe the days at the top to look ahead or back.</p>
+ <div class="foot2"><span class="skipb" style="color:transparent">Skip</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="btn">Next</span></div></div></div>
+
+<div class="scr"><div class="lab">2 of 5</div><div class="ph">
+ <div class="top"><span>Logging</span><span>Skip</span></div>
+ <div class="stage"><div class="tgt" style="margin:0"><div class="row"><span class="cap">This week</span><span class="chip">+1 rep</span></div><span class="n">45</span><span class="u"> lb</span><span class="n" style="margin-left:14px">11</span><span class="u"> reps</span></div>
+  <div class="g" style="grid-template-columns:20px 1fr 1fr 44px;margin:0"><span>1</span><span class="in">45</span><span class="in">11</span><span class="ck" style="background:var(--ok);color:var(--ink)">✓</span></div>
+  <div class="g" style="grid-template-columns:20px 1fr 1fr 44px;margin:0"><span>2</span><span class="in">45</span><span class="in">11</span><span class="ck"></span></div>
+  <div class="gain" style="text-align:right">Set 1: +1 rep vs last week</div>
+  <div class="tap" style="right:20px;top:136px"></div></div>
+ <h3>Tap the check to accept the target</h3><p class="body">Hit the target? One tap logs the set. Did something different? Change the numbers first. Each set shows how many reps you gained.</p>
+ <div class="foot2"><span class="skipb" style="color:transparent">Skip</span><div class="dots"><i class="dot"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="btn">Next</span></div></div></div>
+
+<div class="scr"><div class="lab">3 of 5</div><div class="ph">
+ <div class="top"><span>Targets</span><span>Skip</span></div>
+ <div class="stage"><div class="cap">Incline Dumbbell Press · 8–12 reps</div>
+  <div class="wk"><div style="height:30%"><em>8</em></div><div style="height:45%"><em>9</em></div><div style="height:60%"><em>10</em></div><div style="height:75%"><em>11</em></div><div style="height:90%"><em>12</em></div><div class="hi" style="height:34%"><em>8</em></div></div>
+  <div class="wl"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span></div>
+  <div class="why" style="margin:0">45 lb for weeks 1 to 5. At 12 reps, week 6 adds weight and restarts at 8.</div></div>
+ <h3>Reps first, then weight</h3><p class="body">The target adds reps each week. At the top of the range it adds weight and starts low again. Change the style per exercise from Progression.</p>
+ <div class="foot2"><span class="skipb" style="color:transparent">Skip</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div><span class="btn">Next</span></div></div></div>
+
+<div class="scr"><div class="lab">4 of 5</div><div class="ph">
+ <div class="top"><span>Warm-up and cool-down</span><span>Skip</span></div>
+ <div class="stage"><div class="warm" style="margin:0;background:var(--well)"><div><b>Warm-up</b><small>4 moves · 3 min</small></div><span class="btn">Play all</span></div>
+  <div class="mv"><span>Arm Circles <small>forward, then back</small></span><span class="cap">30 s</span></div>
+  <div class="mv"><span>Chest Opener <small>left, then right</small></span><span class="cap">30 s</span></div>
+  <div class="mv"><span>Band Pull-Apart</span><span class="cap">30 s</span></div></div>
+ <h3>Warm up and cool down, guided</h3><p class="body">Stretches picked from the muscles that day works. The timer switches sides for you. Turn them off any time in Program, Stretches.</p>
+ <div class="foot2"><span class="skipb" style="color:transparent">Skip</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot on"></i><i class="dot"></i></div><span class="btn">Next</span></div></div></div>
+
+<div class="scr"><div class="lab">5 of 5</div><div class="ph">
+ <div class="top"><span>Progress</span><span></span></div>
+ <div class="stage"><div class="cap">Last week vs this week</div>
+  <div class="cmp"><div class="box"><div class="cap">Volume</div><div class="v">12,450</div><div class="dl">+6%</div></div><div class="box"><div class="cap">Workouts</div><div class="v">4 of 4</div><div class="dl">On track</div></div></div>
+  <div class="cap" style="margin-top:4px">Muscle balance</div>
+  <svg viewBox="0 0 120 70" width="100%" height="84" role="img" aria-label="Sample balance chart"><g fill="none" stroke="#2A2A2D"><polygon points="60,4 98,24 98,48 60,66 22,48 22,24"/><polygon points="60,22 79,32 79,43 60,52 41,43 41,32"/></g><polygon points="60,8 92,26 82,46 60,58 30,46 26,28" fill="#E0263A55" stroke="#FF7A2A" stroke-width="1.5"/></svg></div>
+ <h3>See how you're trending</h3><p class="body">Progress compares last week with this one and shows which muscles are getting the most work. Come back after your first week.</p>
+ <div class="foot2"><span class="skipb" style="color:transparent">Skip</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot on"></i></div><span class="btn">Start</span></div></div></div>
+
+</div>
+<div class="notes"><h2>Behavior</h2><ul>
+<li>Shows once, right after the setup wizard. Skip on any card goes straight to the Log.</li>
+<li>Replay any time from Program, Help, "Replay the intro".</li>
+<li>People who already use the app never see it. What's new stays for returning users.</li>
+<li>Each card is one idea, 12 to 20 words. No more than five.</li></ul></div>
