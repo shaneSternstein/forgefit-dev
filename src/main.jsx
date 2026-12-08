@@ -23,3 +23,8 @@ class Boundary extends React.Component {
 
 const reactRoot = ReactDOM.createRoot(document.getElementById('root'));
 reactRoot.render(<Boundary><App /></Boundary>);
+
+// Installable app support (icon and name from the manifest). Skipped on file:// and in automated test browsers.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !navigator.webdriver) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}

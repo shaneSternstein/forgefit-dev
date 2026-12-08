@@ -22,6 +22,7 @@
 - manifest.webmanifest (name, standalone, colors, icons) and four link tags in index_template.html. Chrome reports no installability errors.
 - Deploy: icons/ and manifest.webmanifest must be copied to the repo root next to index.html.
 - Mockups: docs/forgefit-app-icon-final.html and earlier rounds in docs/.
+- Service worker: `sw.js` (no caching, fetch passthrough) is registered from main.jsx on http(s) only so Android offers a real install with the manifest icon; deploy must copy sw.js next to index.html.
 - Dev vs live icon: `python3 tools/dev-icons.py` builds `icons-dev/` (blue F with a DEV tag) and a manifest named ForgeFit Dev. When syncing to forgefit-dev, copy `icons-dev/*` over `icons/` (manifest.webmanifest too, from icons-dev). Never copy icons-dev to live. Help link renamed to "Getting started guide" (Settings row and info sheets).
 - Info icon (dev only, Dec 7): `InfoButton` left of Settings in the top bar (App.jsx), `InfoSheet.jsx` holds `HELP` text per tab (log/program/progress) and a Replay the intro link; test `tests/info.e2e.py`; mockup docs/forgefit-info-sheets-mockup.html. Not built yet: one-time tips (first target, first finished week).
 
