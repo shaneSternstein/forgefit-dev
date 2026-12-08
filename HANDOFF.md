@@ -9,6 +9,14 @@
 - Automated browsers skip it (`navigator.webdriver`) unless the URL has `#whatsnew`, so e2e tests are unaffected. Test: `node tests/release.test.js`, `python3 tests/stretch.e2e.py`.
 - Dev pushes may reuse the entry for the upcoming live version; do not leave it describing something that is not in the build.
 
+## App icon and manifest (Dec 7, dev only)
+- Icon: "Both arms forward". The F from the title font (Fira Sans Black Italic, src/fonts/fira-900i.woff) with both arms cut forward at one shared angle, button gradient (#D61F35 > #F0402F > #FF7A2A) on #0B0B0C.
+- Source: icons/icon.py (geometry), icons/icon.svg (master). PNGs: icon-1024, icon-512, icon-192, icon-maskable-512 (F at 50% for Android masks), apple-touch-icon (180), favicon-32, favicon.svg.
+- manifest.webmanifest (name, standalone, colors, icons) and four link tags in index_template.html. Chrome reports no installability errors.
+- Deploy: icons/ and manifest.webmanifest must be copied to the repo root next to index.html.
+- Mockups: docs/forgefit-app-icon-final.html and earlier rounds in docs/.
+- Not built yet (mockups approved in part): first-week intro cards (docs/forgefit-intro-cards-v3.html), Finish workout in the gradient, backup banner after first finished workout, info icon and help sheets.
+
 ## Targets and progression (v19)
 - Log exercise card order: target block (this week, big weight and reps, change tags, chip, reason) > Last week/Last time line > note block > set rows. After the first checked set the target folds to one line. Closed cards show "Target 45 × 10 · +1 rep" or "New · no target yet". Checked sets show a +N/-N rep delta against last time. Checking a set accepts the grey target numbers (no Use button).
 - Engine: `nextTarget(ex, last, prog, todayKey)` in `src/log.js` returns `{kind:'up'|'rep'|'repeat', weight, reps, ...}`. Rules: all work sets hit the same reps -> add `step` reps up to the top of the range; one short set or fewer sets than planned -> repeat; top of the range on every set -> add the weight jump and drop to the bottom of the range; reps clamp into the current phase range; 3+ weeks since last time (`GAP_DAYS` 21) -> repeat last time. Pyramids, top set + back-offs and AMRAP are deliberately not modelled yet.

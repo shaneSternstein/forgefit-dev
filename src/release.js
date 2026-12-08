@@ -2,6 +2,11 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.1', date: '2026-12-07', title: 'Easier notes and a tidier Log card', items: [
+    { h: 'Tap the note to edit it', t: 'On an exercise card in Log, tap the note itself to change it. No note yet? Tap + Note.' },
+    { h: 'Clearer buttons at the bottom', t: '+ Set, + Warm-up and + Note are now outlined buttons, so it is obvious they can be tapped.' },
+    { h: 'Progression sits with the target', t: 'Change how an exercise progresses from the Progression button right on its target line.' }
+  ] },
   { version: '19.0', date: '2026-12-07', title: 'Targets, stretches and a Last week card', items: [
     { h: 'Clearer targets on Log', t: 'Each exercise now leads with this week\'s target (weight and reps), then last time, then your note. Checking a set accepts the target, and each checked set shows how many reps you gained or lost.' },
     { h: 'Rep suggestions', t: 'Add reps each week until you reach the top of the range, then add weight and start low again. Change the style per exercise from "Progression" on the card, or for all exercises.' },
