@@ -45,7 +45,7 @@ with sync_playwright() as p:
     check(tid(pg, 'intro').count() == 0, 'Skip closes the intro')
     pg.get_by_role('button', name='Settings').click(); pg.wait_for_timeout(300)
     tid(pg, 'replay-intro').click(); pg.wait_for_timeout(400)
-    check(tid(pg, 'intro').count() == 1, 'Settings > Replay the intro opens it again')
+    check(tid(pg, 'intro').count() == 1, 'Settings > Getting started guide opens it again')
 
     # reduced motion: last step, no animation
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); pr = ctx.new_page()

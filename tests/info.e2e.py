@@ -1,4 +1,4 @@
-# Info icon: opens the help sheet for the current tab, Replay the intro opens the intro.
+# Info icon: opens the help sheet for the current tab, Getting started guide opens the intro.
 import pathlib, datetime
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent

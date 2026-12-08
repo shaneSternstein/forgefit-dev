@@ -38,7 +38,7 @@ export function InfoSheet({ tab, onClose, onReplayIntro }) {
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.45, marginTop: 2 }}>{b}</div>
     </div>)}
     <button data-testid="info-replay" onClick={onReplayIntro} style={{ width: '100%', marginTop: 4, borderTop: `1px solid ${theme.border}`, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: 'none', padding: '14px 0 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'inherit', fontSize: 14, fontWeight: 800, color: '#FF7A2A', cursor: 'pointer' }}>
-      <span>Replay the intro</span><Icon name="chevron-right" size={16} color="#FF7A2A" />
+      <span>Getting started guide</span><Icon name="chevron-right" size={16} color="#FF7A2A" />
     </button>
   </Sheet>;
 }
