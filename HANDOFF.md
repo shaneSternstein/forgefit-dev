@@ -9,13 +9,20 @@
 - Automated browsers skip it (`navigator.webdriver`) unless the URL has `#whatsnew`, so e2e tests are unaffected. Test: `node tests/release.test.js`, `python3 tests/stretch.e2e.py`.
 - Dev pushes may reuse the entry for the upcoming live version; do not leave it describing something that is not in the build.
 
+## First-week intro (Dec 7, dev only)
+- src/components/Intro.jsx. Five swipeable cards after the setup wizard; card 5 (Add to home screen) only when not opened from the home screen (display-mode standalone / navigator.standalone). iPhone shows Share > Add to Home Screen, other browsers show menu > Install app.
+- Cards 1-4 dissolve through real screenshots in intro/*.webp (2.6 s hold, 0.7 s fade, tap to pause, reduced motion shows the last step). Regenerate after Log changes: node build.js && python3 tools/intro-shots.py. Deploy copies intro/ next to index.html.
+- Shown when onboarding finishes (meta.introSeen). Not shown in automated browsers unless #intro. Replay: Settings > Replay the intro. Existing users never see it automatically.
+- Also in this change: Finish workout uses the button gradient (no longer the day color); the Log backup banner waits until there is a finished workout.
+- Tests: tests/intro.e2e.py; nudge.e2e.py seeds a finished workout.
+
 ## App icon and manifest (Dec 7, dev only)
 - Icon: "Both arms forward". The F from the title font (Fira Sans Black Italic, src/fonts/fira-900i.woff) with both arms cut forward at one shared angle, button gradient (#D61F35 > #F0402F > #FF7A2A) on #0B0B0C.
 - Source: icons/icon.py (geometry), icons/icon.svg (master). PNGs: icon-1024, icon-512, icon-192, icon-maskable-512 (F at 50% for Android masks), apple-touch-icon (180), favicon-32, favicon.svg.
 - manifest.webmanifest (name, standalone, colors, icons) and four link tags in index_template.html. Chrome reports no installability errors.
 - Deploy: icons/ and manifest.webmanifest must be copied to the repo root next to index.html.
 - Mockups: docs/forgefit-app-icon-final.html and earlier rounds in docs/.
-- Not built yet (mockups approved in part): first-week intro cards (docs/forgefit-intro-cards-v3.html), Finish workout in the gradient, backup banner after first finished workout, info icon and help sheets.
+- Not built yet: info icon and per-screen help sheets (docs/forgefit-intro-help-mockups.html), one-time tips (first target, first finished week).
 
 ## Targets and progression (v19)
 - Log exercise card order: target block (this week, big weight and reps, change tags, chip, reason) > Last week/Last time line > note block > set rows. After the first checked set the target folds to one line. Closed cards show "Target 45 × 10 · +1 rep" or "New · no target yet". Checked sets show a +N/-N rep delta against last time. Checking a set accepts the grey target numbers (no Use button).

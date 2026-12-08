@@ -4,13 +4,13 @@ import { Icon } from './ui.jsx';
 import * as B from '../backup.js';
 import { addDays, getToday, toDateKey } from '../utils.js';
 
-// A slim reminder on the Log page when no file backup has been saved for a week (or ever). One tap saves one.
+// A slim reminder on the Log page when no file backup has been saved for a week (or ever), once there is a finished workout to protect. One tap saves one.
 // Dismissing it hides it until tomorrow, so it never nags more than once a day.
-export function BackupNudge() {
+export function BackupNudge({ hasWorkout = true }) {
   const [meta, setMeta] = React.useState(B.getMeta()), [busy, setBusy] = React.useState(false), [msg, setMsg] = React.useState('');
   const d = B.daysSince(meta.lastFileBackup);
   const due = d === null || d >= B.DUE_DAYS, hidden = meta.nudgeUntil && meta.nudgeUntil > B.todayKey();
-  if (!msg && (!due || hidden)) return null;
+  if (!msg && (!due || hidden || !hasWorkout)) return null; // waits for the first finished workout
   const go = async () => {
     setBusy(true); const r = await B.runBackup(); setMeta(B.getMeta()); setBusy(false);
     setMsg(r.ok ? 'Backup saved to ' + B.where(r.via) + '.' : r.via === 'cancelled' ? '' : 'The backup could not be saved. Try again from Settings.');

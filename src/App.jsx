@@ -11,6 +11,7 @@ import { SettingsModal } from './components/SettingsModal.jsx';
 import { RestDock } from './components/log/Docks.jsx';
 import { Welcome } from './components/Welcome.jsx';
 import { WhatsNew } from './components/WhatsNew.jsx';
+import { Intro } from './components/Intro.jsx';
 import { unseenReleases, APP_VERSION as RELEASE_VERSION } from './release.js';
 import { consistency } from './progress.js';
 import { dayPlan } from './log.js';
@@ -21,7 +22,7 @@ const TABS = [{ id: 'log', label: 'Log', icon: 'sessions' }, { id: 'program', la
 export function App() {
   const [ready, setReady] = React.useState(false), [settings, setSettings] = React.useState(null), [sessions, setSessions] = React.useState({}), [rides, setRides] = React.useState({});
   const [days, setDays] = React.useState(DEFAULT_PROGRAM_DAYS), [overrides, setOverrides] = React.useState({}), [phases, setPhases] = React.useState(PHASE_SUMMARIES);
-  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null);
+  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null); const [intro, setIntro] = React.useState(false);
   // The app opens on Log (there is no Home tab any more).
   const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
   // Rest timer: an end-time clock, so the display is right even after the phone slept.
@@ -45,6 +46,7 @@ export function App() {
       setSettings(s); setSessions(ses); setRides(rid); setDays(d); setOverrides(ov); setPhases(ph); setDraft(dft); setNotes(nt); setReady(true);
       // First open of the day: keep a snapshot, ask the browser not to evict our storage, and show the welcome card (not in automated browsers unless asked with #welcome).
       // What's new: once per version, the first time the app opens after an update (not in automated browsers unless asked with #whatsnew; a new install records the version when onboarding finishes, so it skips this).
+      if (s && /intro/.test(location.search + location.hash)) setIntro(true);
       if (s) { const rel = unseenReleases(getMeta().seenVersion), forcedN = /whatsnew/.test(location.search + location.hash); if (rel.length && (forcedN || !navigator.webdriver)) setNews(rel); }
       if (s) { persistStorage(); takeSnapshot(); const forced = /welcome/.test(location.search + location.hash); if (getMeta().lastWelcomeDate !== todayKey() && (forced || !navigator.webdriver)) setWelcome(true); }
     })();
@@ -107,7 +109,7 @@ export function App() {
   }, [keepAwake]);
 
   if (!ready) return <div style={{ minHeight: '100vh', background: theme.black, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.font }}><div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.2em', color: theme.muted, textTransform: 'uppercase' }}>{'Loading'}</div></div>;
-  if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setMeta({ lastWelcomeDate: todayKey(), seenVersion: RELEASE_VERSION }); setSettings(s); }} />;
+  if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setMeta({ lastWelcomeDate: todayKey(), seenVersion: RELEASE_VERSION, introSeen: true }); if (!navigator.webdriver || /intro/.test(location.search + location.hash)) setIntro(true); setSettings(s); }} />;
 
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: theme.font, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(11,11,12,0.94)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
@@ -126,7 +128,8 @@ export function App() {
         <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
       </button>; })}
     </div>
-    {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} />}
+    {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} />}
+    {intro && <Intro onDone={() => setIntro(false)} />}
     {news && <WhatsNew releases={news} onDone={() => { setMeta({ seenVersion: RELEASE_VERSION }); setNews(null); }} />}
     {welcome && <Welcome settings={view} cons={consistency({ settings: view, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings: view, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;

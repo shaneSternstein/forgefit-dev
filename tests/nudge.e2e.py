@@ -3,7 +3,7 @@ import json, datetime, pathlib
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 today = datetime.date.today().isoformat()
-seed = {'settings:user': {'startDate': (datetime.date.today() - datetime.timedelta(days=30)).isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'Test'}}
+seed = {'settings:user': {'startDate': (datetime.date.today() - datetime.timedelta(days=30)).isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'Test'}, 'data:sessions': {(datetime.date.today() - datetime.timedelta(days=3)).isoformat(): {'label': 'Push A', 'type': 'push', 'finished': True, 'exercises': {'flat_bench': [{'weight': '45', 'reps': '10', 'done': True}]}}}}  # the banner waits for a finished workout
 fails = 0
 def check(c, m):
     global fails
