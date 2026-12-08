@@ -25,10 +25,10 @@ export function allPRs(sessions) {
 
 // ---- pace (loaded exercises) ----
 // Least-squares line through the per-session estimated max of the last 8 weeks. Needs 4+ sessions over 3+ weeks.
-export function paceOf(hist, today = toDateKey(getToday())) {
+export function paceOf(hist, today = toDateKey(getToday()), pick = h => h.best.est) {
   const since = toDateKey(addDays(parseDateKey(today), -PACE_WEEKS * 7)), pts = hist.filter(h => h.best.kind === 'loaded' && h.date >= since && h.date <= today);
   if (pts.length < PACE_MIN_SESSIONS) return { enough: false, need: PACE_MIN_SESSIONS - pts.length, sessions: pts.length };
-  const t0 = parseDateKey(pts[0].date), xs = pts.map(p => (parseDateKey(p.date) - t0) / 864e5), ys = pts.map(p => p.best.est), span = xs[xs.length - 1];
+  const t0 = parseDateKey(pts[0].date), xs = pts.map(p => (parseDateKey(p.date) - t0) / 864e5), ys = pts.map(pick), span = xs[xs.length - 1];
   if (span < PACE_MIN_DAYS) return { enough: false, need: 0, sessions: pts.length, days: Math.ceil(PACE_MIN_DAYS - span) };
   const n = pts.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
   const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0), sxy = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0), slope = sxx ? sxy / sxx : 0;
@@ -59,8 +59,8 @@ export function trainedExercises(sessions, days, overrides) {
   const today = toDateKey(getToday());
   return [...ids].map(id => {
     const meta = names[id] || { id, name: id }, prof = profileFor(id, index, meta.name), hist = exerciseHistory(sessions, id), last = hist[hist.length - 1], first = hist[0];
-    const pace = paceOf(hist, today);
-    return { id, name: meta.name || id, group: prof && prof.g ? prof.g : 'Other', hist, last, first, kind: last ? last.best.kind : 'loaded', pace, stalled: stalled(hist, today), count: hist.length };
+    const pace = paceOf(hist, today), paceW = paceOf(hist, today, h => h.best.set.weight);
+    return { id, name: meta.name || id, group: prof && prof.g ? prof.g : 'Other', hist, last, first, kind: last ? last.best.kind : 'loaded', pace, paceW, stalled: stalled(hist, today), count: hist.length };
   }).sort((a, b) => (b.last ? b.last.date : '').localeCompare(a.last ? a.last.date : ''));
 }
 

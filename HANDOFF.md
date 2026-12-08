@@ -323,3 +323,4 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 
 ## Exercise chart (Progress > exercise)
 - `Chart` in `src/components/progress/ExercisePage.jsx`: labelled axes, touch/drag scrubbing with a readout (date, best set, est. max, change), time views 3M / 6M / 1Y / All (views that add nothing are hidden; opens on All under 12 sessions, otherwise the shortest view with 4+ sessions), no dots (one gold dot marks the best), weekly best in All when over 100 sessions, target line and the date the pace line crosses it. Test: `tests/chart.e2e.py`.
+- Chart toggle: `Est. max | Heaviest` (settings.chartMode 'e'|'w'). Heaviest plots the weight of each session's best set, with its own pace (`x.paceW`, paceOf with a pick fn) and its own target (settings.targetsW); the date is labelled rough. Readout leads with the real set (e.g. 157.5 × 8) and shows the est. max beside it.
