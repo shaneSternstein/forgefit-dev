@@ -2,7 +2,7 @@ import React from 'react';
 import { theme } from '../theme.js';
 import { Icon } from './ui.jsx';
 import { HELP_DECKS, HELP_TITLES } from '../helpDecks.js';
-import { SPLIT } from '../helpSplit.js';
+import { SPLIT, SIZES } from '../helpSplit.js';
 
 // The info icon in the top bar. It opens a short swipeable deck for the tab you are on (Log, Program or Progress).
 // Pictures are real screenshots in help/, retaken with tools/help-shots.py. Slides with more than one picture dissolve between them.
@@ -29,13 +29,12 @@ function Stage({ slide, active, reduce }) {
     const t = setInterval(() => setI(x => (x + 1) % n), HOLD);
     return () => clearInterval(t);
   }, [reduce, hold, active, n]);
-  const [ratios, setRatios] = React.useState({});
-  const rs = Object.values(ratios); const ratio = rs.length ? Math.min(...rs) : 0.8;
+  const ratio = Math.min(...frames.map(f => SIZES[f] ? SIZES[f][0] / SIZES[f][1] : 0.8));
   const mask = 'linear-gradient(#000 94%, transparent)';
   return <>
     <button aria-label={n < 2 ? 'Picture' : hold ? 'Play the pictures' : 'Pause the pictures'} data-testid={'info-stage-' + slide.id} onClick={() => n > 1 && setHold(h => !h)}
-      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(50vh, 440px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
-      {frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" onLoad={e => { const r = e.target.naturalWidth / e.target.naturalHeight; setRatios(m => m[k] === r ? m : { ...m, [k]: r }); }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
+      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(50vh, 440px)', borderRadius: 14, overflow: 'hidden', background: theme.black, border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
+      {frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'top', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
       {hold && <span style={{ position: 'absolute', right: 8, top: 8, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', background: 'rgba(0,0,0,.7)', color: theme.sub, padding: '3px 7px', borderRadius: 5 }}>{'Paused'}</span>}
     </button>
     {n > 1 && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 8 }}>{frames.map((f, j) => <i key={f} style={{ width: 14, height: 3, borderRadius: 2, background: j === i ? '#FF7A2A' : '#333' }} />)}</div>}
@@ -48,6 +47,14 @@ export function InfoSheet({ tab, onClose }) {
   const [cur, setCur] = React.useState(0), deck = React.useRef(null);
   const go = k => { const el = deck.current; if (el) el.scrollTo({ left: k * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); setCur(k); };
   const onScroll = () => { const el = deck.current; if (!el) return; clearTimeout(el._t); el._t = setTimeout(() => setCur(Math.round(el.scrollLeft / el.clientWidth)), 60); };
+  const touch = React.useRef(null);
+  const onTouchStart = e => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, i: Math.round(deck.current.scrollLeft / deck.current.clientWidth) }; };
+  const onTouchEnd = e => {
+    const s0 = touch.current; touch.current = null; if (!s0) return;
+    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    setTimeout(() => { const el = deck.current; if (!el) return; const now = Math.round(el.scrollLeft / el.clientWidth), moved = Math.abs(el.scrollLeft - s0.i * el.clientWidth) > 8; if (!moved && now === s0.i) go(Math.max(0, Math.min(slides.length - 1, s0.i + (dx < 0 ? 1 : -1)))); }, 380);
+  };
   const last = cur === slides.length - 1;
   React.useEffect(() => {
     const key = e => { if (e.key === 'ArrowRight' && !last) go(cur + 1); if (e.key === 'ArrowLeft' && cur > 0) go(cur - 1); if (e.key === 'Escape') onClose(); };
@@ -58,7 +65,7 @@ export function InfoSheet({ tab, onClose }) {
       <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.muted }}>{HELP_TITLES[tab] || 'Help'}</span>
       <button aria-label="Close" data-testid="info-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>
     </div>
-    <div ref={deck} onScroll={onScroll} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }} className="ff-deck">
+    <div ref={deck} onScroll={onScroll} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }} className="ff-deck">
       <style>{'.ff-deck::-webkit-scrollbar{display:none;width:0;height:0}'}</style>
       {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column', overflow: 'hidden', scrollSnapStop: 'always' }}>
         <Stage slide={s} active={k === cur} reduce={reduce} />
