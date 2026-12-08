@@ -29,6 +29,8 @@ with sync_playwright() as p:
     check(pg.get_by_test_id('wf-total').get_attribute('aria-checked') == 'true', 'sheet opens on Total')
     pg.get_by_test_id('wf-side').click(); pg.get_by_role('button', name='Lever arms 20').click()
     pg.get_by_role('button', name='Save format').click(); pg.wait_for_timeout(400)
+    check(pg.get_by_test_id('ask-clue').count() == 1 and 'jump' in pg.get_by_test_id('ask-clue').inner_text(), 'saving Per side asks about earlier sessions and names the jump clue')
+    pg.get_by_test_id('ask-leave').click(); pg.wait_for_timeout(300)
     card = pg.get_by_test_id('ex-' + exid); t = card.inner_text()
     check('lbs/side' in t, 'card now shows lbs/side')
     check(pg.get_by_test_id('hint-total').count() == 1 or 'total' in t, 'target shows the total in grey')
@@ -53,6 +55,19 @@ with sync_playwright() as p:
     pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
     pg.get_by_test_id('wf-each').click(); pg.get_by_role('button', name='Save format').click(); pg.wait_for_timeout(300)
     check('lbs each' in pg.get_by_test_id('ex-' + exid).inner_text(), 'Each labels dumbbells')
+    # all-per-side history: no clue, convert in one step, today's typed set is converted too
+    flat = {(today - datetime.timedelta(days=7 * (5 - i))).isoformat(): {'label': 'X', 'type': 'push', 'finished': True, 'exercises': {exid: [{'weight': str(w), 'reps': '10', 'done': True}]}} for i, w in enumerate([40, 45, 47.5, 50, 52.5])}
+    pg.evaluate("a=>{localStorage.setItem('forgefit-test:data:sessions',JSON.stringify(a[0]));localStorage.setItem('forgefit-test:settings:user',JSON.stringify(a[1]))}", [flat, st]); pg.reload(); pg.wait_for_timeout(900)
+    card = pg.get_by_test_id('ex-' + exid); card.get_by_label('Weight set 1').fill('52.5'); card.get_by_label('Exercise menu').click(); pg.wait_for_timeout(250)
+    pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
+    pg.get_by_test_id('wf-side').click(); pg.get_by_role('button', name='Lever arms 20').click(); pg.get_by_role('button', name='Save format').click(); pg.wait_for_timeout(300)
+    check('No clue' in pg.get_by_test_id('ask-clue').inner_text(), 'no jump and no clue: the app says it cannot tell')
+    pg.get_by_test_id('ask-convert').click(); pg.wait_for_timeout(500)
+    ses = json.loads(pg.evaluate("localStorage.getItem('forgefit-test:data:sessions')"))
+    ws = [ses[k]['exercises'][exid][0]['weight'] for k in sorted(ses)]
+    check(ws == ['100', '110', '115', '120', '125'], 'one tap converted all five sessions: ' + str(ws))
+    check(pg.get_by_test_id('ex-' + exid).get_by_label('Weight set 1').input_value() == '52.5', 'a set typed before the switch is converted too and still reads 52.5')
+    check('52.5/side' in pg.get_by_test_id('ex-' + exid).inner_text() or '52.5' in pg.get_by_test_id('ex-' + exid).inner_text(), 'the card reads 52.5 per side again')
     check(not errs, 'no page errors ' + str(errs[:2]))
     b.close()
 print('FAILED' if fails else 'PASSED'); raise SystemExit(1 if fails else 0)

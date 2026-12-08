@@ -152,6 +152,7 @@ export function RemoveSheet({ ex, mode, logged, onClose, onConfirm }) {
 
 // How this exercise is typed: Total (default), Per side (+ starting weight) or Each. History conversion lives here too.
 export function WeightFormatSheet({ ex, unit, F, sessions, onClose, onSave, onConvert }) {
+  const [ask, setAsk] = React.useState(null);
   const [f, setF] = React.useState(F.f), [st, setSt] = React.useState(F.f === 'side' ? F.s : startChoices(unit)[0][0]), [custom, setCustom] = React.useState('');
   const [cut, setCut] = React.useState(null), [done, setDone] = React.useState(null);
   const startN = custom !== '' && Number(custom) >= 0 ? Number(custom) : st, cur = f === 'side' ? { f, s: startN } : { f, s: 0 };
@@ -161,6 +162,19 @@ export function WeightFormatSheet({ ex, unit, F, sessions, onClose, onSave, onCo
   const eg = f === 'side' ? 'You type 70 and ' + (startN + 140) + ' ' + unit + ' is saved (' + startN + ' + 2 × 70). Charts, targets and records use the total.' : f === 'each' ? 'Saved as typed. The card shows "' + unit + ' each".' : 'Saved as typed. The card shows the whole weight.';
   const changed = f !== F.f || (f === 'side' && startN !== F.s), line = { fontSize: 12, color: theme.sub, lineHeight: 1.5 };
   const run = async () => { const n = await onConvert(hist[cutIdx].dk, F); setDone(n); };
+  if (ask) {
+    const S = ask.s, bests = hist.map(h => h.best), below = bests.length > 0 && bests.every(b => b < S), jumpSide = sug >= 0, n = jumpSide ? sug + 1 : hist.length, lastSide = hist[n - 1].best, cutDk = hist[n - 1].dk;
+    const clue = jumpSide ? 'A clue: your weights jump from ' + hist[sug].best + ' to ' + hist[sug + 1].best + ' after ' + formatShortDate(parseDateKey(hist[sug].dk)) + '. Sessions up to there look per side, later ones already look like totals.' : below ? 'A clue: every weight you logged is under the ' + S + ' start. A total cannot weigh less than the bar, so these were most likely per side.' : 'No clue either way. Every weight is a number that could be a total or one side. Only you know, so the app does not guess.';
+    const hi = jumpSide || below, big = pri => ({ display: 'block', width: '100%', textAlign: 'left', background: pri ? theme.text : theme.raised, color: pri ? theme.black : theme.text, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700 }), small = pri => ({ display: 'block', fontSize: 11.5, fontWeight: 500, color: pri ? '#555' : theme.sub, marginTop: 2 });
+    return <Sheet eyebrow={'Per side saved · start ' + S} title="Convert earlier sessions?" onClose={onClose}>
+      <div style={{ ...line, marginBottom: 10 }}>{ex.name + ' has ' + hist.length + ' earlier session' + (hist.length === 1 ? '' : 's') + (jumpSide ? ', ' + n + ' of them look per side' : '') + '. Per side saves the total, so they need to be read the right way.'}</div>
+      <div data-testid="ask-clue" style={{ background: theme.carbon, borderRadius: 10, padding: '9px 12px', fontSize: 12, lineHeight: 1.45, color: theme.text, marginBottom: 10 }}>{clue}</div>
+      <div style={{ background: theme.carbon, borderRadius: 10, padding: '10px 12px', fontSize: 13, lineHeight: 1.6, color: theme.text, marginBottom: 10 }}>{'Last per-side-looking session: ' + lastSide }<br /><span style={{ color: theme.sub }}>{'If it was per side: '}</span>{'becomes ' + (S + 2 * lastSide) + ' total (shown as ' + lastSide + '/side)'}<br /><span style={{ color: theme.sub }}>{'If it was already a total: '}</span>{'stays ' + lastSide + ' total (shown as ' + (lastSide - S) / 2 + '/side)'}</div>
+      <button data-testid="ask-convert" style={big(hi)} onClick={async () => { await onConvert(cutDk, { f: 'side', s: S }, n === hist.length); onClose(); }}>{'They were per side. Convert'}<span style={small(hi)}>{(jumpSide ? 'Only the ' + n + ' sessions up to ' + formatShortDate(parseDateKey(cutDk)) : 'All ' + n + ' session' + (n === 1 ? '' : 's')) + ', plus today’s unfinished sets. Backup and Undo.'}</span></button>
+      <button data-testid="ask-leave" style={big(false)} onClick={onClose}>{'They were totals. Leave them'}<span style={small(false)}>{'Nothing changes.'}</span></button>
+      <div style={{ ...line, color: theme.muted, fontSize: 11.5 }}>{'You can run this again any time from the exercise menu, under Weight format.'}</div>
+    </Sheet>;
+  }
   return <Sheet eyebrow="Weight format" title={ex.name} onClose={onClose}>
     <div role="radiogroup" aria-label="Weight format">{opts.map(o => <button key={o[0]} role="radio" aria-checked={f === o[0]} data-testid={'wf-' + o[0]} onClick={() => setF(o[0])} style={{ width: '100%', display: 'flex', gap: 10, textAlign: 'left', background: 'none', border: 'none', borderBottom: `1px solid ${theme.border}`, padding: '12px 0', cursor: 'pointer', fontFamily: 'inherit' }}>
       <span style={{ width: 18, height: 18, borderRadius: 9, border: `2px solid ${f === o[0] ? theme.text : theme.muted}`, background: f === o[0] ? theme.text : 'transparent', flexShrink: 0, marginTop: 1 }} />
@@ -170,7 +184,7 @@ export function WeightFormatSheet({ ex, unit, F, sessions, onClose, onSave, onCo
         <input aria-label="Custom starting weight" inputMode="decimal" placeholder="Other" value={custom} onChange={e => setCustom(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: 70, background: theme.carbon, border: `1px solid ${theme.border}`, borderRadius: 7, color: theme.text, padding: '8px', fontSize: 13, fontFamily: 'inherit' }} /></div></div>}
     <div style={{ ...line, margin: '12px 0' }}>{eg}</div>
     <div style={{ ...line, marginBottom: 12 }}>{'This only changes how you type new sets. Sessions you already logged are not touched.'}</div>
-    <PrimaryButton disabled={!changed} onClick={() => onSave(cur)} color={theme.accent} style={{ width: '100%' }}>{'Save format'}</PrimaryButton>
+    <PrimaryButton disabled={!changed} onClick={() => { if (f === 'side' && F.f !== 'side' && hist.length) { onSave(cur, true); setAsk({ s: startN }); } else onSave(cur); }} color={theme.accent} style={{ width: '100%' }}>{'Save format'}</PrimaryButton>
     {saved && hist.length > 0 && <div data-testid="convert" style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${theme.border}` }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: theme.text, marginBottom: 4 }}>{'Convert earlier sessions'}</div>
       <div style={{ ...line, marginBottom: 8 }}>{'If you logged this per side before, turn those sessions into totals (' + F.s + ' + 2 × what you logged) so the chart lines up.'}</div>
