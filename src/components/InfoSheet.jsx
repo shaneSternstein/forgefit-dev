@@ -47,14 +47,6 @@ export function InfoSheet({ tab, onClose }) {
   const [cur, setCur] = React.useState(0), deck = React.useRef(null);
   const go = k => { const el = deck.current; if (el) el.scrollTo({ left: k * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); setCur(k); };
   const onScroll = () => { const el = deck.current; if (!el) return; clearTimeout(el._t); el._t = setTimeout(() => setCur(Math.round(el.scrollLeft / el.clientWidth)), 60); };
-  const touch = React.useRef(null);
-  const onTouchStart = e => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, i: Math.round(deck.current.scrollLeft / deck.current.clientWidth) }; };
-  const onTouchEnd = e => {
-    const s0 = touch.current; touch.current = null; if (!s0) return;
-    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    setTimeout(() => { const el = deck.current; if (!el) return; const now = Math.round(el.scrollLeft / el.clientWidth), moved = Math.abs(el.scrollLeft - s0.i * el.clientWidth) > 8; if (!moved && now === s0.i) go(Math.max(0, Math.min(slides.length - 1, s0.i + (dx < 0 ? 1 : -1)))); }, 380);
-  };
   const last = cur === slides.length - 1;
   React.useEffect(() => {
     const key = e => { if (e.key === 'ArrowRight' && !last) go(cur + 1); if (e.key === 'ArrowLeft' && cur > 0) go(cur - 1); if (e.key === 'Escape') onClose(); };
@@ -65,9 +57,8 @@ export function InfoSheet({ tab, onClose }) {
       <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.muted }}>{HELP_TITLES[tab] || 'Help'}</span>
       <button aria-label="Close" data-testid="info-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>
     </div>
-    <div ref={deck} onScroll={onScroll} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }} className="ff-deck">
-      <style>{'.ff-deck::-webkit-scrollbar{display:none;width:0;height:0}'}</style>
-      {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column', overflow: 'hidden', scrollSnapStop: 'always' }}>
+    <div ref={deck} onScroll={onScroll} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
+      {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column' }}>
         <Stage slide={s} active={k === cur} reduce={reduce} />
         <h2 style={{ fontSize: 22, lineHeight: 1.15, margin: '14px 0 8px', fontWeight: 800 }}>{s.h}</h2>
         <p style={{ fontSize: 14.5, color: theme.sub, lineHeight: 1.5, margin: 0 }}>{s.t}</p>
