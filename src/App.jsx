@@ -55,6 +55,7 @@ export function App() {
   React.useEffect(() => { ready && saveToStorage('session:draft', draft); }, [draft, ready]);
 
   const saveNotes = async n => { setNotes(n); await saveToStorage('data:exerciseNotes', n); };
+  const saveAllSessions = async n => { setSessions(n); await saveToStorage('data:sessions', n); };
   const saveSession = async (k, v) => { const n = { ...sessions, [k]: v }; setSessions(n); await saveToStorage('data:sessions', n); };
   const saveRide = async (k, v) => { const n = { ...rides, [k]: v }; setRides(n); await saveToStorage('data:rides', n); };
   const view = React.useMemo(() => settings ? { ...settings, since: sinceOf(settings, sessions, rides) } : settings, [settings, sessions, rides]);
@@ -118,7 +119,7 @@ export function App() {
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
-      {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
+      {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveAllSessions={saveAllSessions} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
       {tab === 'program' && <ProgramScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
       {tab === 'progress' && <ProgressScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}

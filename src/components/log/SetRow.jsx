@@ -1,13 +1,15 @@
 import React from 'react';
 import { theme } from '../../theme.js';
 import { Tick } from './Sheet.jsx';
-import { fmtClock } from '../../log.js';
+import { fmtClock, fmtNum } from '../../log.js';
+import { TOTAL, isSide, dispStr, totalStr } from '../../weightFormat.js';
 
 const box = (done, typed, color) => ({ background: theme.carbon, border: `1px solid ${done ? theme.border : typed ? theme.sub + '88' : theme.border}`, borderRadius: 8, padding: '11px 4px', textAlign: 'center', fontSize: 16, fontFamily: theme.fontDisplay, fontWeight: 900, color: theme.text, width: '100%', outline: 'none', boxSizing: 'border-box', minWidth: 0 });
 const OPEN = 84;
 
 // One set. Swipe left reveals Delete; tap the set label for warm-up / delete; the check logs the set.
-export function SetRow({ kind, set, num, lastText, trend, repDelta, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart }) {
+export function SetRow({ kind, set, num, lastText, trend, repDelta, ghost, readOnly, holdOn, holdElapsed, onChange, onCheck, onDelete, onLabel, onHoldStart, F = TOTAL }) {
+  const side = isSide(F), [draft, setDraft] = React.useState(null);
   const [x, setX] = React.useState(0), drag = React.useRef(null), moved = React.useRef(false);
   const warm = !!set.warm, done = !!set.done, timed = kind === 'timed';
   const down = e => { if (readOnly) return; drag.current = { sx: e.clientX, sy: e.clientY, base: x, on: false }; moved.current = false; };
@@ -17,7 +19,7 @@ export function SetRow({ kind, set, num, lastText, trend, repDelta, ghost, readO
     setX(Math.max(-OPEN, Math.min(0, d.base + dx)));
   };
   const up = () => { const d = drag.current; drag.current = null; if (d && d.on) setX(x < -OPEN / 2 ? -OPEN : 0); };
-  const ph = k => (ghost && ghost[k]) || '';
+  const ph = k => { const g = (ghost && ghost[k]) || ''; return k === 'weight' && side ? dispStr(F, g) : g; };
   const labelText = warm ? 'W' : String(num);
   return <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 10, marginBottom: 6 }}>
     <button aria-label={'Delete set ' + labelText} onClick={onDelete} tabIndex={x < 0 ? 0 : -1} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: OPEN, background: theme.accent, border: 'none', color: theme.white, fontWeight: 800, fontSize: 13, cursor: 'pointer', borderRadius: '0 10px 10px 0', visibility: x < 0 ? 'visible' : 'hidden' }}>{'Delete'}</button>
@@ -28,7 +30,7 @@ export function SetRow({ kind, set, num, lastText, trend, repDelta, ghost, readO
       {timed ? <button aria-label={'Hold set ' + labelText} disabled={readOnly || done || holdOn} onClick={onHoldStart} style={{ ...box(done, false, theme.legs), gridColumn: '3 / span 2', cursor: done || readOnly ? 'default' : 'pointer', color: done || holdOn ? theme.text : theme.sub, borderColor: holdOn ? theme.text : undefined }}>
         {done ? set.weight + ' s' : holdOn ? '● ' + fmtClock(holdElapsed) : '▶ Start'}
       </button> : <>
-        <input aria-label={'Weight set ' + labelText} type="text" inputMode="decimal" autoComplete="off" disabled={readOnly} placeholder={ph('weight') || (kind === 'bodyweight' ? '+' : '')} value={set.weight || ''} onChange={e => onChange('weight', e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...box(done, !!set.weight, theme.pull), color: set.weight ? theme.text : theme.muted }} />
+        <div style={{ minWidth: 0, textAlign: 'center' }}><input aria-label={'Weight set ' + labelText} type="text" inputMode="decimal" autoComplete="off" disabled={readOnly} placeholder={ph('weight') || (kind === 'bodyweight' ? '+' : '')} value={side ? (draft !== null ? draft : dispStr(F, set.weight)) : set.weight || ''} onBlur={() => setDraft(null)} onChange={e => { const v = e.target.value.replace(/[^0-9.]/g, ''); if (side) { setDraft(v); onChange('weight', totalStr(F, v)); } else onChange('weight', v); }} style={{ ...box(done, !!set.weight, theme.pull), color: set.weight ? theme.text : theme.muted }} />{side && set.weight ? <div data-testid="set-total" style={{ fontSize: 10, color: theme.muted, marginTop: 2, fontFamily: theme.font }}>{'= ' + fmtNum(parseFloat(set.weight) || 0) + ' total'}</div> : null}</div>
         <div style={{ position: 'relative' }}>{repDelta ? <b data-testid="rep-delta" style={{ position: 'absolute', right: 6, top: 3, fontSize: 10, fontWeight: 800, pointerEvents: 'none', color: repDelta > 0 ? theme.up : theme.warn }}>{(repDelta > 0 ? '+' : '−') + Math.abs(repDelta)}</b> : null}<input aria-label={'Reps set ' + labelText} type="text" inputMode="numeric" autoComplete="off" disabled={readOnly} placeholder={ph('reps')} value={set.reps || ''} onChange={e => onChange('reps', e.target.value.replace(/[^0-9.]/g, ''))} style={{ ...box(done, !!set.reps, theme.push), color: set.reps ? theme.text : theme.muted }} /></div>
       </>}
       <button aria-label={(done ? 'Uncheck set ' : 'Check set ') + labelText} aria-pressed={done} disabled={readOnly} onClick={onCheck} style={{ width: 40, height: 40, borderRadius: 8, border: `1.5px solid ${done ? theme.text : theme.border}`, background: done ? theme.text : 'transparent', color: done ? theme.black : theme.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: readOnly ? 'default' : 'pointer', padding: 0 }}><Tick size={20} /></button>

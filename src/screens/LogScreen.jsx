@@ -7,7 +7,8 @@ import { ExercisePicker } from '../components/ExercisePicker.jsx';
 import { ExerciseEditorModal } from '../components/ExerciseEditorModal.jsx';
 import { SetRow } from '../components/log/SetRow.jsx';
 import { HoldDock } from '../components/log/Docks.jsx';
-import { ExerciseMenu, SwapSheet, ProgressionSheet, HistorySheet, NoteSheet, SetMenu, RestSheet, SetAllSheet, RemoveSheet } from '../components/log/Sheets.jsx';
+import { ExerciseMenu, SwapSheet, ProgressionSheet, HistorySheet, NoteSheet, SetMenu, RestSheet, SetAllSheet, RemoveSheet, WeightFormatSheet } from '../components/log/Sheets.jsx';
+import { stashUndo } from '../backup.js';
 import { CardioSheet } from '../components/log/CardioSheet.jsx';
 import { RecapSheet, WorkoutPage, coveredLine } from '../components/log/Recap.jsx';
 import { consistency, milestones } from '../progress.js';
@@ -21,6 +22,7 @@ import { stretchCfg, stretchList } from '../stretches.js';
 import { applyDayEdit } from '../program.js';
 import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
+import { fmtOf, setFormat, dispStr, totalStr, unitLabel, colLabel, formatName, convertSessions, convertTarget } from '../weightFormat.js';
 import { TargetBlock, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
 
@@ -31,7 +33,7 @@ export const chipS = on => ({ display: 'inline-flex', alignItems: 'center', heig
 const mono = { fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted };
 
 const pillBtn = { background: 'transparent', border: `1px solid #3A3A3E`, borderRadius: 999, color: theme.text, fontSize: 12, fontWeight: 700, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' };
-export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, notes, onSaveNotes, onOpenProgress, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
+export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, onSaveAllSessions, notes, onSaveNotes, onOpenProgress, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
   const [r, setR] = React.useState(0), [open, setOpen] = React.useState(null);
   const [menu, setMenu] = React.useState(null), [sheet, setSheet] = React.useState(null), [setMenuFor, setSetMenuFor] = React.useState(null);
   const [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [cardio, setCardio] = React.useState(false);
@@ -71,6 +73,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     // The grey numbers in the rows are this week's target; the Last column keeps showing last time.
     ghosts[x.id] = lastGh[x.id].map((g, i) => tg && !(exSets[x.id][i] || {}).warm ? { ...g, weight: fmtNum(tg.weight), reps: String(tg.reps) } : g);
   });
+  const FO = id => fmtOf(settings, id);
   const jumpOf = id => jumpFor(settings, settings.exJump, id);
   const workDone = x => { const w = (exSets[x.id] || []).filter(s => !s.warm); return w.length > 0 && w.every(s => s.done); };
   const isFinishedEx = x => skipped[x.id] || workDone(x);
@@ -255,7 +258,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         const sets = exSets[x.id] || [], kind = exerciseKind(x), isOpen = openId === x.id, sk = !!skipped[x.id], done = workDone(x), g = ghosts[x.id] || [];
         const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
         const last = lastOf[x.id], jump = jumpOf(x.id), tg = targets[x.id], prog = progOf(settings, x.id), lgh = lastGh[x.id] || [];
-        if (!isOpen) { const sub = sk || done || locked || kind !== 'loaded' || wdone.length ? null : tg ? { t: targetLine(tg), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
+        if (!isOpen) { const sub = sk || done || locked || kind !== 'loaded' || wdone.length ? null : tg ? { t: targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
           return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: 'none', borderRadius: 10, padding: sub ? '11px 14px' : '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
           <span style={{ minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{done && <Icon name="check" size={15} color={theme.text} />}{x.name}</span>
             {sub && <span data-testid="closed-target" style={{ display: 'block', fontSize: 11.5, color: sub.c, marginTop: 2, fontWeight: 600 }}>{sub.t}</span>}</span>
@@ -273,16 +276,16 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
             {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="more" size={18} color={theme.sub} /></button>}
           </div>
           {sk && <div style={{ fontSize: 12, color: theme.sub, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
-          {kind === 'loaded' && !sk && tg && <TargetBlock tg={tg} ex={x} unit={unit} folded={wdone.length > 0} onProg={() => setSheet({ t: 'jump', id: x.id })} />}
-          {kind === 'loaded' && !sk && <LastLine last={last} today={key} tg={tg} />}
+          {kind === 'loaded' && !sk && tg && <TargetBlock F={FO(x.id)} tg={tg} ex={x} unit={unit} folded={wdone.length > 0} onProg={() => setSheet({ t: 'jump', id: x.id })} />}
+          {kind === 'loaded' && !sk && <LastLine F={FO(x.id)} last={last} today={key} tg={tg} />}
           {kind === 'loaded' && !sk && !locked && last && (!tg || wdone.length > 0) && <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0 0' }}><ProgPill onClick={() => setSheet({ t: 'jump', id: x.id })} /></div>}
           {!sk && <NoteBlock text={notes[x.id]} onClick={() => setSheet({ t: 'note', id: x.id })} />}
           {!sk && <>
             <div style={{ display: 'grid', gridTemplateColumns: '30px 46px 1fr 1fr 44px', gap: 6, margin: '8px 0 4px', ...mono }}>
-              <span>{'Set'}</span><span style={{ textAlign: 'center' }}>{'Last'}</span><span style={{ textAlign: 'center', gridColumn: kind === 'timed' ? '3 / span 2' : undefined }}>{kind === 'timed' ? 'Time' : kind === 'bodyweight' ? '+' + unit : unit}</span>{kind !== 'timed' && <span style={{ textAlign: 'center' }}>{'Reps'}</span>}<span style={{ textAlign: 'center' }}>{'✓'}</span>
+              <span>{'Set'}</span><span style={{ textAlign: 'center' }}>{'Last'}</span><span style={{ textAlign: 'center', gridColumn: kind === 'timed' ? '3 / span 2' : undefined }}>{kind === 'timed' ? 'Time' : kind === 'bodyweight' ? '+' + unit : colLabel(FO(x.id), unit)}</span>{kind !== 'timed' && <span style={{ textAlign: 'center' }}>{'Reps'}</span>}<span style={{ textAlign: 'center' }}>{'✓'}</span>
             </div>
-            {sets.map((s, i) => { if (!s.warm) n++; const gh = g[i] || {}, lg = lgh[i] || {}, lt = lg.weight ? (kind === 'timed' ? lg.weight + 's' : fmtNum(parseFloat(lg.weight) || 0) + '×' + (lg.reps || '?')) : '', rd = s.done && !s.warm && kind === 'loaded' && parseFloat(lg.reps) > 0 && parseFloat(s.reps) > 0 && parseFloat(s.weight) === parseFloat(lg.weight) ? (parseFloat(s.reps) - parseFloat(lg.reps)) : 0;
-              return <SetRow key={s.k || 'i' + i} kind={kind} set={s} num={n} ghost={gh} lastText={last ? lt : ''} trend={trendOf(s, lg)} repDelta={rd} readOnly={locked} holdOn={!!hold && hold.id === x.id && hold.i === i} holdElapsed={hold ? Math.floor((Date.now() - hold.start) / 1000) : 0}
+            {sets.map((s, i) => { if (!s.warm) n++; const gh = g[i] || {}, lg = lgh[i] || {}, lt = lg.weight ? (kind === 'timed' ? lg.weight + 's' : dispStr(FO(x.id), lg.weight) + '×' + (lg.reps || '?')) : '', rd = s.done && !s.warm && kind === 'loaded' && parseFloat(lg.reps) > 0 && parseFloat(s.reps) > 0 && parseFloat(s.weight) === parseFloat(lg.weight) ? (parseFloat(s.reps) - parseFloat(lg.reps)) : 0;
+              return <SetRow key={s.k || 'i' + i} F={FO(x.id)} kind={kind} set={s} num={n} ghost={gh} lastText={last ? lt : ''} trend={trendOf(s, lg)} repDelta={rd} readOnly={locked} holdOn={!!hold && hold.id === x.id && hold.i === i} holdElapsed={hold ? Math.floor((Date.now() - hold.start) / 1000) : 0}
                 onChange={(f, v) => editSet(x.id, i, { [f]: v })} onCheck={() => check(x, i)} onDelete={() => delSet(x, i)} onLabel={() => setSetMenuFor({ id: x.id, i })} onHoldStart={() => startHold(x, i)} />; })}
             {!locked && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '10px 0 4px' }}>
               <button onClick={() => addSet(x)} style={pillBtn}>{'+ Set'}</button>
@@ -315,12 +318,13 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     {hold && holdEx && <HoldDock bottom={dockBottom} elapsed={Math.floor((Date.now() - hold.start) / 1000)} band={parseBand(holdEx.reps)} setNum={(exSets[hold.id] || []).slice(0, hold.i + 1).filter(s => !s.warm).length} onStop={stopHold} onCancel={() => setHold(null)} />}
 
     {menu && (() => { const x = list.find(e => e.id === menu), i = list.findIndex(e => e.id === menu); return x && <ExerciseMenu ex={x} skipped={!!skipped[x.id]} jump={jumpOf(x.id)} unit={unit} canMoveUp={i > 0} canMoveDown={i < list.length - 1} canSetAll={exerciseKind(x) !== 'timed'} inProgram={templateHas(plan.base, phaseKey(plan.phase), x.id)} onClose={() => setMenu(null)}
-      onGuide={() => setSheet({ t: 'guide', id: x.id })} onEdit={() => setSheet({ t: 'edit', id: x.id })} onSwap={() => setSheet({ t: 'swap', id: x.id })} onSkip={() => { const on = !skipped[x.id]; patch(d => ({ ...d, skipped: { ...(d.skipped || {}), [x.id]: on } })); if (on) { const nxt = list.find(e => e.id !== x.id && !skipped[e.id] && !workDone(e)); setOpen(nxt ? nxt.id : NONE); } }} onHistory={() => setSheet({ t: 'history', id: x.id })} onJump={() => setSheet({ t: 'jump', id: x.id })} onMove={d => doMove(x, d)} onSetAll={() => setSheet({ t: 'setall', id: x.id })} onRemoveToday={() => setSheet({ t: 'remove', id: x.id, mode: 'today' })} onRemoveProgram={() => setSheet({ t: 'remove', id: x.id, mode: 'program' })} />; })()}
+      onGuide={() => setSheet({ t: 'guide', id: x.id })} onEdit={() => setSheet({ t: 'edit', id: x.id })} onSwap={() => setSheet({ t: 'swap', id: x.id })} onSkip={() => { const on = !skipped[x.id]; patch(d => ({ ...d, skipped: { ...(d.skipped || {}), [x.id]: on } })); if (on) { const nxt = list.find(e => e.id !== x.id && !skipped[e.id] && !workDone(e)); setOpen(nxt ? nxt.id : NONE); } }} onHistory={() => setSheet({ t: 'history', id: x.id })} onJump={() => setSheet({ t: 'jump', id: x.id })} wfmt={formatName(FO(x.id))} onFormat={() => setSheet({ t: 'wfmt', id: x.id })} onMove={d => doMove(x, d)} onSetAll={() => setSheet({ t: 'setall', id: x.id })} onRemoveToday={() => setSheet({ t: 'remove', id: x.id, mode: 'today' })} onRemoveProgram={() => setSheet({ t: 'remove', id: x.id, mode: 'program' })} />; })()}
     {sheet && (() => { const x = list.find(e => e.id === sheet.id); if (!x) return null;
       if (sheet.t === 'swap') return <SwapSheet ex={x} ctx={{ settings, days, overrides, sessions, list, todayKey: key }} canReplace={!!plan.base} onClose={() => setSheet(null)} onSwap={(c, mode) => doSwap(x, c, mode)} />;
       if (sheet.t === 'history') return <HistorySheet ex={x} sessions={sessions} dateKey={key} onClose={() => setSheet(null)} />;
       if (sheet.t === 'jump') { const l = lastOf[x.id], lw = l ? Math.max(...l.sets.map(s => parseFloat(s.weight) || 0)) : 0; return <ProgressionSheet ex={x} unit={unit} prog={progOf(settings, x.id)} isOverride={!!((settings.exJump && settings.exJump[x.id]) || (settings.exProg && settings.exProg[x.id]))} defaultJump={defaultJump(unit)} last={lw} onClose={() => setSheet(null)} onSave={(p, scope) => saveProg(x, p, scope)} />; }
-      if (sheet.t === 'setall') { const ws = (exSets[x.id] || []), idx = ws.findIndex(t => !t.warm && !t.done), cnt = ws.filter(t => !t.warm && !t.done).length; return <SetAllSheet ex={x} unit={unit} count={cnt} initial={idx >= 0 ? (ws[idx].weight || (ghosts[x.id][idx] || {}).weight || '') : ''} onClose={() => setSheet(null)} onApply={w => applyAll(x, w)} />; }
+      if (sheet.t === 'wfmt') return <WeightFormatSheet ex={x} unit={unit} F={FO(x.id)} sessions={sessions} onClose={() => setSheet(null)} onSave={F => { onSaveSettings(setFormat(settings, x.id, F)); setSheet(null); }} onConvert={async (cutDk, F) => { const r = convertSessions(sessions, x.id, cutDk, F); await stashUndo('Converted ' + x.name + ' to totals'); await onSaveAllSessions(r.sessions); onSaveSettings(convertTarget(setFormat(settings, x.id, F), x.id, F)); return r.count; }} />;
+      if (sheet.t === 'setall') { const ws = (exSets[x.id] || []), idx = ws.findIndex(t => !t.warm && !t.done), cnt = ws.filter(t => !t.warm && !t.done).length; return <SetAllSheet ex={x} unit={unit} count={cnt} initial={idx >= 0 ? dispStr(FO(x.id), ws[idx].weight || (ghosts[x.id][idx] || {}).weight || '') : ''} onClose={() => setSheet(null)} onApply={w => applyAll(x, totalStr(FO(x.id), w))} />; }
       if (sheet.t === 'remove') return <RemoveSheet ex={x} mode={sheet.mode} logged={workSets(exSets[x.id]).length} onClose={() => setSheet(null)} onConfirm={() => doRemove(x, sheet.mode)} />;
       if (sheet.t === 'edit') return <ExerciseEditorModal exercise={x} saveLabel="Save Changes" scope={scopeOpt} onSave={(e, sc) => { commitList(list.map(l => l.id === x.id ? { ...l, name: e.name, equip: e.equip, sets: e.sets, reps: e.reps, note: e.note } : l), sc); setSheet(null); }} onClose={() => setSheet(null)} />;
       if (sheet.t === 'guide') return <GuideSheet ex={x} onClose={() => setSheet(null)} />;

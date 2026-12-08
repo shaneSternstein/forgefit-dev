@@ -1,0 +1,58 @@
+# Run: python3 tests/wformat.e2e.py   (weight format: Total / Per side / Each, card display, history convert)
+import datetime, pathlib, json
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(__file__).resolve().parent.parent
+today = datetime.date.today(); mon = today - datetime.timedelta(days=today.weekday())
+fails = 0
+def check(c, m):
+    global fails
+    print(('ok   ' if c else 'FAIL ') + m); fails += 0 if c else 1
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto('file://' + str(root / 'index.html?fresh=1'))
+    st = {'startDate': mon.isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'T'}
+    pg.evaluate("s => localStorage.setItem('forgefit-test:settings:user', JSON.stringify(s))", st); pg.reload(); pg.wait_for_timeout(900)
+    card = pg.locator('[data-testid^="ex-"]').first
+    if card.count() == 0: print('no exercise on today (rest day), skipping'); raise SystemExit(0)
+    exid = card.get_attribute('data-testid')[3:]
+    sess = {}
+    vals = [25, 30, 35, 40, 150, 160]  # four per-side sessions, then two already in totals (start 20)
+    for i, w in enumerate(vals):
+        d = (today - datetime.timedelta(days=7 * (len(vals) - i))).isoformat()
+        sess[d] = {'label': 'X', 'type': 'push', 'finished': True, 'exercises': {exid: [{'weight': str(w), 'reps': '10', 'done': True} for _ in range(3)]}}
+    pg.evaluate("s => localStorage.setItem('forgefit-test:data:sessions', JSON.stringify(s))", sess); pg.reload(); pg.wait_for_timeout(900)
+    card = pg.get_by_test_id('ex-' + exid)
+    check('lbs/side' not in card.inner_text(), 'Total is the default: nothing says per side')
+    card.get_by_label('Exercise menu').click(); pg.wait_for_timeout(250)
+    pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
+    check(pg.get_by_test_id('wf-total').get_attribute('aria-checked') == 'true', 'sheet opens on Total')
+    pg.get_by_test_id('wf-side').click(); pg.get_by_role('button', name='Lever arms 20').click()
+    pg.get_by_role('button', name='Save format').click(); pg.wait_for_timeout(400)
+    card = pg.get_by_test_id('ex-' + exid); t = card.inner_text()
+    check('lbs/side' in t, 'card now shows lbs/side')
+    check(pg.get_by_test_id('hint-total').count() == 1 or 'total' in t, 'target shows the total in grey')
+    inp = card.get_by_label('Weight set 1'); inp.click(); inp.fill('70'); pg.wait_for_timeout(200)
+    check(inp.input_value() == '70', 'typing 70 shows 70')
+    check(card.get_by_test_id('set-total').first.inner_text() == '= 160 total', '70/side saves as 160 total (20 + 2 × 70)')
+    inp.fill('62.5'); pg.wait_for_timeout(150)
+    check(inp.input_value() == '62.5' and card.get_by_test_id('set-total').first.inner_text() == '= 145 total', 'decimals type cleanly (62.5 → 145)')
+    # convert
+    card.get_by_label('Exercise menu').click(); pg.wait_for_timeout(250)
+    pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
+    check(pg.get_by_test_id('convert').count() == 1, 'convert section shows for Per side')
+    check('suggested' in pg.get_by_test_id('convert').inner_text(), 'the jump to totals is spotted and the cut suggested')
+    pg.get_by_role('button', name='Convert 4 sessions').click(); pg.wait_for_timeout(500)
+    check(pg.get_by_test_id('converted').count() == 1, 'conversion confirms and offers Undo')
+    ses = json.loads(pg.evaluate("localStorage.getItem('forgefit-test:data:sessions')"))
+    ws = [ses[k]['exercises'][exid][0]['weight'] for k in sorted(ses) if exid in ses[k].get('exercises', {})]
+    check(ws[:4] == ['70', '80', '90', '100'] and ws[4:] == ['150', '160'], 'old per-side sessions became totals, later ones untouched: ' + str(ws))
+    pg.mouse.click(190, 20); pg.wait_for_timeout(250)
+    # back to total
+    pg.get_by_test_id('ex-' + exid).get_by_label('Exercise menu').click(); pg.wait_for_timeout(250)
+    pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
+    pg.get_by_test_id('wf-each').click(); pg.get_by_role('button', name='Save format').click(); pg.wait_for_timeout(300)
+    check('lbs each' in pg.get_by_test_id('ex-' + exid).inner_text(), 'Each labels dumbbells')
+    check(not errs, 'no page errors ' + str(errs[:2]))
+    b.close()
+print('FAILED' if fails else 'PASSED'); raise SystemExit(1 if fails else 0)

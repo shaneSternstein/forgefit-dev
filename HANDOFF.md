@@ -324,3 +324,11 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 ## Exercise chart (Progress > exercise)
 - `Chart` in `src/components/progress/ExercisePage.jsx`: labelled axes, touch/drag scrubbing with a readout (date, best set, est. max, change), time views 3M / 6M / 1Y / All (views that add nothing are hidden; opens on All under 12 sessions, otherwise the shortest view with 4+ sessions), no dots (one gold dot marks the best), weekly best in All when over 100 sessions, target line and the date the pace line crosses it. Test: `tests/chart.e2e.py`.
 - Chart toggle: `Est. max | Heaviest` (settings.chartMode 'e'|'w'). Heaviest plots the weight of each session's best set, with its own pace (`x.paceW`, paceOf with a pick fn) and its own target (settings.targetsW); the date is labelled rough. Readout leads with the real set (e.g. 157.5 × 8) and shows the est. max beside it.
+
+## Weight format (per exercise)
+- Menu ⋯ > Weight format: Total (default), Per side (+ starting weight: bar, EZ, trap, lever arms, none, or custom) or Each (dumbbells).
+- The app ALWAYS stores the total (`start + 2 × per side`). Per side only changes how a set is typed and read. Charts, targets, PRs and recaps use totals. Saved in `settings.wfmt = { [exId]: { f: 'side', s: 20 } | { f: 'each' } }`; Total = no entry.
+- `src/weightFormat.js` has the helpers (`fmtOf`, `toDisp`, `toTotal`, `dispStr`, `totalStr`, `convertSessions`, `suggestCut`). Display uses them in `SetRow` (input keeps a draft so decimals type cleanly; grey "= N total" under a typed box), `TargetBlock` (target in the typed unit, "+N" per side, "= N total"), `LastLine`, the Last column, the closed-card target line and Set all weights.
+- Weight format sheet (`WeightFormatSheet` in Sheets.jsx) also holds "Convert earlier sessions": it spots the jump to totals (`suggestCut`: first session ≥ 1.8× the one before), lets you pick a cut, rewrites that exercise's sets up to the cut (`start + 2 × logged`), stashes an undo copy (`stashUndo`) and offers Undo (restores and reloads). The heaviest-weight target (`targetsW`) is converted; the est. max target is not.
+- No plate lists on cards. A plates tool was left out for now.
+- Tests: `tests/wformat.e2e.py`.

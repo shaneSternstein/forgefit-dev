@@ -2,6 +2,12 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.3', date: '2026-12-08', title: 'A better exercise chart', items: [
+    { h: 'Read your progress', t: 'The chart now has labelled axes. Drag a finger along the line to see each session: the set you lifted, the estimated max and the change.' },
+    { h: 'Time views', t: 'Switch between 3M, 6M, 1Y and All. Long histories show each week\'s best.' },
+    { h: 'Est. max or Heaviest', t: 'Flip between your estimated max and the heaviest weight you lifted. Each has its own target.' },
+    { h: 'Target date on the chart', t: 'Set a target and the chart marks the date you are on pace to reach it.' }
+  ] },
   { version: '19.2', date: '2026-12-07', title: 'Help on every tab and a new app icon', items: [
     { h: 'Tap the i on any tab', t: 'Log, Program and Progress each have their own short slide guide with pictures. Swipe through, or tap Next.' },
     { h: 'Getting started cards', t: 'Five quick cards for your first week. Replay them any time from Settings > Getting started guide.' },
