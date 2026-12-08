@@ -34,7 +34,7 @@ function Stage({ slide, active, reduce }) {
   const mask = 'linear-gradient(#000 94%, transparent)';
   return <>
     <button aria-label={n < 2 ? 'Picture' : hold ? 'Play the pictures' : 'Pause the pictures'} data-testid={'info-stage-' + slide.id} onClick={() => n > 1 && setHold(h => !h)}
-      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(52vh, 440px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
+      style={{ all: 'unset', cursor: n > 1 ? 'pointer' : 'default', position: 'relative', display: 'block', width: '100%', aspectRatio: ratio, maxHeight: 'min(50vh, 440px)', borderRadius: 14, overflow: 'hidden', background: '#1A1A1D', border: '1px solid #1d1d20', WebkitMaskImage: mask, maskImage: mask }}>
       {frames.map((k, j) => <img key={k} src={'help/' + k + '.webp'} alt="" draggable="false" loading="lazy" onLoad={e => { const r = e.target.naturalWidth / e.target.naturalHeight; setRatios(m => m[k] === r ? m : { ...m, [k]: r }); }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', opacity: j === i ? 1 : 0, transition: reduce ? 'none' : 'opacity .7s ease' }} />)}
       {hold && <span style={{ position: 'absolute', right: 8, top: 8, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', background: 'rgba(0,0,0,.7)', color: theme.sub, padding: '3px 7px', borderRadius: 5 }}>{'Paused'}</span>}
     </button>
@@ -58,8 +58,9 @@ export function InfoSheet({ tab, onClose }) {
       <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.muted }}>{HELP_TITLES[tab] || 'Help'}</span>
       <button aria-label="Close" data-testid="info-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>
     </div>
-    <div ref={deck} onScroll={onScroll} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
-      {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+    <div ref={deck} onScroll={onScroll} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }} className="ff-deck">
+      <style>{'.ff-deck::-webkit-scrollbar{display:none;width:0;height:0}'}</style>
+      {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column', overflow: 'hidden', scrollSnapStop: 'always' }}>
         <Stage slide={s} active={k === cur} reduce={reduce} />
         <h2 style={{ fontSize: 22, lineHeight: 1.15, margin: '14px 0 8px', fontWeight: 800 }}>{s.h}</h2>
         <p style={{ fontSize: 14.5, color: theme.sub, lineHeight: 1.5, margin: 0 }}>{s.t}</p>
