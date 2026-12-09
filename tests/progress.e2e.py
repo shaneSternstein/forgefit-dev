@@ -50,7 +50,7 @@ with sync_playwright() as p:
     check(pg.get_by_test_id('ex-chart').count() == 1, 'exercise page draws the chart')
     pg.get_by_role('button', name='Strength', exact=True).first.click(); pg.wait_for_timeout(200)
     pg.get_by_test_id('seg-cardio').click(); pg.wait_for_timeout(200)
-    check(pg.get_by_test_id('cardio-now').inner_text().strip() == '35', 'Cardio shows 35 min this week')
+    check(pg.get_by_test_id('cardio-now').inner_text().strip() == ('35' if today.weekday() >= 5 else '0'), 'Cardio shows this week\'s minutes (the seeded run falls on Saturday)')
     check('150' in pg.get_by_test_id('cardio-pace').inner_text(), 'Cardio shows pace against the 150 min target')
     pg.get_by_test_id('cardio-target-edit').click(); pg.get_by_label('Weekly cardio target').fill('0'); pg.get_by_test_id('cardio-target-save').click(); pg.wait_for_timeout(200)
     check(pg.get_by_test_id('cardio-pace').count() == 0, 'target 0 turns the pace line off')

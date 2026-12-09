@@ -2,7 +2,7 @@
 import json, datetime, sys, pathlib
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
-today = datetime.date.today(); mon = today - datetime.timedelta(days=today.weekday())
+today = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else datetime.date(2026, 12, 7); mon = today - datetime.timedelta(days=today.weekday())
 seed = {'settings:user': {'startDate': (mon - datetime.timedelta(days=14)).isoformat(), 'unit': 'lbs', 'mode': 'program', 'name': 'Test'}}
 fails = 0
 def check(c, m):
@@ -17,7 +17,7 @@ side = lambda pg: tid(pg, 'player-side').inner_text().lower()
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text and errs.append(m.text))
-    pg.clock.install(); pg.goto('file://' + str(root / 'index.html'))
+    pg.clock.install(time=datetime.datetime(today.year, today.month, today.day, 9, 0)); pg.goto('file://' + str(root / 'index.html'))
     pg.evaluate("s => { localStorage.clear(); Object.entries(s).forEach(([k,v]) => localStorage.setItem('forgefit:'+k, JSON.stringify(v))) }", seed); pg.reload(); pg.wait_for_timeout(700)
 
     check(tid(pg, 'warm-card').count() == 1 and tid(pg, 'cool-card').count() == 1, 'warm-up and cool-down cards show on a training day')

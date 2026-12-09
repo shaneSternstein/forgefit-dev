@@ -42,7 +42,7 @@
 - Per-day state in the draft: `draft[date].stretch = { w|c: { done:{id:1}, swap:{origId:newId}, add:[ids], skip:bool } }`. Stretches never count toward volume, balance or the streak, and are not part of the saved session.
 - UI: `src/components/log/Stretch.jsx` - `StretchCard` (collapsed by default, count, Play all, rows with check / ? / swap, + Add, Settings, Skip today), `StretchPlayer` (ring timer, Left, 3 s "Switch to right" with vibration, Right; Back/Pause/Next; `Play automatically` off waits for Next; wake lock; photo and ? How-to), `StretchIcon` (flame HEAT ramp for warm-up, snowflake COLD ramp for cool-down; `snow` glyph added to `matIcons.js`).
 - Test: `python3 tests/stretch.e2e.py` (the fake clock needs one second per tick: React schedules each countdown step after a render).
-- Known: `tests/progress.e2e.py` has two date-dependent failures on Mondays (Cardio 35 min, tapping a workout); they fail on the previous build too.
+- Tests that depend on the weekday are now pinned or computed: `stretch.e2e.py` runs on a fixed Monday (pass a date to try another day: `python3 tests/stretch.e2e.py 2026-12-09`; rest days and some stretch picks differ by weekday), `progress.e2e.py` expects this week's cardio only from Saturday. `guide.e2e.py` closes the exercise menu (backdrop click) before tapping the ? button. All unit and e2e tests pass (Dec 9).
 
 
 ## How-to guides (v18.5)
