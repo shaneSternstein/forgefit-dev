@@ -123,7 +123,7 @@ with sync_playwright() as p:
     # ---- weight jump: Incline has a missed rep last time
     pg.get_by_role('button', name='Open Incline Lever Bench Press').click(); pg.wait_for_timeout(150)
     check('Repeat' in pg.get_by_test_id('hint').inner_text(), 'a missed rep last time: hint says repeat, no increase')
-    pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('Weight jump').click(); pg.wait_for_timeout(150)
+    pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('Weight settings').click(); pg.wait_for_timeout(200); pg.get_by_role('dialog').get_by_text('Weight jump').first.click(); pg.wait_for_timeout(150)
     pg.get_by_role('dialog').get_by_role('button', name='2.5', exact=True).click(); sheet_btn(pg, 'This exercise only').click(); sheet_btn(pg, 'Save').click(); pg.wait_for_timeout(200)
     st = store(pg, 'settings:user')
     check(st.get('exJump', {}).get('inc_bench') == 2.5 and not st.get('weightJump'), 'jump override saved for this exercise only')
@@ -168,10 +168,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('Skip today').click(); pg.wait_for_timeout(150)
     check('Skipped' in pg.get_by_role('button', name='Open Isolateral Shoulder Press').inner_text(), 'Skip collapses the exercise and marks it Skipped')
     pg.get_by_role('button', name='Open DB Lateral Raise').click(); pg.wait_for_timeout(100)
-    before = [e['name'] for e in store(pg, 'program:overrides')[D(0)]['exercises']]
-    pg.get_by_role('button', name='Exercise menu').click(); pg.get_by_role('dialog').get_by_text('Move up').click(); pg.wait_for_timeout(200)
-    after = [e['name'] for e in store(pg, 'program:overrides')[D(0)]['exercises']]
-    i = before.index('DB Lateral Raise'); check(after[i - 1] == 'DB Lateral Raise', 'Move up reorders today\'s list')
+    pg.get_by_role('button', name='Exercise menu').click(); check(pg.get_by_role('dialog').get_by_text('Move up').count() == 0 and pg.get_by_role('dialog').get_by_text('Weight settings').count() == 1, 'menu has Weight settings and no Move rows (reorder lives in Program)'); pg.get_by_role('dialog').get_by_text('How to').count(); pg.mouse.click(190, 20); pg.wait_for_timeout(200)
     check(pg.get_by_role('dialog').count() == 0, 'no dialog open before Add'); pg.get_by_role('button', name='Exercise menu').first.click(); check(pg.get_by_role('dialog').get_by_text('Add exercise').count() == 0, 'Add exercise is not in the card menu'); pg.get_by_role('dialog').click(position={'x': 195, 'y': 40}); pg.wait_for_timeout(150); pg.get_by_role('button', name='Add exercise').click(); pg.wait_for_timeout(300)
     pg.get_by_placeholder('Search exercises...').fill('Barbell Deadlift'); pg.wait_for_timeout(300)
     pg.get_by_text('Barbell Deadlift', exact=True).first.click(); pg.wait_for_timeout(300)
