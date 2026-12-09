@@ -36,8 +36,8 @@ with sync_playwright() as p:
     pg.get_by_label('Close').first.click(); pg.wait_for_timeout(200)
     add_squat(pg)
     check(pg.get_by_test_id('ex-fe_Barbell_Squat').get_by_label('How to Barbell Squat').count() == 1, 'the open Log card has a ? button')
-    check(pg.get_by_text('How to', exact=True).count() == 1, 'exercise menu has a How to row')
-    pg.get_by_text('How to', exact=True).click(); pg.wait_for_timeout(700)
+    check(pg.get_by_text('How to', exact=True).count() == 0, 'the exercise menu no longer repeats How to (the ? button does it)')
+    pg.get_by_label('How to Barbell Squat').first.click(); pg.wait_for_timeout(700)
     check(pg.get_by_test_id('guide-steps').locator('li').count() == 3, 'the three steps are listed')
     check('Quadriceps' in pg.get_by_test_id('guide-body').inner_text() and 'Glutes' in pg.get_by_test_id('guide-body').inner_text(), 'muscles are shown')
     check(pg.get_by_test_id('guide-body').locator('img').count() == 2, 'two photos are shown')
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.get_by_label('Close').first.click()
     # a Levergym move maps to the closest match and says so
     pg.wait_for_timeout(200)
-    add_ex(pg, 'Flat Lever Bench Press', 'ex-lb_flat_bench'); pg.get_by_text('How to', exact=True).click(); pg.wait_for_timeout(600)
+    add_ex(pg, 'Flat Lever Bench Press', 'ex-lb_flat_bench'); pg.get_by_label('How to Flat Lever Bench Press').first.click(); pg.wait_for_timeout(600)
     check(pg.get_by_test_id('guide-similar').count() == 1 and 'Barbell Bench Press' in pg.get_by_test_id('guide-similar').inner_text(), 'a Levergym move shows its closest match')
     check(not errs, 'no page errors ' + str(errs))
     # the picker has a ? button on every row, so you can read how to do it before choosing

@@ -12,17 +12,17 @@ const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'non
 const chip = on => ({ padding: '8px 16px', borderRadius: 7, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const segWrap = { display: 'flex', gap: 4, background: theme.carbon, border: 'none', borderRadius: 10, padding: 4, marginBottom: 12 };
 
-export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onGuide, onEdit, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, wfmt, onFormat }) {
+export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onGuide, onEdit, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, wfmt, onFormat, onPlates }) {
   const wrap = f => () => { onClose(); f(); };
   return <Sheet title={ex.name} onClose={onClose}>
-    <MenuRow title="How to" sub="Photos and steps" onClick={wrap(onGuide)} />
     <MenuRow title="History" sub="Last 3 sessions of this exercise" onClick={wrap(onHistory)} />
     <MenuRow title={skipped ? 'Undo skip' : 'Skip today'} sub={skipped ? 'Bring it back into today’s workout' : 'Marks it skipped, not missed'} onClick={wrap(onSkip)} />
     {canSetAll && <MenuRow title="Set all weights" sub="One weight for every set not yet checked" right={<span />} onClick={wrap(onSetAll)} />}
+    {exerciseKind(ex) === 'loaded' && onPlates && <MenuRow title="Plates" sub="What to load on each side" onClick={wrap(onPlates)} />}
     <div style={{ height: 10 }} />
     <MenuRow title="Edit exercise" sub="Sets, target and how it is logged, for today" onClick={wrap(onEdit)} />
     <MenuRow title="Swap exercise" sub="Same muscles, your equipment" onClick={wrap(onSwap)} />
-    {exerciseKind(ex) === 'loaded' && onFormat && <MenuRow title="Weight settings" sub={'Jump ' + fmtNum(jump) + ' ' + unit + ' · ' + (wfmt || 'Total') + ' · plates'} onClick={wrap(onFormat)} />}
+    {exerciseKind(ex) === 'loaded' && onFormat && <MenuRow title="Weight format" sub={'Now: ' + (wfmt || 'Total')} onClick={wrap(onFormat)} />}
     <div style={{ height: 10 }} />
     <MenuRow title={inProgram ? 'Remove from today' : 'Remove exercise'} sub={inProgram ? 'Only this day. The program keeps it.' : 'It was added for today only'} danger right={<span />} onClick={wrap(onRemoveToday)} />
     {inProgram && <MenuRow title="Remove from program" sub="Every week of this phase, on this day" danger right={<span />} onClick={wrap(onRemoveProgram)} />}
@@ -181,9 +181,8 @@ export function WeightFormatSheet({ ex, unit, F, sessions, target, jump, onJump,
       <div style={{ ...line, color: theme.muted, fontSize: 11.5 }}>{'You can run this again any time from the exercise menu, under Weight format.'}</div>
     </Sheet>;
   }
-  return <Sheet eyebrow={ex.name} title="Weight settings" onClose={onClose}>
-    <MenuRow title="Weight jump" sub={'Currently ' + fmtNum(jump) + ' ' + unit + '. How much to add when you earn it'} onClick={() => { onClose(); onJump(); }} />
-    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '14px 0 2px' }}>{'How you type the weight'}</div>
+  return <Sheet eyebrow={ex.name} title="Weight format" onClose={onClose}>
+    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '4px 0 2px' }}>{'How you type the weight'}</div>
     <div role="radiogroup" aria-label="Weight format">{opts.map(o => <button key={o[0]} role="radio" aria-checked={f === o[0]} data-testid={'wf-' + o[0]} onClick={() => setF(o[0])} style={{ width: '100%', display: 'flex', gap: 10, textAlign: 'left', background: 'none', border: 'none', borderBottom: `1px solid ${theme.border}`, padding: '12px 0', cursor: 'pointer', fontFamily: 'inherit' }}>
       <span style={{ width: 18, height: 18, borderRadius: 9, border: `2px solid ${f === o[0] ? theme.text : theme.muted}`, background: f === o[0] ? theme.text : 'transparent', flexShrink: 0, marginTop: 1 }} />
       <span><span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: theme.text }}>{o[1]}</span><span style={{ display: 'block', fontSize: 11.5, color: theme.sub, marginTop: 2 }}>{o[2]}</span></span></button>)}</div>
@@ -207,10 +206,12 @@ export function WeightFormatSheet({ ex, unit, F, sessions, target, jump, onJump,
         <div style={{ ...line, fontSize: 11.5, color: theme.muted, marginTop: 6 }}>{'Convert back is for a conversion you did by mistake: each weight becomes (weight − ' + F.s + ') ÷ 2, so 65 goes back to ' + fmtNum((65 - F.s) / 2) + '.'}</div></>
         : <div data-testid="converted" style={{ ...line, color: theme.up }}>{(done < 0 ? 'Converted back ' + (-done) : 'Converted ' + done) + ' session' + (Math.abs(done) === 1 ? '' : 's') + '. A backup copy was saved. '}<button onClick={async () => { if (await B.undoRestore()) location.reload(); }} style={{ background: 'none', border: 'none', color: theme.text, fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12 }}>{'Undo'}</button></div>}
     </div>}
-    <PlatesCalc unit={unit} F={cur} target={target} />
   </Sheet>;
 }
 
+export function PlatesSheet({ ex, unit, F, target, onClose }) {
+  return <Sheet eyebrow={ex.name} title="Plates" onClose={onClose}><PlatesCalc unit={unit} F={F} target={target} /></Sheet>;
+}
 const PLATES = { lbs: [45, 35, 25, 10, 5, 2.5], kg: [25, 20, 15, 10, 5, 2.5, 1.25] };
 // Plates for one side, heaviest on the inside (next to the bar), lightest outside. An optional tool: nothing here changes your log.
 function PlatesCalc({ unit, F, target }) {
@@ -227,10 +228,14 @@ function PlatesCalc({ unit, F, target }) {
     <div style={{ background: theme.carbon, borderRadius: 10, padding: '10px 12px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 13, color: theme.text }}>{'Weight on each side'}</span>
         <span><button aria-label="Less" style={btn} onClick={() => setW(Math.max(0, perSide - step))}>{'−'}</button><b data-testid="plates-side" style={{ fontSize: 16, margin: '0 8px', color: theme.text }}>{fmtNum(perSide)}</b><button aria-label="More" style={btn} onClick={() => setW(perSide + step)}>{'+'}</button></span></div>
-      <div style={{ display: 'flex', alignItems: 'center', margin: '10px 0 6px', minHeight: 48 }}>
-        <div style={{ width: 8, height: 54, background: theme.muted, borderRadius: 2 }} />
-        {out.map((p, i) => <div key={i} style={{ width: 12, height: 14 + p * (unit === 'kg' ? 1.6 : 0.7), background: '#3A3A3E', borderRadius: 3, marginLeft: 3 }} />)}
-        <div style={{ height: 6, flex: 1, background: theme.border, marginLeft: 3, borderRadius: 3 }} /></div>
+      <div data-testid="plates-pic" style={{ margin: '12px 0 4px' }}>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', height: 90 }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 6, marginTop: -3, background: theme.sub, borderRadius: 3 }} />
+          <div style={{ position: 'relative', width: 10, height: 26, background: theme.muted, borderRadius: 2, marginRight: 3 }} />
+          {out.map((p, i) => <div key={i} style={{ position: 'relative', width: 12, height: 22 + p * (unit === 'kg' ? 1.7 : 0.75), background: '#4A4A50', border: '1px solid #6E6E73', borderRadius: 3, marginRight: 3 }} />)}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: theme.muted, letterSpacing: '0.06em', textTransform: 'uppercase' }}><span>{'Inside, next to the collar'}</span><span>{'Outside'}</span></div>
+      </div>
       <div data-testid="plates-list" style={{ fontSize: 13, color: theme.text }}><span style={{ color: theme.sub }}>{'Each side, inside to outside: '}</span><b>{out.length ? out.map(fmtNum).join(' + ') : 'no plates'}</b></div>
       <div style={{ fontSize: 13, color: theme.text, marginTop: 2 }}><span style={{ color: theme.sub }}>{'Bar ' + fmtNum(base) + ' + 2 × ' + fmtNum(perSide) + ' = '}</span><b data-testid="plates-total">{fmtNum(base + 2 * perSide) + ' ' + unit + ' total'}</b></div>
       {r > 0 && <div style={{ fontSize: 12, color: theme.warn, marginTop: 4 }}>{fmtNum(r) + ' short of that with these plates.'}</div>}
