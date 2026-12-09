@@ -1,5 +1,5 @@
 import React from 'react';
-import { saveToStorage } from '../utils.js';
+import { saveToStorage, parseDateKey, formatShortDate } from '../utils.js';
 import { theme, disp, dispTitle } from '../theme.js';
 import { Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
@@ -7,6 +7,7 @@ import { JUMP_CHOICES, defaultJump, fmtNum } from '../log.js';
 import { enabledEquipment } from '../library.js';
 import { BackupSheet } from './BackupSheet.jsx';
 import { stashUndo, getMeta, daysSince } from '../backup.js';
+import { APP_VERSION, RELEASES } from '../release.js';
 
 const Group = ({ label, children }) => <div style={{ marginTop: 18 }}><Label style={{ margin: '0 2px 6px' }}>{label}</Label><div style={{ background: theme.steel, borderRadius: 10, padding: '0 14px' }}>{children}</div></div>;
 const Row = ({ title, sub, first, children, col }) => <div style={{ display: 'flex', flexDirection: col ? 'column' : 'row', alignItems: col ? 'stretch' : 'center', gap: col ? 10 : 12, padding: '13px 0', borderTop: first ? 'none' : `1px solid ${theme.border}` }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}</div>{children}</div>;
@@ -25,6 +26,13 @@ export function SettingsModal({
   data,
   onReplayIntro
 }) {
+  const reloadLatest = async () => {
+    setReloading(true);
+    try { const rs = navigator.serviceWorker && await navigator.serviceWorker.getRegistrations(); if (rs) await Promise.all(rs.map(r => r.update().catch(() => {}))); } catch (e) {}
+    try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+    try { await fetch(location.href.split('#')[0], { cache: 'reload' }); } catch (e) {}
+    location.reload();
+  };
   let [nm, setNm] = (0, React.useState)(e.name || ""),
     [bw, setBw] = (0, React.useState)(e.bodyWeight ? String(e.bodyWeight) : ""),
     [a, o] = (0, React.useState)(e.unit || "lbs"),
@@ -36,6 +44,7 @@ export function SettingsModal({
     [wj, setWj] = (0, React.useState)(e.weightJump > 0 ? String(e.weightJump) : ""),
     [ka, setKa] = (0, React.useState)(!!e.keepAwake),
     [bk, setBk] = (0, React.useState)(false),
+    [reloading, setReloading] = (0, React.useState)(false),
     [eqs, setEqs] = (0, React.useState)(() => EQUIPMENT_TYPES.filter(T => enabledEquipment(e).has(T))),
     h = async () => {
       let d = {
@@ -105,6 +114,12 @@ export function SettingsModal({
           <button onClick={E} style={{ background: theme.accent, border: "none", borderRadius: 8, padding: 11, color: theme.white, cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{"Erase Everything"}</button>
         </div></div>
         : <button onClick={() => p(true)} style={{ background: "none", border: "none", boxShadow: `inset 0 0 0 1px ${theme.accent}77`, borderRadius: 8, padding: 13, width: "100%", color: theme.accent, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: "pointer", fontFamily: "inherit" }}>{"Reset All Data"}</button>}</div>
+    <div data-testid="version-footer" style={{ textAlign: 'center', padding: '22px 0 6px' }}>
+      <div data-testid="app-version" style={{ fontSize: 12, color: theme.sub, fontWeight: 700 }}>{'ForgeFit v' + APP_VERSION + ' · ' + formatShortDate(parseDateKey(RELEASES[0].date))}</div>
+      <div style={{ fontSize: 11, color: theme.muted, margin: '3px 0 10px' }}>{'Installed app not showing the latest changes?'}</div>
+      <button data-testid="reload-latest" disabled={reloading} onClick={reloadLatest} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: '10px 16px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{reloading ? 'Reloading…' : 'Reload latest version'}</button>
+      <div style={{ fontSize: 11, color: theme.muted, marginTop: 8 }}>{'Fetches the newest copy and reloads. Your logs are not touched.'}</div>
+    </div>
     </div>
     {bk && data && <div onClick={ev => ev.stopPropagation()}><BackupSheet settings={e} days={data.days} phases={data.phases} sessions={data.sessions} rides={data.rides} onClose={() => setBk(false)} /></div>}
   </div>;

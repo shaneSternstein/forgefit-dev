@@ -2,6 +2,12 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.4', date: '2026-12-08', title: 'Weight format and a plates calculator', items: [
+    { h: 'Log per side if you like', t: 'Open an exercise menu > Weight format and pick Total, Per side or Each. Per side asks for the bar weight, lets you type one side, and still saves the total so your charts stay right.' },
+    { h: 'Fix your history', t: 'Switching to Per side offers to convert earlier sessions. You can Undo it, and Convert back is always in the same sheet.' },
+    { h: 'Plates calculator', t: 'Exercise menu > Plates shows what to load on each side, heaviest next to the bar. It never changes your log.' },
+    { h: 'A tidier exercise menu', t: 'The menu is grouped under small headers. Move up and down are gone (use Reorder in Program) and How to is the ? button.' }
+  ] },
   { version: '19.3', date: '2026-12-08', title: 'A better exercise chart', items: [
     { h: 'Read your progress', t: 'The chart now has labelled axes. Drag a finger along the line to see each session: the set you lifted, the estimated max and the change.' },
     { h: 'Time views', t: 'Switch between 3M, 6M, 1Y and All. Long histories show each week\'s best.' },

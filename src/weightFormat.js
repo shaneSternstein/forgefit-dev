@@ -7,11 +7,14 @@ export const START_LBS = [[45, 'Barbell 45'], [35, 'Light bar 35'], [25, 'EZ bar
 export const START_KG = [[20, 'Barbell 20'], [15, 'Light bar 15'], [10, 'EZ bar 10'], [25, 'Trap bar 25'], [10, 'Lever arms 10'], [0, 'None 0']];
 export const startChoices = unit => unit === 'kg' ? START_KG : START_LBS;
 
-export const fmtOf = (settings, id) => {
+export const EACH = { f: 'each', s: 0 };
+// ex is optional: dumbbell exercises default to Each (only the label differs) until you choose otherwise.
+export const fmtOf = (settings, id, ex) => {
   const f = settings && settings.wfmt && settings.wfmt[id];
   if (f && f.f === 'side') return { f: 'side', s: Number(f.s) >= 0 ? Number(f.s) : 0 };
-  if (f && f.f === 'each') return { f: 'each', s: 0 };
-  return TOTAL;
+  if (f && f.f === 'each') return EACH;
+  if (f && f.f === 'total') return TOTAL;
+  return ex && ex.equip === 'Dumbbells' ? EACH : TOTAL;
 };
 export const isSide = F => !!F && F.f === 'side';
 const num = v => { const n = parseFloat(v); return isNaN(n) ? NaN : n; };
@@ -29,7 +32,7 @@ export const formatName = F => isSide(F) ? 'Per side' : F.f === 'each' ? 'Each' 
 
 export const setFormat = (settings, id, F) => {
   const m = { ...(settings.wfmt || {}) };
-  if (!F || F.f === 'total') delete m[id]; else m[id] = F.f === 'side' ? { f: 'side', s: F.s } : { f: 'each' };
+  m[id] = F.f === 'side' ? { f: 'side', s: F.s } : F.f === 'each' ? { f: 'each' } : { f: 'total' };
   return { ...settings, wfmt: m };
 };
 

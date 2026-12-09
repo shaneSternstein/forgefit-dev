@@ -95,11 +95,11 @@ with sync_playwright() as p:
 
     # What's new
     pg.goto('file://' + str(root / 'index.html') + '#whatsnew'); pg.reload(); pg.wait_for_timeout(700)
-    check(tid(pg, 'whats-new').count() == 1 and 'Read your progress' in tid(pg, 'whats-new').inner_text(), "What's new shows the release notes")
+    check(tid(pg, 'whats-new').count() == 1 and 'Weight format' in tid(pg, 'whats-new').inner_text(), "What's new shows the release notes")
     tid(pg, 'whats-new-done').click(); pg.wait_for_timeout(200)
     check(tid(pg, 'whats-new').count() == 0, 'Got it closes it')
     meta = pg.evaluate("() => Object.keys(localStorage).map(k => localStorage.getItem(k)).filter(v => v && v.includes('seenVersion'))[0]")
-    check(meta and '"seenVersion":"19.3"' in meta, 'the seen version is remembered')
+    check(meta and '"seenVersion":"19.4"' in meta, 'the seen version is remembered')
     check(not errs, 'no console errors ' + str(errs[:3]))
     b.close()
 print('all passed' if not fails else str(fails) + ' failed'); sys.exit(1 if fails else 0)

@@ -1,6 +1,7 @@
 import React from 'react';
 import { GuideSheet } from '../log/GuideSheet.jsx';
 import { theme, disp, dispTitle } from '../../theme.js';
+import { fmtOf, isSide } from '../../weightFormat.js';
 import { Icon } from '../ui.jsx';
 import { Card, Label, PrimaryButton } from '../ui.jsx';
 import { EstHelp } from './Strength.jsx';
@@ -120,7 +121,8 @@ export function ExercisePage({ x, settings, onBack, onOpenWorkout, onSaveSetting
     <div style={{ ...dispTitle, fontSize: 28, lineHeight: 1.05, color: theme.text, marginTop: 4 }}>{x.name}</div>
     <button data-testid="ex-guide" onClick={() => setGuide(true)} style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 28, padding: '0 12px', marginTop: 10, color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>
     {guide && <GuideSheet ex={{ id: x.id, name: x.name }} z={320} onClose={() => setGuide(false)} />}
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '6px 0 2px' }}><span data-testid="ex-best" style={{ ...disp, fontSize: 50, lineHeight: 1, color: theme.text }}>{bestAll.best.text}</span><span style={{ fontSize: 12, color: theme.sub }}>{(kind === 'loaded' ? unit + ' best set' : 'best')}</span></div>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '6px 0 2px' }}><span data-testid="ex-best" style={{ ...disp, fontSize: 50, lineHeight: 1, color: theme.text }}>{bestAll.best.text}</span><span style={{ fontSize: 12, color: theme.sub }}>{(kind === 'loaded' ? unit + (isSide(fmtOf(settings, x.id, x)) ? ' total' : '') + ' best set' : 'best')}</span></div>
+    {kind === 'loaded' && isSide(fmtOf(settings, x.id, x)) && <div data-testid="ex-total-note" style={{ fontSize: 11, color: theme.muted, marginBottom: 4 }}>{'You log this per side. Weights here are the total (bar + both sides).'}</div>}
     <div style={{ fontSize: 12, color: theme.sub, display: 'flex', gap: 8, alignItems: 'center' }}>{kind === 'loaded' ? 'Est. max ' + fmt(Math.round(bestAll.best.est)) + ' ' + unit + ' · ' : ''}{'set ' + formatShortDate(parseDateKey(bestAll.date))}
       {kind === 'loaded' && <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: theme.steel, border: 'none', borderRadius: 7, color: theme.sub, fontSize: 11, fontWeight: 700, padding: '2px 8px', cursor: 'pointer', fontFamily: 'inherit' }}>{'?'}</button>}</div>
     {help && <div style={{ marginTop: 8 }}><EstHelp /></div>}
