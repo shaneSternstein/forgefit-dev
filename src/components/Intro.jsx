@@ -26,12 +26,17 @@ const CARDS = [
 ];
 const INSTALL_CAPS = { ios: ['Tap Share in Safari', 'Then Add to Home Screen', 'Open ForgeFit from here'], android: ['Open the browser menu', 'Tap Install app or Add to Home screen', 'Open ForgeFit from here'] };
 
-// The app icon, drawn from the same geometry as icons/icon.svg.
-const MARK = 'M76.457 19.000 L66.124 31.739 L47.328 31.739 L45.457 45.279 L70.578 45.279 L60.244 58.017 L43.675 58.017 L40.468 81.000 L22.474 81.000 L31.115 19.000Z';
+// The app icon, drawn from the same geometry as icons/icon.svg (the swoosh F). Flat here: the bevel can't be seen at 38-46 px.
+const MARK_T = 'M474 100 C420 118 330 126 274 134 C210 146 160 196 106 314 C150 262 196 216 258 202 C320 190 384 194 418 180 C446 166 464 130 474 100 Z';
+const MARK_L = 'M410 222 C340 226 270 228 238 240 C204 254 174 292 146 338 L84 446 L200 388 L264 298 L368 290 Z';
 function AppIcon({ size = 44 }) {
-  return <svg width={size} height={size} viewBox="0 0 100 100" style={{ borderRadius: size * 0.225, display: 'block' }} aria-hidden="true">
-    <defs><linearGradient id="ffIntroIcon" gradientUnits="userSpaceOnUse" x1="24" y1="80" x2="76" y2="20"><stop offset="0" stopColor="#D61F35" /><stop offset=".5" stopColor="#F0402F" /><stop offset="1" stopColor="#FF7A2A" /></linearGradient></defs>
-    <rect width="100" height="100" fill="#0B0B0C" /><path d={MARK} fill="url(#ffIntroIcon)" />
+  return <svg width={size} height={size} viewBox="0 0 512 512" style={{ borderRadius: size * 0.225, display: 'block' }} aria-hidden="true">
+    <defs>
+      <linearGradient id="ffIntroIcon" gradientUnits="userSpaceOnUse" x1="130" y1="460" x2="440" y2="100"><stop offset="0" stopColor="#E02332" /><stop offset="1" stopColor="#FF8A1F" /></linearGradient>
+      <linearGradient id="ffIntroTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2A2A2F" /><stop offset=".55" stopColor="#121214" /><stop offset="1" stopColor="#060607" /></linearGradient>
+    </defs>
+    <rect width="512" height="512" fill="url(#ffIntroTile)" />
+    <g transform="translate(8.7 24) scale(0.9012)" fill="url(#ffIntroIcon)"><path d={MARK_T} /><path d={MARK_L} /></g>
   </svg>;
 }
 

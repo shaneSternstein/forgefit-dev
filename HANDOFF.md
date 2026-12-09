@@ -18,7 +18,7 @@
 
 ## App icon and manifest (Dec 7, dev only)
 - Icon: "Both arms forward". The F from the title font (Fira Sans Black Italic, src/fonts/fira-900i.woff) with both arms cut forward at one shared angle, button gradient (#D61F35 > #F0402F > #FF7A2A) on #0B0B0C.
-- Source: icons/icon.py (geometry), icons/icon.svg (master). PNGs: icon-1024, icon-512, icon-192, icon-maskable-512 (F at 50% for Android masks), apple-touch-icon (180), favicon-32, favicon.svg.
+- Source: icons/icon.py (Dec 8: the swoosh F, a thin swoosh over a slanted stem and arm, subtle bevel on a graphite tile; `python3 icons/icon.py` writes the live set). PNGs: icon-1024, icon-512, icon-192, icon-maskable-512 (mark at 80% for Android masks), apple-touch-icon (180), favicon-32 and favicon.svg (flat, no bevel). The intro's install card draws the same mark flat (`AppIcon` in Intro.jsx). Design history: claude.ai artifact 'App icon directions'.
 - manifest.webmanifest (name, standalone, colors, icons) and four link tags in index_template.html. Chrome reports no installability errors.
 - Deploy: icons/ and manifest.webmanifest must be copied to the repo root next to index.html.
 - Mockups: docs/forgefit-app-icon-final.html and earlier rounds in docs/.

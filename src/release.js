@@ -2,6 +2,12 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.5', date: '2026-12-08', title: 'Easier weight format and a version number', items: [
+    { h: 'Shorter Weight format sheet', t: 'Everything fits on one screen. Convert earlier sessions is a row under Save, and it can also convert back if you picked wrong.' },
+    { h: 'Dumbbells say "each"', t: 'Dumbbell exercises now show "lbs each" on their own. You can switch any exercise back to Total.' },
+    { h: 'History matches the card', t: 'If you log an exercise per side, its History sheet now shows per side numbers too. Progress marks its weights as totals.' },
+    { h: 'Version and Reload latest', t: 'Settings shows the app version. If the installed app is behind, tap Reload latest version at the bottom. Your logs stay as they are.' }
+  ] },
   { version: '19.4', date: '2026-12-08', title: 'Weight format and a plates calculator', items: [
     { h: 'Log per side if you like', t: 'Open an exercise menu > Weight format and pick Total, Per side or Each. Per side asks for the bar weight, lets you type one side, and still saves the total so your charts stay right.' },
     { h: 'Fix your history', t: 'Switching to Per side offers to convert earlier sessions. You can Undo it, and Convert back is always in the same sheet.' },
