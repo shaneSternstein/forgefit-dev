@@ -9,12 +9,13 @@ import { useBodyModel } from '../../body/useBody.js';
 import { dateKeys, fmtDelta, siteDelta, startVals, sysOf, useEntries } from '../../body/data.js';
 import { growthHeat, levelIndex, NAMES, OUTLINE_ONLY, SHARE, SITE_NAME, siteOf, WORDS } from '../../body/engine.js';
 import { SPLIT_NOTE } from '../../body/text.js';
+import { BodyChanges } from './BodyChanges.jsx';
 
 const dshort = k => formatShortDate(parseDateKey(k));
 const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.text : 'transparent', color: on ? theme.black : theme.muted });
 
 // The Body page: front and back figure, timeline, colour mode, start shape. Everything fits on one phone screen. Tap a muscle for its numbers.
-export function BodyScreen({ settings, ctx, onBack, onSaveSettings, onOpenSettings }) {
+export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
   const entries = useEntries(), M = useBodyModel(settings, entries, ctx), n = M.states.length, sys = sysOf(settings);
   const [t, setT] = React.useState(Math.max(0, n - 1)), [tint, setTint] = React.useState('off'), [ghost, setGhost] = React.useState(false), [picked, setPicked] = React.useState(null), [measure, setMeasure] = React.useState(null), [list, setList] = React.useState(false);
   React.useEffect(() => { setT(Math.max(0, n - 1)); }, [n]);
@@ -28,12 +29,7 @@ export function BodyScreen({ settings, ctx, onBack, onSaveSettings, onOpenSettin
   const ghostOn = ghost && n > 1 && t > .01;
   const hint = (tint === 'grow' ? 'Colour: less to more growth since the start. ' : tint === 'train' ? 'Colour: fewer to more sets this week. ' : '') + (ghostOn ? 'Dashed line: your start shape. ' : '') + 'Tap a muscle for its numbers.';
   const done = saved => { setMeasure(null); if (saved) setPicked(null); };
-  const top = <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-    <button onClick={onBack} data-testid="body-back" style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 30, padding: '0 12px', color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevron-left" size={13} color={theme.text} />{'Back'}</button>
-    <button aria-label="Body settings" data-testid="body-settings" onClick={() => { onBack(); onOpenSettings && onOpenSettings(); }} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="gear" size={17} color={theme.sub} /></button></div>;
-  return <div role="dialog" aria-label="Body" data-testid="body-screen" style={{ position: 'fixed', inset: 0, zIndex: 250, background: theme.black, overflowY: 'auto', padding: '14px 16px calc(20px + env(safe-area-inset-bottom,0px))', fontFamily: theme.font, display: 'flex', flexDirection: 'column' }}>
-    {top}
-    <div style={{ ...dispTitle, fontSize: 30, color: theme.text, marginBottom: 6 }}>{'Body'}</div>
+  return <div aria-label="Body" data-testid="body-screen" style={{ fontFamily: theme.font, paddingBottom: 8 }}>
     {n === 0 ? <div data-testid="body-empty" style={{ background: theme.steel, borderRadius: 12, padding: '24px 18px', textAlign: 'center', margin: '8px 0 14px' }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: theme.text, marginBottom: 6 }}>{'Add your first measurements'}</div>
       <div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginBottom: 14 }}>{'Your figure is drawn from tape measurements, so it follows your real shape. Two minutes with a tape. Skip any place you do not want to measure.'}</div>
@@ -53,6 +49,7 @@ export function BodyScreen({ settings, ctx, onBack, onSaveSettings, onOpenSettin
           <button data-testid="ghost" aria-pressed={ghost} aria-label="Show start shape" disabled={n < 2} onClick={() => setGhost(!ghost)} style={{ width: 52, height: 40, borderRadius: 10, border: '1.5px dashed #FFD2A8', background: ghost ? '#3A2A20' : theme.steel, color: '#FFD2A8', fontSize: 11, fontWeight: 700, cursor: n < 2 ? 'default' : 'pointer', opacity: n < 2 ? .4 : 1, fontFamily: 'inherit' }}>{'Start'}</button></div>
         <PrimaryButton onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton>
         <button data-testid="past-entries" onClick={() => setList(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, padding: '12px 0 0', cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}>{'Past entries (' + n + ')'}</button>
+      <BodyChanges M={M} entries={entries} sys={sys} />
       </>}
     {picked && n > 0 && <MuscleSheet picked={picked} M={M} lv={lv} states={M.states} sys={sys} onClose={() => setPicked(null)} onMeasure={() => { setPicked(null); setMeasure('new'); }} />}
     {measure && <MeasureSheet settings={settings} entries={entries} editDate={measure === 'new' ? null : measure} onClose={done} onSaveSettings={onSaveSettings} />}
@@ -76,6 +73,6 @@ function MuscleSheet({ picked, M, lv, states, sys, onClose, onMeasure }) {
   else body = <div><div style={{ display: 'flex', gap: 22, alignItems: 'flex-end' }}>
     <div><div data-testid="muscle-delta" style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{fmtDelta(d, sys)}</div><div style={{ fontSize: 11, color: theme.sub }}>{SITE_NAME[s] + ' tape since ' + since}</div></div>
     <div><div data-testid="muscle-level" style={{ ...dispTitle, fontSize: 18, color: theme.text }}>{WORDS[levelIndex(Lv)]}</div><div style={{ fontSize: 11, color: theme.sub }}>{'level now'}</div></div></div>
-    {tr != null && <div style={{ fontSize: 12, color: theme.sub, marginTop: 12, lineHeight: 1.5 }}>{'About ' + Math.round(tr * 100) + '% of the ' + SITE_NAME[s].toLowerCase() + ' change is credited to this muscle (' + (M.split && M.split[s] ? 'from your training' : 'typical share') + '). ' + SPLIT_NOTE(SITE_NAME[s].toLowerCase())}</div>}</div>;
+    {tr != null && <div style={{ fontSize: 12, color: theme.sub, marginTop: 12, lineHeight: 1.5 }}>{'About ' + Math.round(tr * 100) + '% of the ' + SITE_NAME[s].toLowerCase() + ' change is credited to this muscle (' + (M.split && M.split[s] ? 'from your training' : 'standard split') + '). ' + SPLIT_NOTE(SITE_NAME[s].toLowerCase())}</div>}</div>;
   return <Sheet title={NAMES[mu] + sideTxt} onClose={onClose} showClose z={320}><div data-testid="muscle-sheet">{body}</div></Sheet>;
 }

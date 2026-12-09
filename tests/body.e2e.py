@@ -15,6 +15,8 @@ def load(pg, url, settings=None, ents=None, extra=None):
     seed = {'settings:user': {**base_settings, **(settings or {})}, **({'body:entries': ents} if ents else {}), **(extra or {})}
     pg.goto(url); pg.evaluate("s => { localStorage.clear(); Object.entries(s).forEach(([k,v]) => localStorage.setItem('forgefit:'+k, JSON.stringify(v))) }", seed); pg.reload(); pg.wait_for_timeout(700)
 def progress(pg): pg.get_by_role('button', name='Progress').last.click(); pg.wait_for_timeout(400)
+def btab(pg):
+    pg.get_by_test_id('seg-body').click(); pg.wait_for_timeout(500)
 def stored(pg, k): return pg.evaluate("k => JSON.parse(localStorage.getItem('forgefit:' + k) || 'null')", k)
 tmp = pathlib.Path(tempfile.mkdtemp())
 with sync_playwright() as p:
@@ -24,22 +26,24 @@ with sync_playwright() as p:
 
     # off by default
     load(pg, base); progress(pg)
-    check(pg.get_by_test_id('body-card').count() == 0, 'Body is off by default: no card in Progress')
+    check(pg.get_by_test_id('seg-body').count() == 0 and pg.get_by_test_id('seg-history').count() == 1, 'Body is off by default: no Body tab in Progress')
     check(pg.get_by_test_id('body-nudge').count() == 0, 'no reminder when Body is off')
     pg.get_by_label('Settings').first.click(); pg.wait_for_timeout(300)
-    check('Track body measurements' in pg.inner_text('body'), 'Settings offers the Body switch')
+    check('Body measurements' in pg.inner_text('body') and pg.get_by_test_id('body-status').inner_text() == 'Off' and pg.get_by_test_id('body-group').get_attribute('aria-expanded') == 'false' and pg.get_by_role('switch', name='Track body measurements').count() == 0, 'Settings shows a closed Body group with status Off')
+    pg.get_by_test_id('body-group').click(); pg.wait_for_timeout(200)
+    check(pg.get_by_role('switch', name='Track body measurements').count() == 1, 'tapping the group rolls it open')
     check(pg.get_by_test_id('set-height-ft').count() == 0, 'its options stay hidden until it is on')
     pg.get_by_role('switch', name='Track body measurements').click(); pg.wait_for_timeout(200)
     t = pg.inner_text('body'); tl = t.lower()
-    check("men's" in tl and 'your training' in tl and 'exaggerate change' in tl and 'measure reminder' in tl, 'turning it on shows figure, share, exaggerate and reminder settings')
+    check("men's" in tl and 'from my training' in tl and 'standard split' in tl and 'how muscle growth is split' in tl and 'exaggerate change' in tl and 'measure reminder' in tl, 'turning it on shows figure, share, exaggerate and reminder settings')
     check('react-native-body-highlighter' in t and 'MIT' in t and 'ELABBASSI Hicham' in t, 'Settings credits the drawings (MIT notice)')
     pg.get_by_text('Save Changes').click(); pg.wait_for_timeout(400)
     check(stored(pg, 'settings:user').get('body', {}).get('on') is True, 'the switch is saved in settings')
-    progress(pg)
-    card = pg.get_by_test_id('body-card'); check(card.count() == 1 and 'add first measurements' in card.inner_text().lower(), 'Progress shows an empty Body card with Add first measurements')
+    progress(pg); check(pg.get_by_test_id('seg-body').count() == 1, 'the Body tab appears once it is on'); btab(pg)
+    card = pg.get_by_test_id('body-empty'); check(card.count() == 1 and 'add your first measurements' in card.inner_text().lower(), 'the Body tab shows an empty state')
 
     # first measurement: asks figure and height, skipped sites stay empty
-    card.get_by_text('Add first measurements').click(); pg.wait_for_timeout(300)
+    card.get_by_text('Measure', exact=True).click(); pg.wait_for_timeout(300)
     sh = pg.get_by_test_id('measure-sheet'); check(sh.count() == 1 and pg.get_by_test_id('sex-m').count() == 1, 'Measure sheet asks Men\'s or Women\'s the first time')
     pg.get_by_test_id('m-chest').fill('40'); pg.get_by_text('Save', exact=True).last.click(); pg.wait_for_timeout(200)
     check('Pick' in pg.get_by_test_id('measure-error').inner_text(), 'saving without a figure choice is refused')
@@ -51,12 +55,11 @@ with sync_playwright() as p:
     e = stored(pg, 'body:entries'); k = list(e)[0]
     check(k == today.isoformat() and e[k].get('chest') == 40 and e[k]['arm'] == {'l': 13, 'r': 13.25} and 'waist' not in e[k], 'only the filled boxes are stored, dated today, in inches')
     bs = stored(pg, 'settings:user')['body']; check(bs['sex'] == 'm' and bs['height'] == 70, 'figure and height are saved once')
-    check(pg.get_by_test_id('measure-sheet').count() == 0 and pg.get_by_test_id('body-open').count() == 1, 'the sheet closes and the card shows the figure')
-    check('first measurements are in' in card.inner_text(), 'one entry: the card says to measure again later')
+    check(pg.get_by_test_id('measure-sheet').count() == 0 and pg.get_by_test_id('body-empty').count() == 0 and pg.get_by_test_id('fig-front').count() == 1, 'the sheet closes and the tab shows the figure')
+    check('first measurements are in' in pg.get_by_test_id('body-card').inner_text(), 'one entry: the changes box says to measure again later')
 
     # body page with a skipped site
-    pg.get_by_test_id('body-open').click(); pg.wait_for_timeout(500)
-    check(pg.get_by_test_id('body-screen').count() == 1 and pg.get_by_test_id('fig-front').count() == 1 and pg.get_by_test_id('fig-back').count() == 1, 'Body page shows front and back figures')
+    check(pg.get_by_test_id('body-screen').count() == 1 and pg.get_by_test_id('fig-front').count() == 1 and pg.get_by_test_id('fig-back').count() == 1, 'Body tab shows front and back figures')
     dashed = pg.evaluate("() => [...document.querySelectorAll('[data-testid=fig-front] path[data-s=quadriceps]')].every(p => p.getAttribute('stroke-dasharray'))")
     check(dashed, 'a muscle whose tape site was skipped (quads, no thigh) is drawn dashed')
     pg.locator('[data-testid=fig-front] path[data-s=quadriceps]').first.click(); pg.wait_for_timeout(300)
@@ -64,18 +67,13 @@ with sync_playwright() as p:
     pg.get_by_label('Close').last.click(); pg.wait_for_timeout(200)
     check(pg.get_by_test_id('body-time').count() == 0, 'one entry: no timeline slider yet')
     check(pg.get_by_test_id('ghost').is_disabled(), 'the Start shape button waits for a second entry')
-    pg.get_by_test_id('body-back').click(); pg.wait_for_timeout(300)
 
     # seeded history: timeline, modes, muscle sheet
-    load(pg, base, {'body': body_on}, entries); progress(pg)
+    load(pg, base, {'body': body_on}, entries); progress(pg); btab(pg)
     card = pg.get_by_test_id('body-card'); top = [x.inner_text() for x in pg.get_by_test_id('body-top').all()]
-    check(len(top) == 3 and top[0] == '+3.5″', 'Progress card lists the three biggest changes, chest first: ' + str(top))
+    check(len(top) == 3 and top[0] == '+3.5″', 'Body tab lists the three biggest changes, chest first: ' + str(top))
     check(card.get_by_text('Waist').count() == 1 and card.get_by_text('Neck').count() == 0, 'trend lines only for places measured more than once')
-    check('Chest +3.5' in pg.get_by_test_id('body-open').get_attribute('aria-label'), 'the card has a plain-text summary for screen readers')
-    pg.get_by_test_id('body-open').click(); pg.wait_for_timeout(500)
     check(pg.get_by_test_id('body-time').count() == 1, 'timeline slider shows with several entries')
-    hs = pg.evaluate("() => document.querySelector('[data-testid=body-screen]').scrollHeight <= document.querySelector('[data-testid=body-screen]').clientHeight + 1")
-    check(hs, 'everything fits on one phone screen without scrolling')
     def fill_of(sel): return pg.evaluate("s => document.querySelector(s).getAttribute('fill')", sel)
     f0 = fill_of('[data-testid=fig-front] path[data-s=chest]')
     pg.get_by_test_id('tint-grow').click(); pg.wait_for_timeout(200); f1 = fill_of('[data-testid=fig-front] path[data-s=chest]')
@@ -94,7 +92,7 @@ with sync_playwright() as p:
     c2 = pg.evaluate("() => document.querySelector('[data-testid=fig-front] path[data-s=chest]').getAttribute('d')")
     check(c0 != c2, 'the chest drawing changes shape along the timeline')
     pg.locator('[data-testid=fig-front] path[data-s=biceps][data-side="0"]').first.click(); pg.wait_for_timeout(300)
-    ms = pg.get_by_test_id('muscle-sheet').inner_text(); check('+2' in pg.get_by_test_id('muscle-delta').inner_text() and ('typical share' in ms) and 'estimate' in ms, 'tapping biceps shows the arm tape change and the credited share as an estimate: ' + ms.replace('\n', ' | '))
+    ms = pg.get_by_test_id('muscle-sheet').inner_text(); check('+2' in pg.get_by_test_id('muscle-delta').inner_text() and ('standard split' in ms) and 'estimate' in ms, 'tapping biceps shows the arm tape change and the credited share as an estimate: ' + ms.replace('\n', ' | '))
     check(pg.get_by_test_id('muscle-level').inner_text().strip() != '', 'it shows a level word')
     pg.get_by_label('Close').last.click(); pg.wait_for_timeout(200)
     pg.locator('[data-testid=fig-front] path[data-s=abs]').first.click(); pg.wait_for_timeout(300)
@@ -118,7 +116,6 @@ with sync_playwright() as p:
     check(d(28) not in stored(pg, 'body:entries') and len(stored(pg, 'body:entries')) == 2, 'delete asks first, then removes the entry')
 
     # backup round trip and old backups
-    pg.get_by_test_id('body-back').click(); pg.wait_for_timeout(300)
     pg.get_by_label('Settings').first.click(); pg.get_by_test_id('open-backup').click(); pg.wait_for_timeout(400)
     with pg.expect_download() as dl: pg.get_by_test_id('backup-now').click()
     f = tmp / 'bk.json'; dl.value.save_as(f); data = json.loads(f.read_text())
@@ -129,25 +126,24 @@ with sync_playwright() as p:
     check(len(stored(pg, 'body:entries') or {}) == 2 and stored(pg, 'settings:user')['body']['on'], 'importing the backup restores entries and the Body setting')
     pg.get_by_label('Settings').first.click(); pg.get_by_test_id('open-backup').click(); pg.wait_for_timeout(300)
     pg.get_by_test_id('backup-file').set_input_files(str(tmp / 'old.json')); pg.wait_for_timeout(300); pg.get_by_test_id('import-go').click(); pg.wait_for_timeout(1300)
-    progress(pg); check(pg.get_by_test_id('body-card').count() == 1 and 'add first measurements' in pg.get_by_test_id('body-card').inner_text().lower() and not pg.evaluate("() => window.__err"), 'a backup made before Body existed imports cleanly (empty Body card)')
+    progress(pg); btab(pg); check(pg.get_by_test_id('body-empty').count() == 1 and not pg.evaluate("() => window.__err"), 'a backup made before Body existed imports cleanly (empty Body card)')
 
     # women's figure: under bust drives the figure, bust is recorded only
     wset = {'body': {**body_on, 'sex': 'f', 'height': 65}}
     went = {d(60): {'chest': 29, 'bust': 34, 'waist': 27, 'arm': {'l': 10, 'r': 10}}, d(2): {'chest': 31, 'bust': 38, 'waist': 27, 'arm': {'l': 10.5, 'r': 10.5}}}
-    load(pg, base, wset, went); progress(pg)
+    load(pg, base, wset, went); progress(pg); btab(pg)
     top = [x.inner_text() for x in pg.get_by_test_id('body-top').all()]; names = pg.get_by_test_id('body-card').inner_text()
     check('Under bust' in names and 'Bust' in names.replace('Under bust', ''), 'women: trend lines include Under bust and Bust')
     check(top[0] == '+2″' and all('Bust' not in x for x in top), 'women: top changes never list bust (it is recorded only)')
-    pg.get_by_test_id('body-open').click(); pg.wait_for_timeout(400)
     check(pg.evaluate("() => document.querySelectorAll('[data-testid=fig-front] path').length") > 10, 'women\'s figure draws')
     pg.get_by_test_id('past-entries').click(); pg.get_by_test_id('entry-' + d(2)).click(); pg.wait_for_timeout(300)
     check(pg.get_by_test_id('m-chest').count() == 1 and 'Under bust' in pg.get_by_test_id('measure-sheet').inner_text() and 'recorded only' in pg.get_by_test_id('measure-sheet').inner_text(), 'women\'s Measure sheet: Under bust, and Bust marked recorded only')
     pg.get_by_label('Close').last.click(); pg.wait_for_timeout(200)
 
     # centimetres follow the weight unit
-    load(pg, base, {'unit': 'kg', 'body': body_on}, entries); progress(pg)
+    load(pg, base, {'unit': 'kg', 'body': body_on}, entries); progress(pg); btab(pg)
     check('cm' in pg.get_by_test_id('body-card').inner_text() and '″' not in pg.get_by_test_id('body-top').first.inner_text(), 'kg users see centimetres')
-    pg.get_by_test_id('body-card').get_by_text('Measure', exact=True).click(); pg.wait_for_timeout(300)
+    pg.get_by_test_id('body-screen').get_by_text('Measure', exact=True).first.click(); pg.wait_for_timeout(300)
     check(pg.get_by_test_id('m-height').count() == 1 and pg.get_by_test_id('m-ft').count() == 0 and pg.get_by_test_id('m-chest').input_value() == '102.9', 'Measure sheet is in cm: one height box, last chest 40.5 in = 102.9 cm')
     pg.get_by_test_id('m-chest').fill('104'); pg.get_by_text('Save', exact=True).last.click(); pg.wait_for_timeout(400)
     check(abs(stored(pg, 'body:entries')[today.isoformat()]['chest'] - 40.94) < .02, 'cm entered is stored as inches (104 cm = 40.94 in)')
@@ -165,8 +161,8 @@ with sync_playwright() as p:
     load(pg, base, {'body': body_on}); check(pg.get_by_test_id('body-nudge').count() == 0, 'no reminder before the first measurement')
 
     # damaged storage never breaks the app
-    load(pg, base, {'body': body_on}, {'junk': 5, d(3): {'chest': 'abc', 'arm': 7000}}); progress(pg)
-    check(pg.get_by_test_id('body-card').count() == 1 and 'add first measurements' in pg.get_by_test_id('body-card').inner_text().lower(), 'damaged entries are ignored, the app still loads')
+    load(pg, base, {'body': body_on}, {'junk': 5, d(3): {'chest': 'abc', 'arm': 7000}}); progress(pg); btab(pg)
+    check(pg.get_by_test_id('body-empty').count() == 1, 'damaged entries are ignored, the app still loads')
     check(not errs, 'no page errors ' + str(errs))
     b.close()
 print('all passed' if not fails else 'FAILS %d' % fails)
