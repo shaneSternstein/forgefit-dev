@@ -2,6 +2,11 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.6', date: '2026-12-08', title: 'A new app icon', items: [
+    { h: 'New look on your home screen', t: 'ForgeFit has a new icon: a swooping F in red to orange on a dark tile.' },
+    { h: 'Not seeing it yet?', t: 'Your phone may keep the old icon for a while. If you want to add the app again to refresh it, back up first in Settings, Backup & export, since removing it can clear its data on some phones.' },
+    { h: 'Browser tab too', t: 'The small icon in the browser tab uses the same F.' }
+  ] },
   { version: '19.5', date: '2026-12-08', title: 'Easier weight format and a version number', items: [
     { h: 'Shorter Weight format sheet', t: 'Everything fits on one screen. Convert earlier sessions is a row under Save, and it can also convert back if you picked wrong.' },
     { h: 'Dumbbells say "each"', t: 'Dumbbell exercises now show "lbs each" on their own. You can switch any exercise back to Total.' },
