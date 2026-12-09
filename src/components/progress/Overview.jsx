@@ -7,6 +7,7 @@ import { ConsistencyCard, MilestoneCard, Bar } from './Consistency.jsx';
 import { LastWeekCard } from './LastWeek.jsx';
 import { addDays, toDateKey, getToday, parseDateKey, formatWeekdayShort } from '../../utils.js';
 import { cardioTotals, allPRs, estMax, sessionDone, lastWeek } from '../../progress.js';
+import { BodyCard } from '../body/BodyCard.jsx';
 
 // One muscle: sets done (solid) and still planned (hatched) on a track, with the aim range behind them.
 function Row({ r, scale, onClick }) {
@@ -48,7 +49,7 @@ export function PauseSheet({ onPick, onClose }) {
   </Sheet>;
 }
 
-export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, onProgram, onSaveSettings, onOpenWorkout }) {
+export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, onProgram, onSaveSettings, onOpenWorkout, onBody }) {
   const [pauseOpen, setPauseOpen] = React.useState(false), { settings, sessions, rides } = ctx;
   const since = toDateKey(addDays(getToday(), -30)), w30 = Object.keys(sessions || {}).filter(k => k >= since && sessionDone(sessions, k)).length;
   const prs = allPRs(sessions), pr30 = prs.filter(p => p.date >= since).length, cardio30 = cardioTotals(rides, 'All', 30).min, recent = prs.slice(-3).reverse();
@@ -59,6 +60,7 @@ export function Overview({ ctx, cons, ms, proj, exName, onMilestones, onDrill, o
     <LastWeekCard lw={lw} unit={ctx.settings.unit || 'lbs'} exName={exName} onOpenWorkout={onOpenWorkout} />
     <MilestoneCard ms={ms} onOpen={onMilestones} />
     <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}><Tile v={w30} l="WORKOUTS · 30D" /><Tile v={pr30} l="PRS · 30D" /><Tile v={hm(cardio30) || '0m'} l="CARDIO · 30D" /></div>
+    {settings.body && settings.body.on && <BodyCard settings={settings} ctx={ctx} onOpen={onBody} onSaveSettings={onSaveSettings} />}
     {recent.length > 0 && <Card data-testid="recent-prs"><div style={{ fontSize: 14, fontWeight: 700, color: theme.text, marginBottom: 2 }}>{'Recent PRs'}</div>
       {recent.map((p, i) => <div key={p.exId + p.date} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: i ? `1px solid ${theme.border}` : 'none' }}>
         <GradIcon name="trophy" size={18} /><span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: theme.text }}>{exName(p.exId)}</span>

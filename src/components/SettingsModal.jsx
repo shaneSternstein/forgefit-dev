@@ -8,6 +8,8 @@ import { enabledEquipment } from '../library.js';
 import { BackupSheet } from './BackupSheet.jsx';
 import { stashUndo, getMeta, daysSince } from '../backup.js';
 import { APP_VERSION, RELEASES } from '../release.js';
+import { bodyOf, heightOk, sysOf } from '../body/data.js';
+import { CREDIT } from '../body/text.js';
 
 const Group = ({ label, children }) => <div style={{ marginTop: 18 }}><Label style={{ margin: '0 2px 6px' }}>{label}</Label><div style={{ background: theme.steel, borderRadius: 10, padding: '0 14px' }}>{children}</div></div>;
 const Row = ({ title, sub, first, children, col }) => <div style={{ display: 'flex', flexDirection: col ? 'column' : 'row', alignItems: col ? 'stretch' : 'center', gap: col ? 10 : 12, padding: '13px 0', borderTop: first ? 'none' : `1px solid ${theme.border}` }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}</div>{children}</div>;
@@ -44,6 +46,7 @@ export function SettingsModal({
     [wj, setWj] = (0, React.useState)(e.weightJump > 0 ? String(e.weightJump) : ""),
     [ka, setKa] = (0, React.useState)(!!e.keepAwake),
     [bk, setBk] = (0, React.useState)(false),
+    [bd, setBd] = (0, React.useState)(() => bodyOf(e)),
     [reloading, setReloading] = (0, React.useState)(false),
     [eqs, setEqs] = (0, React.useState)(() => EQUIPMENT_TYPES.filter(T => enabledEquipment(e).has(T))),
     h = async () => {
@@ -58,6 +61,7 @@ export function SettingsModal({
         beepVolume: bpV,
         weightJump: parseFloat(wj) > 0 ? parseFloat(wj) : undefined,
         keepAwake: ka,
+        body: e.body || bd.on ? bd : void 0,
         equipmentOff: EQUIPMENT_TYPES.filter(T => !eqs.includes(T)),
         equipment: void 0
       };
@@ -94,6 +98,20 @@ export function SettingsModal({
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{[...jumps, "custom"].map(c2 => { const isC = c2 === "custom", on = isC ? customJ : curJ === c2; return <button key={String(c2)} onClick={() => isC ? setWj(String(curJ)) : setWj(String(c2))} style={pill(on)}>{isC ? "Custom" : String(c2)}</button>; })}</div>
           {customJ && <input aria-label="Custom weight jump" type="number" inputMode="decimal" value={wj} onChange={C => setWj(C.target.value)} style={{ ...field, width: 110 }} />}
         </Row>
+      </Group>
+
+      <Group label="Body measurements (optional)">
+        <Row first title="Track body measurements" sub="Adds a Body card in Progress with a figure drawn from your tape measurements. Off by default."><Toggle on={!!bd.on} onClick={() => setBd({ ...bd, on: !bd.on })} label="Track body measurements" /></Row>
+        {bd.on && <>
+          <Row title="Figure"><Seg opts={["Men's", "Women's"]} value={bd.sex === 'f' ? "Women's" : bd.sex === 'm' ? "Men's" : ''} onPick={v => setBd({ ...bd, sex: v === "Women's" ? 'f' : 'm' })} /></Row>
+          <Row title="Height" sub={a === 'kg' ? 'In centimetres, to match your weight unit' : 'Feet and inches'}>
+            {a === 'kg' ? <input aria-label="Body height" data-testid="set-height-cm" type="number" inputMode="decimal" value={heightOk(bd.height) ? Math.round(bd.height * 2.54) : ''} onChange={C => { const v = parseFloat(C.target.value); setBd({ ...bd, height: v > 0 ? Math.round(v / 2.54 * 100) / 100 : undefined }); }} placeholder="cm" style={{ ...field, width: 90, textAlign: 'right' }} />
+              : <div style={{ display: 'flex', gap: 6 }}><input aria-label="Body height feet" data-testid="set-height-ft" type="number" inputMode="numeric" value={heightOk(bd.height) ? Math.floor(bd.height / 12) : ''} onChange={C => { const ft = parseFloat(C.target.value) || 0, inch = heightOk(bd.height) ? bd.height % 12 : 0; setBd({ ...bd, height: ft > 0 ? ft * 12 + inch : undefined }); }} placeholder="ft" style={{ ...field, width: 56, textAlign: 'right' }} /><input aria-label="Body height inches" type="number" inputMode="decimal" value={heightOk(bd.height) ? Math.round(bd.height % 12) : ''} onChange={C => { const inch = parseFloat(C.target.value) || 0, ft = heightOk(bd.height) ? Math.floor(bd.height / 12) : 0; setBd({ ...bd, height: ft > 0 ? ft * 12 + inch : undefined }); }} placeholder="in" style={{ ...field, width: 56, textAlign: 'right' }} /></div>}</Row>
+          <Row col title="Share growth between muscles by" sub="Tape measures a whole region. This decides how a change is split between the muscles under it: from the sets you log, or typical shares.">
+            <Seg opts={['Your training', 'Typical shares']} value={bd.share === 'typical' ? 'Typical shares' : 'Your training'} onPick={v => setBd({ ...bd, share: v === 'Typical shares' ? 'typical' : 'train' })} /></Row>
+          <Row col title="Exaggerate change" sub="Makes small changes easier to see on the figure. 1\u00D7 is true to your numbers."><Seg opts={['1\u00D7', '2\u00D7', '3\u00D7', '4\u00D7']} value={(bd.exaggerate || 1) + '\u00D7'} onPick={v => setBd({ ...bd, exaggerate: parseInt(v, 10) })} /></Row>
+          <Row title="Measure reminder" sub="A nudge on Log every 4 weeks"><Toggle on={bd.remind !== false} onClick={() => setBd({ ...bd, remind: bd.remind === false })} label="Measure reminder" /></Row>
+          <div style={{ fontSize: 10.5, color: theme.muted, padding: '0 0 12px', lineHeight: 1.5 }}>{CREDIT}</div></>}
       </Group>
 
       <Group label="Equipment (used by recommendations)">

@@ -121,7 +121,7 @@ export function App() {
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
       {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveAllSessions={saveAllSessions} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
       {tab === 'program' && <ProgramScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
-      {tab === 'progress' && <ProgressScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} />}
+      {tab === 'progress' && <ProgressScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} onOpenSettings={() => setShowSettings(true)} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}

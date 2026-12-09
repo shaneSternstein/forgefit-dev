@@ -22,6 +22,7 @@ import { stretchCfg, stretchList } from '../stretches.js';
 import { applyDayEdit } from '../program.js';
 import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
+import { BodyNudge } from '../components/body/BodyNudge.jsx';
 import { fmtOf, setFormat, dispStr, totalStr, unitLabel, colLabel, formatName, convertSessions, convertTarget, convWeight } from '../weightFormat.js';
 import { TargetBlock, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
 import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
@@ -238,6 +239,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
 
     <div style={{ padding: '6px 16px 0' }}>
       <BackupNudge hasWorkout={Object.values(sessions || {}).some(x => x && x.finished)} />
+      <BodyNudge settings={settings} onSaveSettings={onSaveSettings} />
       {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} onTrain={canTrain ? () => setMoveUi('pull') : null} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
 
       {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.steel, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
