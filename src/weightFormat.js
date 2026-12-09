@@ -46,18 +46,19 @@ export const historyOf = (sessions, id) => Object.keys(sessions || {}).sort().ma
 export const suggestCut = hist => { for (let i = 0; i + 1 < hist.length; i++) if (hist[i].best > 0 && hist[i + 1].best / hist[i].best >= 1.8) return i; return -1; };
 
 // New sessions object with every set of this exercise, on or before cutDk, turned from per-side into totals.
-export const convertSessions = (sessions, id, cutDk, F) => {
+export const convWeight = (F, w, back) => { const n = parseFloat(w); if (isNaN(n)) return w; return fmtNum(back ? Math.max(0, (n - F.s) / 2) : F.s + 2 * n); };
+export const convertSessions = (sessions, id, cutDk, F, back = false) => {
   const out = { ...sessions }; let n = 0;
   Object.keys(sessions).forEach(dk => {
     if (dk > cutDk) return;
     const s = sessions[dk], arr = s && s.exercises && s.exercises[id]; if (!arr || !arr.length) return;
-    const na = arr.map(x => isNumW(x.weight) ? { ...x, weight: fmtNum(F.s + 2 * parseFloat(x.weight)) } : x);
+    const na = arr.map(x => isNumW(x.weight) ? { ...x, weight: convWeight(F, x.weight, back) } : x);
     out[dk] = { ...s, exercises: { ...s.exercises, [id]: na } }; n++;
   });
   return { sessions: out, count: n };
 };
 // Saved weight target for this exercise (heaviest mode) turned the same way.
-export const convertTarget = (settings, id, F) => {
+export const convertTarget = (settings, id, F, back = false) => {
   const t = settings.targetsW && settings.targetsW[id]; if (!(t > 0)) return settings;
-  return { ...settings, targetsW: { ...settings.targetsW, [id]: F.s + 2 * t } };
+  return { ...settings, targetsW: { ...settings.targetsW, [id]: back ? Math.max(0, (t - F.s) / 2) : F.s + 2 * t } };
 };

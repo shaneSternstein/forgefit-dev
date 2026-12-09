@@ -68,6 +68,22 @@ with sync_playwright() as p:
     check(ws == ['100', '110', '115', '120', '125'], 'one tap converted all five sessions: ' + str(ws))
     check(pg.get_by_test_id('ex-' + exid).get_by_label('Weight set 1').input_value() == '52.5', 'a set typed before the switch is converted too and still reads 52.5')
     check('52.5/side' in pg.get_by_test_id('ex-' + exid).inner_text() or '52.5' in pg.get_by_test_id('ex-' + exid).inner_text(), 'the card reads 52.5 per side again')
+    check(pg.get_by_test_id('ask-done').count() == 1, 'the sheet stays open and says what was converted')
+    pg.get_by_test_id('ask-undo').click(); pg.wait_for_timeout(500)
+    ses = json.loads(pg.evaluate("localStorage.getItem('forgefit-test:data:sessions')"))
+    ws = [ses[k]['exercises'][exid][0]['weight'] for k in sorted(ses)]
+    check(ws == ['40', '45', '47.5', '50', '52.5'], 'Undo puts every number back: ' + str(ws))
+    pg.mouse.click(190, 20); pg.wait_for_timeout(250)
+    # wrong conversion fixed later with Convert back (the 22.5 -> 65 case)
+    mis = {(today - datetime.timedelta(days=7 * (3 - i))).isoformat(): {'label': 'X', 'type': 'push', 'finished': True, 'exercises': {exid: [{'weight': '65', 'reps': '10', 'done': True}]}} for i in range(3)}
+    st2 = dict(st); st2['wfmt'] = {exid: {'f': 'side', 's': 20}}
+    pg.evaluate("a=>{localStorage.setItem('forgefit-test:data:sessions',JSON.stringify(a[0]));localStorage.setItem('forgefit-test:settings:user',JSON.stringify(a[1]))}", [mis, st2]); pg.reload(); pg.wait_for_timeout(900)
+    pg.get_by_test_id('ex-' + exid).get_by_label('Exercise menu').click(); pg.wait_for_timeout(250)
+    pg.get_by_role('dialog').get_by_text('Weight format').click(); pg.wait_for_timeout(250)
+    pg.get_by_test_id('convert-back').click(); pg.wait_for_timeout(500)
+    ses = json.loads(pg.evaluate("localStorage.getItem('forgefit-test:data:sessions')"))
+    ws = [ses[k]['exercises'][exid][0]['weight'] for k in sorted(ses)]
+    check(ws == ['22.5', '22.5', '22.5'], 'Convert back turns 65 into 22.5: ' + str(ws))
     check(not errs, 'no page errors ' + str(errs[:2]))
     b.close()
 print('FAILED' if fails else 'PASSED'); raise SystemExit(1 if fails else 0)
