@@ -2,6 +2,13 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.8', date: '2026-12-09', title: 'Better timers and warm-ups', items: [
+    { h: 'Holds keep running', t: 'A plank timer now keeps counting if you switch tabs or close the app. You can also type a time in the seconds box, or fix one after the hold.' },
+    { h: 'Progress for timed exercises', t: 'Planks and other holds now suggest a target: add 5 seconds when every set hits the bottom of the range, and make it harder once you hit the top.' },
+    { h: 'More beeps', t: 'Holds beep softly every 30 seconds so you know they are still going. Warm-up and cool-down timers now count down with beeps too. Both follow your timer beep volume.' },
+    { h: 'Left and right warm-ups', t: 'One-leg warm-ups like leg raises, split squats and knee circles now go left, then right.' },
+    { h: 'Update history', t: 'Settings now has a What\'s new row that lists every update, so you can catch up on anything you missed.' }
+  ] },
   { version: '19.7', date: '2026-12-09', title: 'Body measurements', cards: [
     { art: 'shape', h: 'Body, in Progress', t: 'A new Body tab draws your shape from tape measurements and updates it as you grow. It stays off until you turn it on.' },
     { art: 'grow', h: 'See where you grew', t: 'Growth mode lights the muscles that changed, from graphite to orange. Slide the timeline to watch it happen.' },
