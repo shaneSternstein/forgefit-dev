@@ -2,6 +2,17 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.7', date: '2026-12-09', title: 'Body measurements', cards: [
+    { art: 'shape', h: 'Body, in Progress', t: 'A new Body tab draws your shape from tape measurements and updates it as you grow. It stays off until you turn it on.' },
+    { art: 'grow', h: 'See where you grew', t: 'Growth mode lights the muscles that changed, from graphite to orange. Slide the timeline to watch it happen.' },
+    { art: 'tape', h: 'Know where to measure', t: 'Tap the ? beside any place on the Measure sheet to see exactly where the tape goes.' },
+    { art: 'settings', h: 'Turn it on', t: 'Settings > Body measurements. It stays off unless you switch it on, and your data stays on your phone.', action: 'settings', cta: 'Turn it on' }
+  ], items: [
+    { h: 'A Body tab in Progress', t: 'Turn on Body measurements in Settings and Progress gets a Body tab: a front and back figure that reshapes from your tape measurements, with a timeline to see how you changed.' },
+    { h: 'See where you grew', t: 'Growth mode lights the muscles that changed. This week shows what you trained. Tap any muscle for its numbers.' },
+    { h: 'Where to measure', t: 'A ? beside every place on the Measure sheet shows where the tape goes, with a picture and plain steps.' },
+    { h: 'Off until you want it', t: 'Body measurements are off by default. Your numbers stay on your phone and are part of Backup & export.' }
+  ] },
   { version: '19.6', date: '2026-12-08', title: 'A new app icon', items: [
     { h: 'New look on your home screen', t: 'ForgeFit has a new icon: a swooping F in red to orange on a dark tile.' },
     { h: 'Not seeing it yet?', t: 'Your phone may keep the old icon for a while. If you want to add the app again to refresh it, back up first in Settings, Backup & export, since removing it can clear its data on some phones.' },

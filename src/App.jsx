@@ -134,7 +134,7 @@ export function App() {
     {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} />}
     {info && <InfoSheet tab={tab} onClose={() => setInfo(false)} />}
     {intro && <Intro onDone={() => setIntro(false)} />}
-    {news && <WhatsNew releases={news} onDone={() => { setMeta({ seenVersion: RELEASE_VERSION }); setNews(null); }} />}
+    {news && <WhatsNew releases={news} onSettings={() => setShowSettings(true)} onDone={() => { setMeta({ seenVersion: RELEASE_VERSION }); setNews(null); }} />}
     {welcome && <Welcome settings={view} cons={consistency({ settings: view, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings: view, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;
 }
