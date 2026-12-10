@@ -10,4 +10,9 @@ ok(R.RELEASES.every((r, i) => i === 0 || R.newer(R.RELEASES[i - 1].version, r.ve
 ok(R.unseenReleases(undefined).length === 1 && R.unseenReleases(undefined)[0].version === R.APP_VERSION, 'nothing recorded yet: just the latest');
 ok(R.unseenReleases(R.APP_VERSION).length === 0, 'already seen: nothing');
 ok(R.unseenReleases('1.0').length >= 1, 'an old version sees the new notes');
+{ const u = R.unseenReleases('1.0'), c = u.filter(r => r.cards).reduce((a, r) => a + r.cards.length, 0), L = u.filter(r => !r.cards);
+  ok(u[0].version === R.APP_VERSION && u.every((r, i) => i === 0 || R.newer(u[i - 1].version, r.version)), 'unseen: newest first');
+  ok(R.RELEASES[0].cards ? u[0].cards : true, 'unseen: the newest big release always keeps its cards');
+  ok((c <= R.MAX_CARDS || u.filter(r => r.cards).length === 1) && L.length <= R.MAX_LIST, 'unseen: at most ' + R.MAX_CARDS + ' cards and ' + R.MAX_LIST + ' list releases');
+  ok(R.unseenReleases('19.6').every(r => R.newer(r.version, '19.6')), 'unseen: only releases newer than the last seen'); }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

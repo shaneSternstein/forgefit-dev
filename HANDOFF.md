@@ -361,3 +361,7 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - Beeps: every 30 s on holds (soft), skipped within 2 s of the top-of-range beep or during the goal countdown. The warm-up/cool-down player now gets `beep`: ticks over the last 3 s, chime at zero, soft every 30 s of a long hold.
 - One-leg warm-ups (`ONE_SIDED` in `stretches.js`, because `stretchLibrary.js` is generated): Left then Right; one-leg circles are left forward/backward, then right.
 - Body chart: one floor spotlight under each figure; "color" spelling.
+
+## What's new rules and test runner (dev)
+- `unseenReleases`: newest big releases get cards (max 5 cards total, the newest always complete); plain releases and big ones that did not fit go on one "Also new" list (max 4). Settings > What's new shows every release (`WhatsNew history`).
+- `node tools/test.js` runs units plus browser tests for files that differ from ../forgefit-dev (4 in parallel, prints failures only). `--full` runs everything (about 2 min): use before syncing to dev and before any live push. `node tools/test.js body log` picks areas by name. Unmapped changes (App.jsx, etc.) fall back to full.

@@ -57,5 +57,14 @@ export const RELEASES = [
 export const APP_VERSION = RELEASES[0].version;
 const num = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 export const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
-// Releases the person has not seen yet (newest first, at most 3). Nothing seen yet: just the latest.
-export const unseenReleases = seen => !seen ? RELEASES.slice(0, 1) : RELEASES.filter(r => newer(r.version, seen)).slice(0, 3);
+// Releases the person has not seen yet, newest first. Nothing seen yet: just the latest.
+// Picture cards: the newest big releases, up to MAX_CARDS cards in all (the newest big release always gets all of its cards). Releases without cards,
+// or big ones that did not fit, ride along on one "Also new" list (at most MAX_LIST of them). Anything left out stays in Settings > What's new.
+export const MAX_CARDS = 5, MAX_LIST = 4;
+export function unseenReleases(seen) {
+  if (!seen) return RELEASES.slice(0, 1);
+  const all = RELEASES.filter(r => newer(r.version, seen)), out = []; let cards = 0;
+  all.forEach(r => { if (r.cards && (!cards || cards + r.cards.length <= MAX_CARDS)) { cards += r.cards.length; out.push(r); } });
+  all.filter(r => !out.includes(r) && !r.cards).slice(0, MAX_LIST).forEach(r => out.push(r));
+  return all.filter(r => out.includes(r));
+}

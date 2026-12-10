@@ -129,6 +129,13 @@ with sync_playwright() as p:
     tid(pg, 'whats-new-after').click(); pg.wait_for_timeout(450)
     check(tid(pg, 'whats-new-next').inner_text().lower() == 'got it', 'the Also new page ends with Got it')
     tid(pg, 'whats-new-next').click(); pg.wait_for_timeout(250)
+    # update history in Settings lists every release, newest first, and closes
+    pg.get_by_label('Settings').first.click(); pg.wait_for_timeout(300)
+    tid(pg, 'open-history').scroll_into_view_if_needed(); tid(pg, 'open-history').click(); pg.wait_for_timeout(300)
+    h = tid(pg, 'whats-new').inner_text().lower()
+    check('update history' in h and 'v19.7' in h and 'v19.4' in h and h.index('v19.7') < h.index('v19.4'), 'Settings > What\'s new lists the updates, newest first')
+    tid(pg, 'whats-new-done').click(); pg.wait_for_timeout(250)
+    check(tid(pg, 'whats-new').count() == 0, 'the history closes')
     check(not errs, 'no console errors ' + str(errs[:3]))
     b.close()
 print('all passed' if not fails else str(fails) + ' failed'); sys.exit(1 if fails else 0)

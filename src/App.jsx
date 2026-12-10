@@ -13,7 +13,7 @@ import { Welcome } from './components/Welcome.jsx';
 import { WhatsNew } from './components/WhatsNew.jsx';
 import { InfoButton, InfoSheet } from './components/InfoSheet.jsx';
 import { Intro } from './components/Intro.jsx';
-import { unseenReleases, APP_VERSION as RELEASE_VERSION } from './release.js';
+import { unseenReleases, RELEASES, APP_VERSION as RELEASE_VERSION } from './release.js';
 import { consistency } from './progress.js';
 import { dayPlan } from './log.js';
 import { getMeta, setMeta, takeSnapshot, persistStorage, todayKey } from './backup.js';
@@ -23,7 +23,7 @@ const TABS = [{ id: 'log', label: 'Log', icon: 'sessions' }, { id: 'program', la
 export function App() {
   const [ready, setReady] = React.useState(false), [settings, setSettings] = React.useState(null), [sessions, setSessions] = React.useState({}), [rides, setRides] = React.useState({});
   const [days, setDays] = React.useState(DEFAULT_PROGRAM_DAYS), [overrides, setOverrides] = React.useState({}), [phases, setPhases] = React.useState(PHASE_SUMMARIES);
-  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null); const [intro, setIntro] = React.useState(false); const [info, setInfo] = React.useState(false);
+  const [draft, setDraft] = React.useState({}), [notes, setNotes] = React.useState({}), [welcome, setWelcome] = React.useState(false), [news, setNews] = React.useState(null), [hist, setHist] = React.useState(false); const [intro, setIntro] = React.useState(false); const [info, setInfo] = React.useState(false);
   // The app opens on Log (there is no Home tab any more).
   const [tab, setTab] = React.useState('log'), [showSettings, setShowSettings] = React.useState(false);
   // Rest timer: an end-time clock, so the display is right even after the phone slept.
@@ -131,9 +131,10 @@ export function App() {
         <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
       </button>; })}
     </div>
-    {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} />}
+    {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} onHistory={() => { setShowSettings(false); setHist(true); }} />}
     {info && <InfoSheet tab={tab} onClose={() => setInfo(false)} />}
     {intro && <Intro onDone={() => setIntro(false)} />}
+    {hist && <WhatsNew history releases={RELEASES.slice(0, 12)} onDone={() => setHist(false)} />}
     {news && <WhatsNew releases={news} onSettings={() => setShowSettings(true)} onDone={() => { setMeta({ seenVersion: RELEASE_VERSION }); setNews(null); }} />}
     {welcome && <Welcome settings={view} cons={consistency({ settings: view, days, overrides, phases, sessions, rides })} plan={dayPlan(getToday(), { settings: view, days, overrides, phases, sessions })} today={todayKey()} onDone={() => setWelcome(false)} />}
   </div>;
