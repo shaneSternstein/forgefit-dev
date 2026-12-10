@@ -144,4 +144,12 @@ ok(G.tapeFor('f', 'chest').lines[0].y > G.tapeFor('f', 'bust').lines[0].y, 'unde
 ok(G.howText('chest', 'f')[0] !== G.howText('chest', 'm')[0] && /under the bust/i.test(G.howText('chest', 'f')[0]), "women's chest guide says under the bust");
 ok(G.TIPS.length >= 4, 'measuring tips are there');
 
+// arm muscles hang from the shoulder: a wide chest or a narrow waist must not push them sideways
+const cx = (r, m) => { const ps = r.parts.filter(x => x.s === m && x.side === 0).flatMap(x => (x.d.match(/-?\d+(\.\d+)?/g) || []).map(Number).filter((_, i) => i % 2 === 0)); return ps.reduce((a, b) => a + b, 0) / ps.length; };
+const lvA = (chest, waist) => ({ site: { shoulders: .4, chest, waist, arm: .1 }, mus: { biceps: .1, triceps: .1, forearm: .1, deltoids: .4 } });
+const a1 = G.deform({ sex: 'm', view: 'front', lv: lvA(.5, .5) }), a2 = G.deform({ sex: 'm', view: 'front', lv: lvA(1, .0) });
+ok(['biceps', 'triceps', 'forearm', 'deltoids'].every(m => Math.abs(cx(a1, m) - cx(a2, m)) < .5), 'chest and waist width do not move the arm muscles sideways');
+const a3 = G.deform({ sex: 'm', view: 'front', lv: { site: { shoulders: .9, arm: .1 }, mus: { biceps: .1 } } });
+ok(cx(a3, 'biceps') !== cx(a1, 'biceps'), 'shoulder width still moves the whole arm');
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed'); process.exit(fails ? 1 : 0);

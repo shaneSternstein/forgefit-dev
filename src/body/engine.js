@@ -44,6 +44,8 @@ export const SCULPT = {
   calves: [[.5, .04], [.5, .3], 1.1], tibialis: [[.5, .03], [.9, .3], 1.0], adductors: [[0, .05], [-.4, .5], 1.0], neck: [[.5, 1], [1, -.2], 1.2], abs: [[.5, .5], [1, 0], .3], obliques: [[.1, .5], [1, .1], .6], 'lower-back': [[0, .5], [1, 0], .6]
 };
 // width lattice: band heights (fraction of body height), the tape site that drives each band, and the width at lean / muscular
+// The arm hangs from the shoulder, so every arm muscle shifts sideways by the shoulder-level width, not by the torso width beside it (a wide chest with thin arms used to leave the arm floating away from the shoulder).
+const ARM = new Set(['deltoids', 'biceps', 'triceps', 'forearm']);
 const KF = [.09, .16, .23, .34, .41, .47, .57, .69, .79, .92];
 const KSITE = ['neck', 'shoulders', 'chest', 'waist', 'waist|hips', 'hips', 'thigh', 'knee', 'calf', 'ankle'];
 const LAT = {
@@ -110,7 +112,7 @@ export function deform(o) {
       if (sc) { const ax = out > 0 ? x0 + (x1 - x0) * sc[0][0] : x1 - (x1 - x0) * sc[0][0]; A = [ax, y0 + (y1 - y0) * sc[0][1]]; const bl = Math.hypot(sc[1][0], sc[1][1]) || 1; bias = [sc[1][0] / bl * out, sc[1][1] / bl]; beta = sc[2]; }
       const f = (x, y) => {
         const rx = x - A[0], ry = y - A[1], r = Math.hypot(rx, ry) || 1, dot = Math.max(0, (rx * bias[0] + ry * bias[1]) / r), w = (1 + beta * dot) / (1 + beta * .5);
-        const s = 1 + (size - 1) * w, mx = A[0] + rx * s, my = A[1] + ry * (1 + (s - 1) * .6); return [B.cx + (mx - B.cx) * wAt(W[side], my), my];
+        const s = 1 + (size - 1) * w, mx = A[0] + rx * s, my = A[1] + ry * (1 + (s - 1) * .6); return [B.cx + (mx - B.cx) * (ARM.has(p.s) ? wAt(W[side], B.y0 + H * .16) : wAt(W[side], my)), my];
       };
       parts.push({ s: p.s, side, d: emit(sg, f) });
     }
