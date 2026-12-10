@@ -22,8 +22,9 @@ const GEN = {
 };
 const GEN_RULES = [[/\bcalf|\bcalves\b/i, 'Calves'], [/leg curl|hamstring|deadlift|\brdl\b|good morning/i, 'Hamstrings'], [/leg extension|leg press|squat|lunge|step.?up/i, 'Quads'],
   [/\bcurls?\b/i, 'Biceps'], [/tricep|pushdown|pressdown|skull|\bdips?\b|kickback|extension/i, 'Triceps'], [/glute|hip thrust|bridge/i, 'Glutes'],
-  [/crunch|plank|sit.?up|twist|ab wheel|rollout|leg raise|knee raise/i, 'Core'], [/bench|chest|\bflyes?\b|\bfly\b|push.?up|\bpecs?\b|\b(incline|decline|flat|floor)\b[\w\s-]*\bpress/i, 'Chest'],
-  [/\brows?\b|pulldown|pull.?up|chin.?up|\blats?\b|shrug|pullover/i, 'Back'], [/shoulder|lateral|\braises?\b|overhead press|upright|face pull|arnold|military/i, 'Shoulders']];
+  [/crunch|plank|sit.?up|twist|ab wheel|rollout|leg raise|knee raise/i, 'Core'], [/\breverse (fly|flye)|rear delt/i, 'Shoulders'], [/\brows?\b|pulldown|pull.?up|chin.?up|\blats?\b|shrug|pullover|bench pull/i, 'Back']
+  , [/bench|chest|\bflyes?\b|\bfly\b|push.?up|\bpecs?\b|\b(incline|decline|flat|floor)\b[\w\s-]*\bpress/i, 'Chest'],
+  [/shoulder|lateral|\braises?\b|overhead press|upright|face pull|arnold|military/i, 'Shoulders']];
 const LEGACY_FALLBACK = { Chest: 'Chest', Back: 'Back', Shoulders: 'Shoulders', Core: 'Core' };
 
 export function fallbackProfile(name) {

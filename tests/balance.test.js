@@ -67,6 +67,7 @@ ok(d.completion !== null && d.completion > 0, 'plan completion is computed');
   ok(g("I'm flat press") === 'Chest' && g('Flat Dumbbell Press') === 'Chest' && g('Incline Press') === 'Chest' && g('Decline press') === 'Chest', 'guess: flat / incline / decline press are Chest (not Back via "flat")');
   ok(g('Lat Pulldown') === 'Back' && g('Single Arm Row') === 'Back' && g('Overhead Press') === 'Shoulders' && g('Preacher Curl') === 'Biceps', 'guess: lats, rows, overhead press, curls still land');
   ok(g('Platform Throw') === undefined && g('Sandbag Carry') === undefined, 'guess: letters inside other words do not match (throw, platform)');
+  ok(g('Bench Pull') === 'Back' && g('Bench Row') === 'Back' && g('Chest Supported Row') === 'Back' && g('Bench Dip') === 'Triceps' && g('Reverse Fly') === 'Shoulders' && g('Cable Fly') === 'Chest' && g('Bench Press') === 'Chest', 'guess: bench pull / bench row / chest-supported row are Back; reverse fly is Shoulders; bench press and flyes stay Chest');
   const gs = B.groupShares(B.profileFor('x', {}, 'Barbell Bench Press - Medium Grip'));
   ok(gs.length === 3 && gs[0][0] === 'Chest' && Math.abs(gs.reduce((a, x) => a + x[1], 0) - 1) < 1e-6, 'groupShares: a library bench press is mostly Chest with Shoulders and Triceps, shares sum to 1'); }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);
