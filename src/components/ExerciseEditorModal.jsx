@@ -3,7 +3,7 @@ import { theme } from '../theme.js';
 import { Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
 import { exerciseKind } from '../log.js';
-import { MUSCLE_GROUPS, fallbackProfile, profileFor } from '../balance.js';
+import { MUSCLE_GROUPS, fallbackProfile, profileFor, groupShares } from '../balance.js';
 import { GuideSheet } from './log/GuideSheet.jsx';
 
 const KINDS = [['loaded', 'Weight × reps'], ['bodyweight', 'Bodyweight reps'], ['timed', 'Time'], ['carry', 'Distance']];
@@ -119,11 +119,11 @@ export function ExerciseEditorModal({
       fontFamily: theme.font,
       boxSizing: "border-box"
     }} />}</div>}</div>}{(() => {
-      const known = !mus && !!n.trim() && (() => { const pr = profileFor(e?.id, {}, n.trim()); return pr && !pr.approx; })();
-      const guess = !mus && !known && fallbackProfile(n.trim()), eff = mus || (guess ? { g: guess.g, also: [] } : { g: null, also: [] });
+      const builtIn = !mus && !!n.trim() && (() => { const pr = profileFor(e?.id, {}, n.trim()); return pr && !pr.approx ? groupShares(pr) : null; })(), known = !!(builtIn && builtIn.length);
+      const guess = !mus && !known && fallbackProfile(n.trim()), eff = mus || (known ? { g: builtIn[0][0], also: builtIn.slice(1).filter(x => x[1] >= .12).map(x => x[0]) } : guess ? { g: guess.g, also: [] } : { g: null, also: [] });
       const chip = on => ({ padding: '7px 12px', borderRadius: 16, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }), setG = g => setMus({ g, also: (eff.also || []).filter(x => x !== g) }), toggleAlso = g => setMus({ g: eff.g, also: eff.also.includes(g) ? eff.also.filter(x => x !== g) : [...eff.also, g] });
       return <div data-testid="muscle-pick" style={{ margin: '4px 0 14px' }}><Label>{"Muscles worked"}</Label>
-        {known ? <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5 }}>{"This exercise already has detailed muscle data built in. Pick a muscle below only if you want to override it."}</div> : null}
+        {known ? <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5 }}>{"This exercise already has detailed muscle data built in. The chips below summarize it; change them only if you want to override it with your own choice."}</div> : null}
         <div style={{ fontSize: 11, color: theme.muted, margin: '2px 0 8px' }}>{mus ? 'Main muscle' : guess ? 'Main muscle · guessed from the name, tap to change' : known ? 'Main muscle' : 'Main muscle · pick one so it counts in your balance map'}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{MUSCLE_GROUPS.map(g => <button key={g} type="button" aria-label={'Main muscle ' + g} aria-pressed={eff.g === g} onClick={() => setG(g)} style={chip(eff.g === g)}>{g}</button>)}</div>
         {eff.g ? <><div style={{ fontSize: 11, color: theme.muted, margin: '12px 0 8px' }}>{'Also works (optional)'}</div>

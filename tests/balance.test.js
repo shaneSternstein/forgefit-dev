@@ -62,4 +62,11 @@ ok(d.completion !== null && d.completion > 0, 'plan completion is computed');
   ok(B.profileFor('c1', {}, 'Sandbag Carry', { id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Back', also: ['Core'] } }).chosen, 'profileFor uses the muscles the person chose');
   ok(B.profileFor('c1', { c1: { id: 'c1', muscles: { g: 'Core' } } }, 'Sandbag Carry').g === 'Core', 'profileFor finds chosen muscles through the exercise index');
   ok(B.primaryGroup({ id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Quads' } }) === 'Quads' && B.primaryGroup({ id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Glutes' } }) === 'Glutes', 'primaryGroup follows a changed choice (cache keyed on it)'); }
+// name guessing uses whole words
+{ const g = n => (B.fallbackProfile(n) || {}).g;
+  ok(g("I'm flat press") === 'Chest' && g('Flat Dumbbell Press') === 'Chest' && g('Incline Press') === 'Chest' && g('Decline press') === 'Chest', 'guess: flat / incline / decline press are Chest (not Back via "flat")');
+  ok(g('Lat Pulldown') === 'Back' && g('Single Arm Row') === 'Back' && g('Overhead Press') === 'Shoulders' && g('Preacher Curl') === 'Biceps', 'guess: lats, rows, overhead press, curls still land');
+  ok(g('Platform Throw') === undefined && g('Sandbag Carry') === undefined, 'guess: letters inside other words do not match (throw, platform)');
+  const gs = B.groupShares(B.profileFor('x', {}, 'Barbell Bench Press - Medium Grip'));
+  ok(gs.length === 3 && gs[0][0] === 'Chest' && Math.abs(gs.reduce((a, x) => a + x[1], 0) - 1) < 1e-6, 'groupShares: a library bench press is mostly Chest with Shoulders and Triceps, shares sum to 1'); }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

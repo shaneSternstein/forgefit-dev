@@ -20,10 +20,10 @@ const GEN = {
   Quads: { 'Rectus femoris': .3, Vasti: .6, Adductors: .1 }, Hamstrings: { Hamstrings: 1 }, Glutes: { 'Glute max': .85, 'Glute med': .15 },
   Calves: { Gastrocnemius: .6, Soleus: .4 }
 };
-const GEN_RULES = [[/calf|calves/i, 'Calves'], [/leg curl|hamstring|deadlift|rdl|good morning/i, 'Hamstrings'], [/leg extension|leg press|squat|lunge|step.?up/i, 'Quads'],
-  [/curl/i, 'Biceps'], [/tricep|pushdown|pressdown|skull|dip|kickback|extension/i, 'Triceps'], [/glute|hip thrust|bridge/i, 'Glutes'],
-  [/crunch|plank|sit.?up|twist|ab wheel|rollout|leg raise|knee raise/i, 'Core'], [/bench|chest|fly|flye|push.?up|pec/i, 'Chest'],
-  [/row|pulldown|pull.?up|chin.?up|lat |shrug|pullover/i, 'Back'], [/shoulder|lateral|raise|overhead press|upright|face pull|arnold|military/i, 'Shoulders']];
+const GEN_RULES = [[/\bcalf|\bcalves\b/i, 'Calves'], [/leg curl|hamstring|deadlift|\brdl\b|good morning/i, 'Hamstrings'], [/leg extension|leg press|squat|lunge|step.?up/i, 'Quads'],
+  [/\bcurls?\b/i, 'Biceps'], [/tricep|pushdown|pressdown|skull|\bdips?\b|kickback|extension/i, 'Triceps'], [/glute|hip thrust|bridge/i, 'Glutes'],
+  [/crunch|plank|sit.?up|twist|ab wheel|rollout|leg raise|knee raise/i, 'Core'], [/bench|chest|\bflyes?\b|\bfly\b|push.?up|\bpecs?\b|\b(incline|decline|flat|floor)\b[\w\s-]*\bpress/i, 'Chest'],
+  [/\brows?\b|pulldown|pull.?up|chin.?up|\blats?\b|shrug|pullover/i, 'Back'], [/shoulder|lateral|\braises?\b|overhead press|upright|face pull|arnold|military/i, 'Shoulders']];
 const LEGACY_FALLBACK = { Chest: 'Chest', Back: 'Back', Shoulders: 'Shoulders', Core: 'Core' };
 
 export function fallbackProfile(name) {
@@ -56,6 +56,12 @@ export function primaryGroup(x) {
 // Muscles chosen by the person for an exercise: { g: main group, also: [groups] }. The main group takes 70% of the work (all of it with no
 // "also"), split inside the group by the generic split; the "also" groups share the other 30%. Always marked approximate.
 export const MUSCLE_GROUPS = Object.keys(GEN);
+// How a profile spreads over the ten balance groups, biggest first: [[group, share], ...] (shares sum to ~1).
+export function groupShares(pr) {
+  if (!pr || !pr.w) return [];
+  const tot = Object.values(pr.w).reduce((a, v) => a + v, 0) || 1;
+  return MUSCLE_TIERS.map(([g, cols]) => [g, cols.reduce((a, c) => a + (pr.w[c] || 0), 0) / tot]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+}
 export function chosenProfile(m, name) {
   if (!m || !GEN[m.g]) return null;
   const also = (m.also || []).filter(g => GEN[g] && g !== m.g), w = {}, add = (g, k) => Object.entries(GEN[g]).forEach(([c, v]) => { w[c] = (w[c] || 0) + v * k; });
