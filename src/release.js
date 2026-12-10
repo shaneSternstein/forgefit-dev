@@ -2,6 +2,13 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.9', date: '2026-12-10', title: 'Muscles and bodyweight progress', items: [
+    { h: 'Pick the muscles for your own exercises', t: 'When you add or edit an exercise, choose the main muscle and anything it also works. Your choice feeds the muscle balance map. A short note on the form explains how.' },
+    { h: 'Better muscle guesses', t: 'If you pick nothing, the app still guesses from the name. Bench rows and flat presses now land on the right muscle, and library exercises show their built-in muscles.' },
+    { h: 'Progress for bodyweight exercises', t: 'Dips, push-ups and other bodyweight or to-failure exercises now suggest a target: add a rep when you hit the bottom of the range, then add weight or a harder variation once you hit the top.' },
+    { h: 'Quieter warm-ups', t: 'The short pause between left and right in warm-ups and cool-downs no longer beeps. The countdown still beeps at the end of each hold.' },
+    { h: 'Credits', t: 'Settings now credits the sources of the exercise library and body drawings.' }
+  ] },
   { version: '19.8', date: '2026-12-09', title: 'Better timers and warm-ups', items: [
     { h: 'Holds keep running', t: 'A plank timer now keeps counting if you switch tabs or close the app. You can also type a time in the seconds box, or fix one after the hold.' },
     { h: 'Progress for timed exercises', t: 'Planks and other holds now suggest a target: add 5 seconds when every set hits the bottom of the range, and make it harder once you hit the top.' },
