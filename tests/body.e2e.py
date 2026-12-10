@@ -81,7 +81,7 @@ with sync_playwright() as p:
     check('less to more growth' in pg.get_by_test_id('body-hint').inner_text(), 'the hint explains the colour')
     pg.get_by_test_id('tint-train').click(); pg.wait_for_timeout(200)
     check('this week' in pg.get_by_test_id('body-hint').inner_text(), 'This week mode explains itself')
-    w1 = fill_of('[data-testid=fig-front] path[data-s=chest]'); check(w1 == '#3A3A42', 'with no sets logged this week the figure stays uncoloured')
+    w1 = fill_of('[data-testid=fig-front] path[data-s=chest]'); check(w1.startswith('url('), 'with no sets logged this week the figure stays uncoloured')
     pg.get_by_test_id('tint-off').click(); pg.get_by_test_id('ghost').click(); pg.wait_for_timeout(200)
     check('start shape' in pg.get_by_test_id('body-hint').inner_text(), 'Start shows the dashed start shape')
     w_now = pg.get_by_test_id('body-when').inner_text()

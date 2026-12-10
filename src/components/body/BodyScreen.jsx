@@ -12,7 +12,7 @@ import { SPLIT_NOTE } from '../../body/text.js';
 import { BodyChanges } from './BodyChanges.jsx';
 
 const dshort = k => formatShortDate(parseDateKey(k));
-const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.text : 'transparent', color: on ? theme.black : theme.muted });
+const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.muted });
 
 // The Body page: front and back figure, timeline, colour mode, start shape. Everything fits on one phone screen. Tap a muscle for its numbers.
 export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
@@ -35,7 +35,9 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
       <div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginBottom: 14 }}>{'Your figure is drawn from tape measurements, so it follows your real shape. Two minutes with a tape. Skip any place you do not want to measure.'}</div>
       <PrimaryButton onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton></div>
       : <>
-        <div data-testid="body-figures" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 'clamp(250px, 46vh, 420px)', background: theme.steel, borderRadius: 14, padding: '26px 4px 6px', position: 'relative', flexShrink: 0 }}>
+        <div data-testid="body-figures" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 'clamp(250px, 46vh, 420px)', background: 'radial-gradient(ellipse 80% 60% at 50% 30%, #1b1b1e, #0f0f11)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.05)', overflow: 'hidden', borderRadius: 14, padding: '26px 4px 6px', position: 'relative', flexShrink: 0 }}>
+          <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 38px)', WebkitMaskImage: 'linear-gradient(#000, transparent 85%)', maskImage: 'linear-gradient(#000, transparent 85%)' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', left: '18%', right: '18%', bottom: 8, height: 16, borderRadius: '50%', pointerEvents: 'none', background: 'linear-gradient(90deg, rgba(214,31,53,.5), rgba(240,64,47,.55) 28%, rgba(255,138,48,.62) 50%, rgba(240,64,47,.55) 72%, rgba(214,31,53,.5))', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)', maskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)' }} />
           {['front', 'back'].map(v => <div key={v} style={{ position: 'relative', minHeight: 0 }}><span style={{ position: 'absolute', top: -20, left: 8, fontSize: 11, fontWeight: 600, color: theme.sub, zIndex: 1 }}>{v === 'front' ? 'Front' : 'Back'}</span>
             <Figure sex={M.sex} view={v} lv={lv} lv0={ghostOn ? lv0 : null} heat={heat} picked={picked} onPick={(s, side) => setPicked({ s, side })} /></div>)}
         </div>

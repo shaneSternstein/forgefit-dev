@@ -122,4 +122,14 @@ ok(!G.splitFromSets({ biceps: 1, triceps: 1 }).arm && Object.keys(G.splitFromSet
 ok(!G.splitFromSets({ neck: 50 }).neck && !G.splitFromSets({ gluteal: 50 }).gluteal, 'single-muscle sites need no split');
 const wh = G.weekHeat({ chest: 20, biceps: 5, triceps: 0 });
 ok(wh.chest === 1 && wh.biceps === .5 && wh.triceps === 0, 'this week colour runs 0 to 1 (10 weighted sets is full)');
+
+// head outline: a real head shape, inside the old egg box, women's narrower
+const hm = G.headPath({ sex: 'm', view: 'front' }), hf = G.headPath({ sex: 'f', view: 'front' }), hb = G.headPath({ sex: 'm', view: 'back' }), hbox = G.headFor({ sex: 'm', view: 'front' });
+const nums = d => (d.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+ok(/^M/.test(hm.d) && /Z$/.test(hm.d) && nums(hm.d).every(finite) && nums(hb.d).every(finite) && hm.d !== hb.d, 'head outline is a closed finite path, different front and back');
+ok(hm.ears.length === 2 && hm.ears.every(e => finite(e.cx) && e.rx > 0 && e.ry > 0) && hm.ears[0].cx < hbox.cx && hm.ears[1].cx > hbox.cx, 'two small ears either side of the head');
+const xs = d => { const n = nums(d).filter((_, i) => i % 2 === 0); return Math.max(...n) - Math.min(...n); };
+ok(xs(hf.d) < xs(hm.d), "the women's head is narrower");
+ok(G.heatCol(0) === '#3A3A42' && G.heatCol(1) === 'rgb(255,122,42)' && /^rgb\(/.test(G.heatCol(.5)), 'colour ramp runs graphite to brand orange');
+
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed'); process.exit(fails ? 1 : 0);

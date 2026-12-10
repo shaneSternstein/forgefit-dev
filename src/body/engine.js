@@ -124,11 +124,26 @@ export function headFor(o) {
   const rx = H * (sex === 'f' ? .036 : .04), ry = H * (sex === 'f' ? .05 : .054), cy = F.y0 + ry + H * .004 + (Bb.y1 - F.y1);
   return { cx: Bb.cx, cy, rx, ry };
 }
-export const HEAT_RAMP = [[0, [70, 38, 46]], [.35, [156, 20, 38]], [.7, [224, 35, 50]], [1, [255, 138, 31]]];
+// Head outline (not an egg): cranium, a jaw that tapers to a chin (front) or a rounded back of head with a nape (back), plus small ears.
+// Drawn from the same box headFor gives (cx, cy, rx, ry), so nothing else on the figure moves.
+export function headPath(o) {
+  const h = headFor(o), f = o.sex === 'f', P = (x, y) => (h.cx + x * h.rx).toFixed(1) + ' ' + (h.cy + y * h.ry).toFixed(1);
+  const S = L => L.map(s => s[0] === 'Z' ? 'Z' : s[0] + s.slice(1).map(q => P(q[0], q[1])).join(' ')).join('');
+  let d;
+  if (o.view === 'front') {
+    const jx = f ? .78 : .86, cw = f ? .26 : .34, ty = -.2;
+    d = S([['M', [0, -1]], ['C', [.58, -1], [1, -.72], [1, ty]], ['C', [1, .18], [jx + .08, .36], [jx, .5]], ['C', [jx - .08, .72], [cw + .22, .97], [cw, .99]], ['Q', [cw / 2, 1], [0, 1]], ['Q', [-cw / 2, 1], [-cw, .99]], ['C', [-cw - .22, .97], [-jx + .08, .72], [-jx, .5]], ['C', [-jx - .08, .36], [-1, .18], [-1, ty]], ['C', [-1, -.72], [-.58, -1], [0, -1]], ['Z']]);
+  } else {
+    d = S([['M', [0, -1]], ['C', [.6, -1], [1, -.72], [1, -.2]], ['C', [1, .2], [.94, .46], [.8, .66]], ['C', [.68, .82], [.5, .97], [.3, 1]], ['Q', [.15, 1.01], [0, 1.01]], ['Q', [-.15, 1.01], [-.3, 1]], ['C', [-.5, .97], [-.68, .82], [-.8, .66]], ['C', [-.94, .46], [-1, .2], [-1, -.2]], ['C', [-1, -.72], [-.6, -1], [0, -1]], ['Z']]);
+  }
+  const ear = x => ({ cx: +(h.cx + x * h.rx).toFixed(1), cy: +(h.cy + .02 * h.ry).toFixed(1), rx: +(h.rx * .1).toFixed(1), ry: +(h.ry * .2).toFixed(1) });
+  return { d, ears: [ear(-1), ear(1)] };
+}
+export const HEAT_RAMP = [[0, [74, 42, 51]], [.3, [176, 28, 48]], [.65, [240, 64, 47]], [1, [255, 122, 42]]];
 export function heatCol(h) {
   if (h == null || !fin(h) || h <= 0.02) return '#3A3A42';
   for (let i = 1; i < HEAT_RAMP.length; i++) if (h <= HEAT_RAMP[i][0]) { const k = (h - HEAT_RAMP[i - 1][0]) / (HEAT_RAMP[i][0] - HEAT_RAMP[i - 1][0]), a = HEAT_RAMP[i - 1][1], b = HEAT_RAMP[i][1]; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(',')})`; }
-  return '#FF8A1F';
+  return '#FF7A2A';
 }
 export const NEUTRAL = new Set(['head', 'hair', 'knees', 'ankles', 'feet', 'neck']);
 // "Growth" colour: how far each muscle's level moved since the start, 0..1 (22 points of level = full colour). Outline-only regions are never coloured.
