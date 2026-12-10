@@ -182,6 +182,17 @@ with sync_playwright() as p:
     pg.get_by_label('Chest', exact=False).first.click(force=True); pg.wait_for_timeout(300)
     check(pg.get_by_test_id('muscle-how').count() == 1, 'the muscle sheet offers How to measure')
     pg.get_by_test_id('muscle-how').click(); pg.wait_for_timeout(300); check(pg.get_by_test_id('how-sheet').count() == 1, 'it opens the same card')
+
+    # lats and upper back have no tape of their own: the sheet says where the estimate comes from
+    load(pg, base, {'body': body_on}, entries); progress(pg); btab(pg)
+    pg.get_by_test_id('tint-off').click() if pg.get_by_test_id('tint-off').count() else None
+    pg.get_by_label('Upper back and lats', exact=False).first.click(force=True); pg.wait_for_timeout(300)
+    src = pg.get_by_test_id('muscle-source'); st = pg.get_by_test_id('muscle-sheet').inner_text()
+    check(src.count() == 1 and 'chest' in src.inner_text().lower() and 'shoulders' in src.inner_text().lower() and 'no tape' in src.inner_text().lower(), 'lats say they are estimated from the chest and shoulders tape')
+    check(pg.get_by_test_id('muscle-how').count() == 0 and 'since' in st.lower(), 'lats show each tape change and no single how-to link')
+    load(pg, base, {'body': body_on}, {d(5): {'neck': 15}}); progress(pg); btab(pg)
+    pg.get_by_label('Upper back and lats', exact=False).first.click(force=True); pg.wait_for_timeout(300)
+    check(pg.get_by_test_id('muscle-unmeasured').count() == 1 and 'shoulders or chest' in pg.get_by_test_id('muscle-unmeasured').inner_text().lower(), 'with neither tape, lats say which to add')
     check(not errs, 'no page errors ' + str(errs))
     b.close()
 print('all passed' if not fails else 'FAILS %d' % fails)

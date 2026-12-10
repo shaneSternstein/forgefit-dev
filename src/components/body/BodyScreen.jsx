@@ -71,14 +71,22 @@ function MuscleSheet({ picked, M, lv, states, sys, onClose, onMeasure }) {
   const d = v == null ? null : pick(v) - pick(s0[s]), L = lv.mus[mu], Lv = Array.isArray(L) ? L[side] : L;
   const tr = s && SHARE[s] && SHARE[s][mu] != null ? (M.split && M.split[s] && M.split[s][mu] != null ? M.split[s][mu] : SHARE[s][mu]) : null;
   const since = dshort(states[0].date);
+  const feeders = Object.keys(SHARE).filter(k => SHARE[k][mu] != null), multi = feeders.length > 1, have = feeders.filter(k => cur[k] != null);
+  const fNames = a => a.map(k => SITE_NAME[k]).join(' and ').replace(/(.*) and (.*)/, (m, x, y) => x + ' and ' + y);
   let body;
-  if (!s || v == null) body = <div data-testid="muscle-unmeasured" style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5 }}>{'Not measured yet. Add ' + (SITE_NAME[s] || 'this place') + ' on the Measure sheet to size this muscle.'}<div style={{ marginTop: 12 }}><PrimaryButton onClick={onMeasure}>{'Measure'}</PrimaryButton></div></div>;
+  if (multi) {
+    body = !have.length
+      ? <div data-testid="muscle-unmeasured" style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5 }}>{'Not measured yet. This muscle is estimated from your ' + fNames(feeders).replace(' and ', ' or ') + ' tape, so add one of those on the Measure sheet.'}<div style={{ marginTop: 12 }}><PrimaryButton onClick={onMeasure}>{'Measure'}</PrimaryButton></div></div>
+      : <div><div data-testid="muscle-level" style={{ ...dispTitle, fontSize: 24, color: theme.text }}>{WORDS[levelIndex(Lv)]}</div><div style={{ fontSize: 11, color: theme.sub }}>{'level now'}</div>
+        <div data-testid="muscle-source" style={{ fontSize: 12.5, color: theme.sub, marginTop: 12, lineHeight: 1.5 }}>{'Estimated from your ' + fNames(have) + ' tape and how you train it. There is no tape for this muscle itself.'}</div>
+        <div style={{ fontSize: 12, color: theme.sub, marginTop: 8, lineHeight: 1.5 }}>{have.map(k => { const dd = s0[k] == null ? null : pick(cur[k]) - pick(s0[k]); return SITE_NAME[k] + ' ' + (dd == null ? '' : fmtDelta(dd, sys)); }).join(' \u00B7 ') + ' since ' + since}</div></div>;
+  } else if (!s || v == null) body = <div data-testid="muscle-unmeasured" style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5 }}>{'Not measured yet. Add ' + (SITE_NAME[s] || 'this place') + ' on the Measure sheet to size this muscle.'}<div style={{ marginTop: 12 }}><PrimaryButton onClick={onMeasure}>{'Measure'}</PrimaryButton></div></div>;
   else if (OUTLINE_ONLY.has(mu)) body = <div><div style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{fmtDelta(d, sys)}</div><div style={{ fontSize: 12, color: theme.sub, marginTop: 4, lineHeight: 1.5 }}>{SITE_NAME[s] + ' since ' + since + '. Changes the outline only, and is not counted as muscle growth.'}</div></div>;
   else body = <div><div style={{ display: 'flex', gap: 22, alignItems: 'flex-end' }}>
     <div><div data-testid="muscle-delta" style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{fmtDelta(d, sys)}</div><div style={{ fontSize: 11, color: theme.sub }}>{SITE_NAME[s] + ' tape since ' + since}</div></div>
     <div><div data-testid="muscle-level" style={{ ...dispTitle, fontSize: 18, color: theme.text }}>{WORDS[levelIndex(Lv)]}</div><div style={{ fontSize: 11, color: theme.sub }}>{'level now'}</div></div></div>
     {tr != null && <div style={{ fontSize: 12, color: theme.sub, marginTop: 12, lineHeight: 1.5 }}>{'About ' + Math.round(tr * 100) + '% of the ' + SITE_NAME[s].toLowerCase() + ' change is credited to this muscle (' + (M.split && M.split[s] ? 'from your training' : 'standard split') + '). ' + SPLIT_NOTE(SITE_NAME[s].toLowerCase())}</div>}</div>;
   return <Sheet title={NAMES[mu] + sideTxt} onClose={onClose} showClose z={320}><div data-testid="muscle-sheet">{body}
-    {s && <button type="button" data-testid="muscle-how" onClick={() => setHow(true)} style={{ marginTop: 14, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: theme.text, textDecoration: 'underline' }}>{'How to measure ' + SITE_NAME[s].toLowerCase()}</button>}
-    {how && s && <HowSheet site={s} sex={M.sex} onClose={() => setHow(false)} />}</div></Sheet>;
+    {s && !multi && <button type="button" data-testid="muscle-how" onClick={() => setHow(true)} style={{ marginTop: 14, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: theme.text, textDecoration: 'underline' }}>{'How to measure ' + SITE_NAME[s].toLowerCase()}</button>}
+    {how && s && !multi && <HowSheet site={s} sex={M.sex} onClose={() => setHow(false)} />}</div></Sheet>;
 }
