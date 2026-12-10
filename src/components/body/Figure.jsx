@@ -4,7 +4,7 @@ import { deform, headPath, heatCol, NEUTRAL, OUTLINE_ONLY, NAMES, TAPPABLE } fro
 const SIDED = new Set(['biceps', 'triceps', 'forearm', 'quadriceps', 'hamstring', 'adductors', 'calves', 'tibialis', 'deltoids', 'upper-back', 'trapezius', 'gluteal', 'obliques']);
 // One figure (front or back). lv = levels now, lv0 = levels at the start (draws the dashed start shape when given), heat = {muscle: 0..1 | [left, right]} or null.
 // Every muscle is a tappable shape (also reachable with the keyboard) that calls onPick(muscle, side).
-export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini = false, tape, crop }) {
+export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini = false, tape, crop, spot = false }) {
   const r = React.useMemo(() => deform({ sex, view, lv }), [sex, view, lv]);
   const g = React.useMemo(() => lv0 ? deform({ sex, view, lv: lv0 }) : null, [sex, view, lv0]);
   const head = React.useMemo(() => headPath({ sex, view }), [sex, view]), uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -12,12 +12,14 @@ export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini =
   const pick = (p, e) => { if (!onPick || !TAPPABLE.includes(p.s)) return; e.stopPropagation(); onPick(p.s, p.side); };
   return <svg data-testid={'fig-' + view} viewBox={crop ? crop.join(' ') : r.vb} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label || (view + ' view of your body')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
     <defs>
+      <radialGradient id={'sp' + uid}><stop offset="0" stopColor="#FF8A30" stopOpacity=".85" /><stop offset=".4" stopColor="#F0402F" stopOpacity=".62" /><stop offset=".75" stopColor="#D61F35" stopOpacity=".16" /><stop offset="1" stopColor="#D61F35" stopOpacity="0" /></radialGradient>
       <linearGradient id={'ng' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34343b" /><stop offset="1" stopColor="#1d1d22" /></linearGradient>
       <linearGradient id={'mg' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#40404a" /><stop offset="1" stopColor="#232329" /></linearGradient>
       <linearGradient id={'sh' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".16" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".22" /></linearGradient>
       <linearGradient id={'rim' + uid} gradientUnits="userSpaceOnUse" x1="40" y1="105" x2="688" y2="1100"><stop offset="0" stopColor="#FFD2A8" stopOpacity=".75" /><stop offset=".5" stopColor="#FFD2A8" stopOpacity=".12" /><stop offset="1" stopColor="#FF7A2A" stopOpacity=".25" /></linearGradient>
       <filter id={'gl' + uid} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="7" /><feFlood floodColor="#FF5A2A" floodOpacity=".9" /><feComposite operator="in" in2="SourceAlpha" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     </defs>
+    {spot && !crop && (() => { const v = r.vb.split(' ').map(Number), cx = v[0] + v[2] / 2, cy = v[1] + v[3] - 28; return <ellipse aria-hidden="true" pointerEvents="none" data-testid="floor-spot" cx={cx} cy={cy} rx={v[2] * .44} ry={52} fill={'url(#sp' + uid + ')'} />; })()}
     <g aria-hidden="true" pointerEvents="none">
       <g fill={'url(#ng' + uid + ')'} stroke={'url(#rim' + uid + ')'} strokeWidth="2">{head.ears.map((e, i) => <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} />)}</g>
       <path d={head.d} fill={'url(#ng' + uid + ')'} stroke={'url(#rim' + uid + ')'} strokeWidth="2" /><path d={head.d} fill={'url(#sh' + uid + ')'} />
