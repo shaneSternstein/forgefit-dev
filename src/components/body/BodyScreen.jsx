@@ -15,7 +15,7 @@ import { HowSheet } from './HowSheet.jsx';
 const dshort = k => formatShortDate(parseDateKey(k));
 const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.muted });
 
-// The Body page: front and back figure, timeline, colour mode, start shape. Everything fits on one phone screen. Tap a muscle for its numbers.
+// The Body page: front and back figure, timeline, color mode, start shape. Everything fits on one phone screen. Tap a muscle for its numbers.
 export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
   const entries = useEntries(), M = useBodyModel(settings, entries, ctx), n = M.states.length, sys = sysOf(settings);
   const [t, setT] = React.useState(Math.max(0, n - 1)), [tint, setTint] = React.useState('off'), [ghost, setGhost] = React.useState(false), [picked, setPicked] = React.useState(null), [measure, setMeasure] = React.useState(null), [list, setList] = React.useState(false);
@@ -28,7 +28,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
   const heat = React.useMemo(() => tint === 'grow' ? growthHeat(lv, lv0) : tint === 'train' && M.train ? M.train.week : null, [tint, lv, lv0, M.train]);
   const keys = dateKeys(entries), i = Math.round(t), whenTxt = n === 0 ? '' : Math.abs(t - i) < .04 || n === 1 ? dshort(keys[Math.max(0, Math.min(n - 1, i))]) : dshort(keys[Math.floor(t)]) + ' to ' + dshort(keys[Math.min(n - 1, Math.floor(t) + 1)]);
   const ghostOn = ghost && n > 1 && t > .01;
-  const hint = (tint === 'grow' ? 'Colour: less to more growth since the start. ' : tint === 'train' ? 'Colour: fewer to more sets this week. ' : '') + (ghostOn ? 'Dashed line: your start shape. ' : '') + 'Tap a muscle for its numbers.';
+  const hint = (tint === 'grow' ? 'Color: less to more growth since the start. ' : tint === 'train' ? 'Color: fewer to more sets this week. ' : '') + (ghostOn ? 'Dashed line: your start shape. ' : '') + 'Tap a muscle for its numbers.';
   const done = saved => { setMeasure(null); if (saved) setPicked(null); };
   return <div aria-label="Body" data-testid="body-screen" style={{ fontFamily: theme.font, paddingBottom: 8 }}>
     {n === 0 ? <div data-testid="body-empty" style={{ background: theme.steel, borderRadius: 12, padding: '24px 18px', textAlign: 'center', margin: '8px 0 14px' }}>
@@ -38,8 +38,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
       : <>
         <div data-testid="body-figures" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 'clamp(250px, 46vh, 420px)', background: 'radial-gradient(ellipse 80% 60% at 50% 30%, #1b1b1e, #0f0f11)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.05)', overflow: 'hidden', borderRadius: 14, padding: '26px 4px 6px', position: 'relative', flexShrink: 0 }}>
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 38px)', WebkitMaskImage: 'linear-gradient(#000, transparent 85%)', maskImage: 'linear-gradient(#000, transparent 85%)' }} />
-          <div aria-hidden="true" style={{ position: 'absolute', left: '18%', right: '18%', bottom: 8, height: 16, borderRadius: '50%', pointerEvents: 'none', background: 'linear-gradient(90deg, rgba(214,31,53,.5), rgba(240,64,47,.55) 28%, rgba(255,138,48,.62) 50%, rgba(240,64,47,.55) 72%, rgba(214,31,53,.5))', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)', maskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)' }} />
-          {['front', 'back'].map(v => <div key={v} style={{ position: 'relative', minHeight: 0 }}><span style={{ position: 'absolute', top: -20, left: 8, fontSize: 11, fontWeight: 600, color: theme.sub, zIndex: 1 }}>{v === 'front' ? 'Front' : 'Back'}</span>
+          {['front', 'back'].map(v => <div key={v} style={{ position: 'relative', minHeight: 0 }}><div aria-hidden="true" style={{ position: 'absolute', left: '10%', right: '10%', bottom: 8, height: 16, borderRadius: '50%', pointerEvents: 'none', background: 'linear-gradient(90deg, rgba(214,31,53,.5), rgba(240,64,47,.55) 28%, rgba(255,138,48,.62) 50%, rgba(240,64,47,.55) 72%, rgba(214,31,53,.5))', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)', maskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 72%)' }} /><span style={{ position: 'absolute', top: -20, left: 8, fontSize: 11, fontWeight: 600, color: theme.sub, zIndex: 1 }}>{v === 'front' ? 'Front' : 'Back'}</span>
             <Figure sex={M.sex} view={v} lv={lv} lv0={ghostOn ? lv0 : null} heat={heat} picked={picked} onPick={(s, side) => setPicked({ s, side })} /></div>)}
         </div>
         <div data-testid="body-hint" style={{ fontSize: 11.5, color: theme.sub, textAlign: 'center', margin: '8px 0 6px', lineHeight: 1.4 }}>{hint}</div>
@@ -47,7 +46,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
         {n > 1 ? <input aria-label="Timeline" data-testid="body-time" type="range" min={0} max={n - 1} step={0.01} value={t} onChange={e => slide(+e.target.value)} style={{ width: '100%', accentColor: theme.accent, margin: '0 0 6px' }} />
           : <div style={{ fontSize: 11.5, color: theme.muted, margin: '2px 0 8px' }}>{'One set of measurements so far. Add another to see change over time.'}</div>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
-          <div role="group" aria-label="Colour" style={{ flex: 1, display: 'flex', gap: 2, background: theme.steel, borderRadius: 8, padding: 3 }}>
+          <div role="group" aria-label="Color" style={{ flex: 1, display: 'flex', gap: 2, background: theme.steel, borderRadius: 8, padding: 3 }}>
             {[['off', 'Shape'], ['grow', 'Growth'], ['train', 'This week']].map(([k, l]) => <button key={k} data-testid={'tint-' + k} aria-pressed={tint === k} onClick={() => setTint(k)} style={mode(tint === k)}>{l}</button>)}</div>
           <button data-testid="ghost" aria-pressed={ghost} aria-label="Show start shape" disabled={n < 2} onClick={() => setGhost(!ghost)} style={{ width: 52, height: 40, borderRadius: 10, border: '1.5px dashed #FFD2A8', background: ghost ? '#3A2A20' : theme.steel, color: '#FFD2A8', fontSize: 11, fontWeight: 700, cursor: n < 2 ? 'default' : 'pointer', opacity: n < 2 ? .4 : 1, fontFamily: 'inherit' }}>{'Start'}</button></div>
         <PrimaryButton onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton>

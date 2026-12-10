@@ -48,5 +48,12 @@ ok(M.hasDir(ac) && M.hasDir(el) && !M.hasDir(M.stretchById('Windmills')), 'circl
 const ds = M.stepsOf([ac], 'w', cfg);
 ok(ds.length === 2 && ds[0].side === 'Forward' && ds[1].side === 'Backward' && ds[0].secs === 15 && ds[0].dir, 'circles: 15 s forward then 15 s backward from a 30 s move');
 ok(M.stepsOf([ac], 'w', { ...cfg, dynSecs: 20 })[0].secs === 10 && M.doseText(ac, 'w', cfg) === '15 s each way', 'dose text and the 10 s floor');
+{ const byName = n => M.candidates('w', cfg).find(x => x.n === n);
+  const kc = M.stepsOf([byName('Knee Circles')], 'w', cfg), lr = M.stepsOf([byName('Front Leg Raises')], 'w', cfg), ar = M.stepsOf([byName('Arm Circles')], 'w', cfg);
+  ok(kc.length === 4 && kc.map(s => s.side).join() === 'Left · forward,Left · backward,Right · forward,Right · backward' && kc.every(s => s.dir && s.secs === 15), 'one-leg circles: left forward/backward, then right forward/backward');
+  ok(lr.length === 2 && lr[0].side === 'Left' && lr[1].side === 'Right' && lr[0].secs === 30, 'one-leg raises: left then right');
+  ok(ar.length === 2 && ar[0].side === 'Forward', 'arm circles stay forward/backward only');
+  ok(M.doseText(byName('Knee Circles'), 'w', cfg) === '15 s each way, each side' && M.doseText(byName('Side Leg Raises'), 'w', cfg) === '30 s each side', 'dose text for one-leg moves');
+  ok(['Ankle Circles', 'Knee Circles', 'Front Leg Raises', 'Rear Leg Raises', 'Side Leg Raises', 'Crossover Reverse Lunge', 'Split Squats'].every(n => byName(n) && M.isOneSided(byName(n))), 'the one-leg warm-ups are all flagged'); }
 const lib = require(out); 
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

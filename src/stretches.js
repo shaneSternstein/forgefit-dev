@@ -12,7 +12,10 @@ export const stretchById = id => BY_ID[id] || null;
 const PRI = ['Arm Circles', 'Dynamic Chest Stretch', 'Elbow Circles', 'Shoulder Circles', 'Dynamic Back Stretch', 'Torso Rotation', 'Windmills', "World's Greatest Stretch", 'Inchworm', 'Groiners', 'Sit Squats', 'Standing Hip Circles', 'Front Leg Raises', 'Side Leg Raises', 'Ankle Circles', 'Wrist Circles',
   'Elbows Back', 'Triceps Stretch', 'Tricep Side Stretch', 'Shoulder Stretch', 'Upward Stretch', 'Standing Biceps Stretch', "Child's Pose", 'Cat Stretch', 'Middle Back Stretch', 'Upper Back Stretch', 'Hug Knees To Chest', 'Quad Stretch', 'Hamstring Stretch', 'Seated Floor Hamstring Stretch', 'Standing Gastrocnemius Calf Stretch', 'Knee Across The Body', 'Kneeling Hip Flexor'];
 // Circles go one way, then the other (arm, shoulder, elbow, wrist, ankle, knee, hip).
-export const hasDir = s => s.k === 'd' && /circles$/i.test(s.n) && !s.side;
+// One-leg warm-ups are done on each side (the generated library has no side flag for dynamic moves, so they are named here).
+export const ONE_SIDED = new Set(['Ankle Circles', 'Knee Circles', 'Front Leg Raises', 'Rear Leg Raises', 'Side Leg Raises', 'Crossover Reverse Lunge', 'Split Squats']);
+export const isOneSided = s => s.k === 'd' && ONE_SIDED.has(s.n);
+export const hasDir = s => s.k === 'd' && /circles$/i.test(s.n) && !s.side && !isOneSided(s);
 const rank = (s, group) => { const i = PRI.indexOf(s.n); return (s.eq ? 2000 : 0) + (group && s.g[0] !== group ? 500 : 0) + (i < 0 ? 300 : i); };
 const inKind = (s, kind, cfg) => kind === 'w' ? s.k === 'd' : (s.k === 's' || (s.k === 'f' && cfg.foam));
 export const candidates = (kind, cfg, group) => STRETCH_LIBRARY.filter(s => inKind(s, kind, cfg) && (!group || s.g.includes(group))).sort((a, b) => rank(a, group) - rank(b, group) || a.n.localeCompare(b.n));
@@ -55,11 +58,11 @@ export function stretchList(groups, kind, cfg, st) {
 export const secsFor = (item, kind, cfg) => item.k === 'd' ? cfg.dynSecs : cfg.holdSecs;
 export const DIR_MIN = 10;
 export const dirSecs = (item, cfg) => Math.max(DIR_MIN, Math.round(cfg.dynSecs / 2));
-export const doseText = (item, kind, cfg) => hasDir(item) ? dirSecs(item, cfg) + ' s each way' : secsFor(item, kind, cfg) + ' s' + (item.side && item.k !== 'd' ? ' each side' : '');
+export const doseText = (item, kind, cfg) => isOneSided(item) ? (/circles$/i.test(item.n) ? dirSecs(item, cfg) + ' s each way, each side' : secsFor(item, kind, cfg) + ' s each side') : hasDir(item) ? dirSecs(item, cfg) + ' s each way' : secsFor(item, kind, cfg) + ' s' + (item.side && item.k !== 'd' ? ' each side' : '');
 // Player steps: one per stretch, two (left then right) for one-sided holds.
 export function stepsOf(items, kind, cfg) {
   const out = [];
-  items.forEach((it, idx) => { const secs = secsFor(it, kind, cfg); if (hasDir(it)) { const d = dirSecs(it, cfg); out.push({ id: it.id, idx, secs: d, side: 'Forward', dir: true }); out.push({ id: it.id, idx, secs: d, side: 'Backward', dir: true }); } else if (it.side && it.k !== 'd') { out.push({ id: it.id, idx, secs, side: 'Left' }); out.push({ id: it.id, idx, secs, side: 'Right' }); } else out.push({ id: it.id, idx, secs, side: null }); });
+  items.forEach((it, idx) => { const secs = secsFor(it, kind, cfg); if (isOneSided(it)) { if (/circles$/i.test(it.n)) { const d = dirSecs(it, cfg); ['Left', 'Right'].forEach(sd => ['forward', 'backward'].forEach(w => out.push({ id: it.id, idx, secs: d, side: sd + ' · ' + w, dir: true }))); } else { out.push({ id: it.id, idx, secs, side: 'Left' }); out.push({ id: it.id, idx, secs, side: 'Right' }); } } else if (hasDir(it)) { const d = dirSecs(it, cfg); out.push({ id: it.id, idx, secs: d, side: 'Forward', dir: true }); out.push({ id: it.id, idx, secs: d, side: 'Backward', dir: true }); } else if (it.side && it.k !== 'd') { out.push({ id: it.id, idx, secs, side: 'Left' }); out.push({ id: it.id, idx, secs, side: 'Right' }); } else out.push({ id: it.id, idx, secs, side: null }); });
   return out;
 }
 export const minutesOf = (items, kind, cfg) => Math.max(1, Math.round(stepsOf(items, kind, cfg).reduce((a, s) => a + s.secs + 3, 0) / 60));

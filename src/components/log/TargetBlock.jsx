@@ -1,6 +1,6 @@
 import React from 'react';
 import { theme, disp } from '../../theme.js';
-import { fmtNum } from '../../log.js';
+import { fmtNum, holdWhy } from '../../log.js';
 import { TOTAL, isSide, toDisp, unitLabel } from '../../weightFormat.js';
 
 const cap = { fontSize: 8.5, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.sub, fontFamily: theme.font };
@@ -61,3 +61,14 @@ export function NoteBlock({ text, onClick }) {
 }
 
 export const progLabel = (p, unit, jump) => (p.mode === 'none' ? 'no suggestion' : p.mode === 'weight' ? 'same reps' : '+' + p.step + ' rep' + (p.step === 1 ? '' : 's') + ' a week') + (p.mode === 'none' ? '' : ' · jump ' + fmtNum(jump));
+
+export const holdLine = tg => 'Target ' + tg.secs + ' s · ' + (tg.kind === 'up' ? 'make it harder' : tg.kind === 'rep' ? '+' + (tg.secs - tg.from) + ' s' : 'repeat');
+// This week, for a timed hold: the seconds to aim for and why.
+export function HoldTargetBlock({ tg }) {
+  const c = targetColor(tg);
+  return <div data-testid="hint" data-kind={tg.kind} style={{ background: theme.carbon, borderRadius: 10, padding: '11px 12px 10px', margin: '12px 0 0' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}><span style={cap}>{'This week'}</span><span style={{ fontSize: 11, fontWeight: 800, color: c }}>{tg.kind === 'up' ? '▲ Make it harder' : tg.kind === 'rep' ? '+' + (tg.secs - tg.from) + ' s' : '= Repeat'}</span></div>
+    <div><span style={{ ...disp, fontSize: 32, lineHeight: '36px', color: tg.kind === 'rep' ? theme.up : theme.text }}>{tg.secs}</span><span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' sec hold'}</span></div>
+    <div style={{ fontSize: 10.5, color: theme.muted, lineHeight: 1.4, marginTop: 6 }}>{holdWhy(tg)}</div>
+  </div>;
+}

@@ -14,10 +14,14 @@ def tick(pg, n):
     for _ in range(n): pg.clock.run_for(1000); pg.wait_for_timeout(25)
 side = lambda pg: tid(pg, 'player-side').inner_text().lower()
 
+FAKE = """(() => { window.__osc = [];
+  class G { constructor() { this.gain = { setValueAtTime() {}, exponentialRampToValueAtTime() {} }; } connect() {} }
+  class O { constructor() { this.frequency = { value: 0 }; } connect() {} start() { window.__osc.push(this.frequency.value); } stop() {} }
+  window.AudioContext = class { constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; } resume() {} createOscillator() { return new O(); } createGain() { return new G(); } }; })()"""
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text and errs.append(m.text))
-    pg.clock.install(time=datetime.datetime(today.year, today.month, today.day, 9, 0)); pg.goto('file://' + str(root / 'index.html'))
+    pg.add_init_script(FAKE); pg.clock.install(time=datetime.datetime(today.year, today.month, today.day, 9, 0)); pg.goto('file://' + str(root / 'index.html'))
     pg.evaluate("s => { localStorage.clear(); Object.entries(s).forEach(([k,v]) => localStorage.setItem('forgefit:'+k, JSON.stringify(v))) }", seed); pg.reload(); pg.wait_for_timeout(700)
 
     check(tid(pg, 'warm-card').count() == 1 and tid(pg, 'cool-card').count() == 1, 'warm-up and cool-down cards show on a training day')
@@ -45,7 +49,10 @@ with sync_playwright() as p:
     tid(pg, 'cool-play').click(); pg.wait_for_timeout(200)
     check(tid(pg, 'stretch-player').count() == 1 and tid(pg, 'player-time').inner_text() == '0:30', 'player opens on 0:30 (hold per side)')
     check('left' in side(pg), 'one-sided stretch starts on the left')
+    pg.evaluate('window.__osc.length = 0')
     tick(pg, 30)
+    o = pg.evaluate('window.__osc')
+    check(o == [1000, 1000, 1000, 880, 880, 1320, 1000], 'player beeps: ticks over the last 3 s, chime at zero, then a tick as the 3 s switch starts: ' + str(o))
     check('switch to right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:03', 'time up: 3 second "Switch to right" countdown')
     tick(pg, 3)
     check('right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:30', 'then the right side holds 0:30')

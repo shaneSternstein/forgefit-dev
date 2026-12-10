@@ -109,4 +109,16 @@ ok(M.fmtClock(72) === '01:12' && M.estMinutes([{ sets: 6 }], 60) === 10, 'clock 
 ok(M.trendOf(S(150, 8), { weight: '135' }) === 'up' && M.trendOf(S(135, 8), { weight: '135' }) === 'same' && M.trendOf(S(120, 8), { weight: '135' }) === 'down', 'trend: heavier, same, lighter than last time');
 ok(M.trendOf({ weight: '150', done: false }, { weight: '135' }) === null && M.trendOf(S(150, 8, { warm: true }), { weight: '135' }) === null && M.trendOf(S(150, 8), { weight: '' }) === null, 'no trend for unchecked sets, warm-ups or without history');
 
+// timed holds: add seconds, then make it harder
+{ const ex = { id: 'pl', reps: '30–60 sec', sets: 3, equip: 'Bodyweight' }, L = (...v) => ({ date: '2026-12-01', sets: v.map(x => S(x, '')) }), T = (l, pr, d) => M.holdTarget(ex, l, pr, d || '2026-12-08');
+  ok(T(L(40, 40, 40)).secs === 45 && T(L(40, 40, 40)).kind === 'rep', 'hold: all sets hit the bottom -> +5 s');
+  ok(T(L(40, 40, 40), { step: 2 }).secs === 50, 'hold: step setting scales the add (x5 s)');
+  ok(T(L(58, 55, 40)).secs === 45, 'hold: the weakest set decides');
+  ok(T(L(60, 60, 60)).kind === 'up' && T(L(60, 60, 60)).secs === 60, 'hold: top of range on every set -> make it harder, same time');
+  ok(T(L(25, 40, 40)).kind === 'repeat' && T(L(25, 40, 40)).secs === 30, 'hold: a set under the bottom repeats at the bottom');
+  ok(T(L(40, 40)).kind === 'repeat', 'hold: fewer sets than planned repeats');
+  ok(T(L(40, 40, 40), null, '2027-01-10').gap === 6, 'hold: 3+ weeks away repeats');
+  ok(T(L(40, 40, 40), { mode: 'none' }) === null && T(null) === null && M.holdTarget({ reps: '8–12', equip: 'Levergym' }, L(40), null, '2026-12-08') === null, 'hold: no target for none / no history / loaded lifts');
+}
+
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

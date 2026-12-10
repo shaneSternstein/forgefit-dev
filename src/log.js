@@ -102,6 +102,24 @@ export function nextTarget(ex, last, prog, todayKey) {
   if (complete && even) return { kind: 'rep', weight: w, reps: clamp(aim + step), ...base };
   return { kind: 'repeat', weight: w, reps: clamp(aim), ...base };
 }
+// ---- timed holds (planks etc.): add seconds, then make it harder ----
+// Every set last time held at least the bottom of the range -> add `step` x 5 s (up to the top). Hitting the top on every set -> same hold, but
+// make it harder (a tougher variation or added weight). A short set, fewer sets than planned, or 3+ weeks away -> repeat.
+export function holdTarget(ex, last, prog, todayKey) {
+  const p = prog || {}, step = (Math.min(Math.max(Math.round(p.step) || 1, 1), 3)) * 5;
+  if (p.mode === 'none' || exerciseKind(ex) !== 'timed' || !last || !last.sets.length) return null;
+  const band = parseBand(ex.reps); if (!band || !(band.lo > 0)) return null;
+  const lo = band.lo, hi = band.hi > lo ? band.hi : lo, sets = last.sets, planned = Math.max(Number(ex.sets) || 0, 1);
+  const secs = sets.map(s => num(s.weight)).filter(v => v > 0); if (!secs.length) return null;
+  const ref = Math.min(...secs), complete = sets.length >= planned, clamp = v => Math.min(Math.max(v, lo), hi);
+  const base = { hold: true, from: ref, lo, hi, n: sets.length, planned, lastSets: secs, step };
+  const gap = todayKey && last.date ? Math.round((parseDateKey(todayKey) - parseDateKey(last.date)) / 86400000) : 0;
+  if (gap >= GAP_DAYS) return { kind: 'repeat', secs: clamp(ref), gap: Math.round(gap / 7), ...base };
+  if (complete && ref >= hi) return { kind: 'up', secs: hi, ...base };
+  if (complete && ref >= lo) return { kind: 'rep', secs: clamp(ref + step), ...base };
+  return { kind: 'repeat', secs: clamp(ref), ...base };
+}
+export const holdWhy = tg => tg.kind === 'up' ? 'Every set hit ' + tg.hi + ' s. Same hold, but make it harder: a tougher variation or added weight.' : tg.kind === 'rep' ? 'Every set held ' + tg.from + ' s or more last time, so add ' + (tg.secs - tg.from) + ' s.' : tg.gap ? tg.gap + ' weeks since you last did this. Repeat it before you progress.' : tg.n < tg.planned ? 'Only ' + tg.n + ' of ' + tg.planned + ' sets last time.' : 'Hold ' + tg.lo + ' s on every set to add time.';
 export const progOf = (settings, exId) => {
   const s = settings || {}, per = (s.exProg && s.exProg[exId]) || {};
   return { mode: per.mode || s.progMode || 'reps', step: per.step || s.progStep || 1, jump: jumpFor(s, s.exJump, exId) };

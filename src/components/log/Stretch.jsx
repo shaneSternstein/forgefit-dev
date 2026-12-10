@@ -75,17 +75,22 @@ export function StretchSettingsSheet({ settings, onSave, onClose, z }) {
 const Photo = ({ id, i }) => { const [src, setSrc] = React.useState(imageUrl(id, i)), [bad, setBad] = React.useState(false); if (bad) return null; return <img alt="" src={src} onError={() => src.includes('jsdelivr') ? setSrc(imageUrl(id, i, true)) : setBad(true)} style={{ flex: 1, minWidth: 0, width: '50%', maxHeight: '22vh', objectFit: 'cover', borderRadius: 10, background: theme.steel }} />; };
 const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 // Guided player. Counts each step down; one-sided holds do Left, a short "switch" countdown, then Right.
-export function StretchPlayer({ kind, items, settings, onDone, onClose }) {
+export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) {
   const cfg = stretchCfg(settings), steps = React.useMemo(() => stepsOf(items, kind, cfg), []);
   const [i, setI] = React.useState(0), [left, setLeft] = React.useState(steps[0] ? steps[0].secs : 0), [phase, setPhase] = React.useState('hold'), [paused, setPaused] = React.useState(false), [fin, setFin] = React.useState(false), [how, setHow] = React.useState(false), [bad, setBad] = React.useState(false);
   const step = steps[i], item = step && items[step.idx], next = steps[i + 1], lastOfItem = step && (!next || next.idx !== step.idx);
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   React.useEffect(() => { let lock = null; try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); } catch (e) {} return () => { try { lock && lock.release(); } catch (e) {} }; }, []);
+  const beeped = React.useRef(''), ding = (k, tag) => { if (!beep || beeped.current === tag) return; beeped.current = tag; try { beep(k); } catch (e) {} };
   const go = j => { if (j < 0) j = 0; if (j >= steps.length) { setFin(true); buzz([120, 80, 120]); return; } setI(j); setLeft(steps[j].secs); setPhase('hold'); setBad(false); };
   const finishItem = () => { if (lastOfItem && item) onDone(item.id); };
   const advance = () => { finishItem(); go(i + 1); };
   React.useEffect(() => {
     if (fin || paused || !step) return;
+    // Sound (respects the timer beep volume): ticks over the last 3 s, a chime at zero, one soft beep every 30 s of a long hold.
+    if (left >= 1 && left <= 3) ding('tick', phase + i + ':' + left);
+    else if (left <= 0) ding('chime', phase + i + ':0');
+    else if (phase === 'hold' && step.secs - left > 0 && (step.secs - left) % 30 === 0) ding('soft', phase + i + ':m' + left);
     if (left <= 0) {
       if (phase === 'hold') { if (!cfg.auto) return; buzz(150); if (next && next.idx === step.idx) { setPhase('switch'); setLeft(SWITCH_SECS); } else advance(); }
       else { buzz(250); go(i + 1); }

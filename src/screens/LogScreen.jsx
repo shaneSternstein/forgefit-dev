@@ -24,8 +24,8 @@ import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
 import { BodyNudge } from '../components/body/BodyNudge.jsx';
 import { fmtOf, setFormat, dispStr, totalStr, unitLabel, colLabel, formatName, convertSessions, convertTarget, convWeight } from '../weightFormat.js';
-import { TargetBlock, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
-import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
+import { TargetBlock, HoldTargetBlock, holdLine, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
+import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, holdTarget, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
 
 export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
 const NONE = '__none';
@@ -40,12 +40,14 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const [picker, setPicker] = React.useState(false), [custom, setCustom] = React.useState(false), [cardio, setCardio] = React.useState(false);
   const [recap, setRecap] = React.useState(false), [page, setPage] = React.useState(null), [restOpen, setRestOpen] = React.useState(false);
   const [moveUi, setMoveUi] = React.useState(null), [undo, setUndo] = React.useState(null);
-  const [hold, setHold] = React.useState(null), [, setTick] = React.useState(0), fired = React.useRef({});
+  const [, setTick] = React.useState(0), fired = React.useRef({});
   const unit = settings.unit === 'kg' ? 'kg' : 'lbs';
   const today = getToday(), date = addDays(today, r), key = toDateKey(date), isToday = r === 0;
   const ctx = { settings, days, overrides, phases, sessions };
   const cons = React.useMemo(() => consistency({ settings, days, overrides, phases, sessions, rides }), [settings, days, overrides, phases, sessions, rides]);
   const plan = dayPlan(date, ctx), dr = draft[key] || {}, saved = sessions[key];
+  // A running hold lives in the saved draft (wall-clock start), so it survives tab changes and reloads.
+  const hold = dr.hold || null;
   const finished = !!(dr.finished || (saved && saved.finished)), locked = finished && !dr.editing;
   // A saved workout keeps the exercise list it was logged with (later program edits do not rewrite history), unless today's list was changed on purpose.
   const hasTodayList = !!(overrides[key] && overrides[key].exercises);
@@ -54,6 +56,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const startBound = toDateKey(startOfWeek(parseDateKey(settings.since || settings.startDate)));
 
   const [stOpen, setStOpen] = React.useState({}), [player, setPlayer] = React.useState(null), [stSet, setStSet] = React.useState(false);
+  const setHold = v => patch(d => ({ ...d, hold: v || undefined }));
   const patch = fn => setDraft(prev => { const cur = prev[key] || {}, nx = fn(cur); return nx === cur ? prev : { ...prev, [key]: nx }; });
   // Make sure every exercise on the list has sets (built from last time's warm-ups and the plan; numbers stay empty, ghosts show them).
   React.useEffect(() => {
@@ -64,15 +67,15 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       return changed ? { ...d, exSets: nx } : d;
     });
   }, [key, sig, !!plan.day]);
-  React.useEffect(() => { setOpen(null); setHold(null); }, [key]);
+  React.useEffect(() => { setOpen(null); }, [key]);
 
   const lastOf = {}, ghosts = {}, lastGh = {}, targets = {};
   list.forEach(x => {
     const l = lastPerformance(sessions, x.id, key); lastOf[x.id] = l;
-    const tg = !locked && !skipped[x.id] ? nextTarget(x, l, progOf(settings, x.id), key) : null; targets[x.id] = tg;
+    const tg = !locked && !skipped[x.id] ? (exerciseKind(x) === 'timed' ? holdTarget : nextTarget)(x, l, progOf(settings, x.id), key) : null; targets[x.id] = tg;
     lastGh[x.id] = (exSets[x.id] || []).map((s, i, arr) => ghostFor(x, l, arr, i));
     // The grey numbers in the rows are this week's target; the Last column keeps showing last time.
-    ghosts[x.id] = lastGh[x.id].map((g, i) => tg && !(exSets[x.id][i] || {}).warm ? { ...g, weight: fmtNum(tg.weight), reps: String(tg.reps) } : g);
+    ghosts[x.id] = lastGh[x.id].map((g, i) => tg && tg.hold ? (!(exSets[x.id][i] || {}).warm ? { ...g, secs: tg.secs } : g) : tg && !(exSets[x.id][i] || {}).warm ? { ...g, weight: fmtNum(tg.weight), reps: String(tg.reps) } : g);
   });
   const FO = id => fmtOf(settings, id, list.find(e => e.id === id));
   const jumpOf = id => jumpFor(settings, settings.exJump, id);
@@ -109,9 +112,16 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   // ---- holds (timed exercises) ----
   React.useEffect(() => {
     if (!hold) return; fired.current = {};
+    const e0 = (Date.now() - hold.start) / 1000; // resuming mid-hold: don't replay beeps already passed
+    { const ex0 = list.find(e => e.id === hold.id), b0 = ex0 && parseBand(ex0.reps); if (b0 && b0.lo > 0) { for (let n = 1; n <= 5; n++) if (e0 > b0.lo - n) fired.current['t' + n] = 1; if (e0 >= b0.lo) fired.current.lo = 1; if (b0.hi > b0.lo && e0 >= b0.hi) fired.current.hi = 1; } fired.current.m30 = Math.floor(e0 / 30); }
     const h = setInterval(() => {
       setTick(t => t + 1);
       const ex = list.find(e => e.id === hold.id), b = ex && parseBand(ex.reps), el = (Date.now() - hold.start) / 1000;
+      if ((settings.beepVolume ?? 40) > 0) {
+        // One soft beep every 30 s so you know it is still going; skipped when a countdown tick, the goal chime or the top-of-range beep lands within 2 s.
+        const m = Math.floor(el / 30);
+        if (m > fired.current.m30) { fired.current.m30 = m; const near = b && b.lo > 0 && [b.lo, b.hi > b.lo ? b.hi : -99].some(g => Math.abs(g - el) < 2) || (b && b.lo > 0 && b.lo - el > 0 && b.lo - el <= 5); if (!near) beep('soft'); }
+      }
       if (b && b.lo > 0 && (settings.beepVolume ?? 40) > 0) {
         // Countdown ticks over the last 5 seconds before the goal, a chime at the goal, one soft beep at the top of the range.
         const left = Math.ceil(b.lo - el);
@@ -127,8 +137,8 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     if (!hold) return; const x = list.find(e => e.id === hold.id); if (!x) return setHold(null);
     const secs = Math.max(1, Math.round((Date.now() - hold.start) / 1000)), sets = exSets[x.id] || [];
     const nsets = sets.map((t, j) => j === hold.i ? { ...t, weight: String(secs), reps: '', done: true, hold: true } : t);
-    patch(d => ({ ...d, startedAt: d.startedAt || Date.now(), exSets: { ...d.exSets, [x.id]: nsets } }));
-    setHold(null); rest(x, nsets, hold.i);
+    patch(d => ({ ...d, hold: undefined, startedAt: d.startedAt || Date.now(), exSets: { ...d.exSets, [x.id]: nsets } }));
+    rest(x, nsets, hold.i);
   };
   const holdEx = hold && list.find(e => e.id === hold.id);
 
@@ -260,7 +270,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         const sets = exSets[x.id] || [], kind = exerciseKind(x), isOpen = openId === x.id, sk = !!skipped[x.id], done = workDone(x), g = ghosts[x.id] || [];
         const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
         const last = lastOf[x.id], jump = jumpOf(x.id), tg = targets[x.id], prog = progOf(settings, x.id), lgh = lastGh[x.id] || [];
-        if (!isOpen) { const sub = sk || done || locked || kind !== 'loaded' || wdone.length ? null : tg ? { t: targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
+        if (!isOpen) { const sub = sk || done || locked || (kind !== 'loaded' && !(kind === 'timed' && tg)) || wdone.length ? null : tg ? { t: tg.hold ? holdLine(tg) : targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
           return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: 'none', borderRadius: 10, padding: sub ? '11px 14px' : '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
           <span style={{ minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{done && <Icon name="check" size={15} color={theme.text} />}{x.name}</span>
             {sub && <span data-testid="closed-target" style={{ display: 'block', fontSize: 11.5, color: sub.c, marginTop: 2, fontWeight: 600 }}>{sub.t}</span>}</span>
@@ -278,6 +288,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
             {!locked && <button aria-label="Exercise menu" onClick={() => setMenu(x.id)} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 34, height: 28, color: theme.sub, fontSize: 16, lineHeight: 1, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="more" size={18} color={theme.sub} /></button>}
           </div>
           {sk && <div style={{ fontSize: 12, color: theme.sub, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
+          {kind === 'timed' && !sk && tg && wdone.length === 0 && <HoldTargetBlock tg={tg} />}
           {kind === 'loaded' && !sk && tg && <TargetBlock F={FO(x.id)} tg={tg} ex={x} unit={unit} folded={wdone.length > 0} onProg={() => setSheet({ t: 'jump', id: x.id })} />}
           {kind === 'loaded' && !sk && <LastLine F={FO(x.id)} last={last} today={key} tg={tg} />}
           {kind === 'loaded' && !sk && !locked && last && (!tg || wdone.length > 0) && <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0 0' }}><ProgPill onClick={() => setSheet({ t: 'jump', id: x.id })} /></div>}
@@ -335,7 +346,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       return null; })()}
     {setMenuFor && (() => { const x = list.find(e => e.id === setMenuFor.id), s = x && (exSets[x.id] || [])[setMenuFor.i]; if (!s) return null; const lbl = s.warm ? 'W' : String((exSets[x.id] || []).slice(0, setMenuFor.i + 1).filter(t => !t.warm).length);
       return <SetMenu label={lbl} warm={!!s.warm} canWarm={exerciseKind(x) === 'loaded'} onClose={() => setSetMenuFor(null)} onToggleWarm={() => editSet(x.id, setMenuFor.i, { warm: !s.warm })} onDelete={() => delSet(x, setMenuFor.i)} />; })()}
-    {player && <StretchPlayer key={player} kind={player} items={stretchList(dayGroups, player, scfg, stOf(player))} settings={settings} onDone={id => patchSt(player, x => ({ ...x, done: { ...(x.done || {}), [id]: 1 } }))} onClose={() => setPlayer(null)} />}
+    {player && <StretchPlayer key={player} kind={player} items={stretchList(dayGroups, player, scfg, stOf(player))} settings={settings} beep={beep} onDone={id => patchSt(player, x => ({ ...x, done: { ...(x.done || {}), [id]: 1 } }))} onClose={() => setPlayer(null)} />}
     {stSet && <StretchSettingsSheet settings={settings} z={750} onSave={onSaveSettings} onClose={() => setStSet(false)} />}
     {moveUi && <MoveSheet mode={moveUi} date={date} ctx={ctx} sessions={sessions} draft={draft} rides={rides} onApply={applyMove} onClose={() => setMoveUi(null)} />}
     {undo && <div data-testid="move-toast" style={{ position: 'fixed', left: 12, right: 12, bottom: `calc(${dockBottom} + 14px)`, zIndex: 250, background: '#1F1F22', borderRadius: 10, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 13, color: theme.text, boxShadow: '0 6px 22px rgba(0,0,0,0.5)' }}><span>{undo.msg}</span><button data-testid="move-undo" onClick={doUndo} style={{ background: 'none', border: 'none', color: theme.text, fontFamily: 'inherit', fontSize: 11, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', cursor: 'pointer', padding: 6 }}>{'Undo'}</button></div>}
