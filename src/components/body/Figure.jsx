@@ -4,13 +4,13 @@ import { deform, headPath, heatCol, NEUTRAL, OUTLINE_ONLY, NAMES, TAPPABLE } fro
 const SIDED = new Set(['biceps', 'triceps', 'forearm', 'quadriceps', 'hamstring', 'adductors', 'calves', 'tibialis', 'deltoids', 'upper-back', 'trapezius', 'gluteal', 'obliques']);
 // One figure (front or back). lv = levels now, lv0 = levels at the start (draws the dashed start shape when given), heat = {muscle: 0..1 | [left, right]} or null.
 // Every muscle is a tappable shape (also reachable with the keyboard) that calls onPick(muscle, side).
-export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini = false }) {
+export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini = false, tape, crop }) {
   const r = React.useMemo(() => deform({ sex, view, lv }), [sex, view, lv]);
   const g = React.useMemo(() => lv0 ? deform({ sex, view, lv: lv0 }) : null, [sex, view, lv0]);
   const head = React.useMemo(() => headPath({ sex, view }), [sex, view]), uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const hv = (s, side) => { const v = heat && heat[s]; return Array.isArray(v) ? v[side] : v; };
   const pick = (p, e) => { if (!onPick || !TAPPABLE.includes(p.s)) return; e.stopPropagation(); onPick(p.s, p.side); };
-  return <svg data-testid={'fig-' + view} viewBox={r.vb} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label || (view + ' view of your body')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
+  return <svg data-testid={'fig-' + view} viewBox={crop ? crop.join(' ') : r.vb} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label || (view + ' view of your body')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
     <defs>
       <linearGradient id={'ng' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34343b" /><stop offset="1" stopColor="#1d1d22" /></linearGradient>
       <linearGradient id={'mg' + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#40404a" /><stop offset="1" stopColor="#232329" /></linearGradient>
@@ -35,5 +35,8 @@ export function Figure({ sex, view, lv, lv0, heat, onPick, picked, label, mini =
     })}
     {g && <g fill="none" stroke="#FFD2A8" strokeWidth="2.2" strokeDasharray="7 6" opacity=".75" pointerEvents="none">
       {g.parts.filter(p => !NEUTRAL.has(p.s) && !OUTLINE_ONLY.has(p.s) && p.s !== 'head' && p.s !== 'hair').map((p, i) => <path key={i} d={p.d} />)}</g>}
+    {tape && <g aria-hidden="true" pointerEvents="none" data-testid="tape-lines">{tape.map((l, i) => { const w = l.x2 - l.x1, sag = Math.max(8, w * .045); return <g key={i}>
+      <path d={'M' + l.x1.toFixed(1) + ' ' + l.y.toFixed(1) + ' Q' + ((l.x1 + l.x2) / 2).toFixed(1) + ' ' + (l.y + sag * 2).toFixed(1) + ' ' + l.x2.toFixed(1) + ' ' + l.y.toFixed(1)} fill="none" stroke="#FF7A2A" strokeWidth="7" strokeLinecap="round" opacity=".95" style={{ filter: 'drop-shadow(0 0 6px rgba(255,90,42,.8))' }} />
+      <circle cx={l.x1} cy={l.y} r="8" fill="#fff" /><circle cx={l.x2} cy={l.y} r="8" fill="#fff" /></g>; })}</g>}
   </svg>;
 }

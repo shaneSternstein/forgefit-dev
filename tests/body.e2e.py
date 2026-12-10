@@ -163,6 +163,25 @@ with sync_playwright() as p:
     # damaged storage never breaks the app
     load(pg, base, {'body': body_on}, {'junk': 5, d(3): {'chest': 'abc', 'arm': 7000}}); progress(pg); btab(pg)
     check(pg.get_by_test_id('body-empty').count() == 1, 'damaged entries are ignored, the app still loads')
+
+    # where to measure: tips, a ? per place, the how-to card with the tape line, and the muscle sheet link
+    load(pg, base, {'body': body_on}); progress(pg); btab(pg); pg.get_by_test_id('body-empty').get_by_text('Measure', exact=True).click(); pg.wait_for_timeout(300)
+    check(pg.get_by_test_id('tips-list').count() == 1, 'first time: the measuring tips are open')
+    for sid in ['neck', 'shoulders', 'chest', 'waist', 'hips', 'arm', 'thigh', 'calf']: check(pg.get_by_test_id('how-' + sid).count() == 1, 'a ? beside ' + sid) if sid in ('neck', 'arm', 'calf') else None
+    pg.get_by_test_id('how-arm').click(); pg.wait_for_timeout(300)
+    hs = pg.get_by_test_id('how-sheet'); check(hs.count() == 1 and 'halfway' in hs.inner_text().lower() and pg.get_by_test_id('tape-lines').count() == 1, 'the ? opens the how-to card with a tape line on the figure')
+    check(pg.get_by_test_id('measure-sheet').count() == 1, 'the Measure sheet stays underneath')
+    pg.get_by_role('button', name='Close').last.click(); pg.wait_for_timeout(250)
+    check(pg.get_by_test_id('how-sheet').count() == 0 and pg.get_by_test_id('measure-sheet').count() == 1, 'closing the card returns to Measure')
+    pg.get_by_test_id('tips-toggle').click(); check(pg.get_by_test_id('tips-list').count() == 0, 'the tips fold away')
+    load(pg, base, {'body': body_on}, entries); progress(pg); btab(pg); pg.get_by_test_id('body-screen').get_by_text('Measure', exact=True).first.click(); pg.wait_for_timeout(300)
+    check(pg.get_by_test_id('tips-list').count() == 0, 'with past entries the tips start folded')
+    load(pg, base, {'body': {**body_on, 'sex': 'f'}}, {d(5): {'chest': 31, 'bust': 35}}); progress(pg); btab(pg); pg.get_by_test_id('body-screen').get_by_text('Measure', exact=True).first.click(); pg.wait_for_timeout(300)
+    pg.get_by_test_id('how-chest').click(); pg.wait_for_timeout(300); check('under the bust' in pg.get_by_test_id('how-sheet').inner_text().lower(), "women's chest card says under the bust")
+    load(pg, base, {'body': body_on}, entries); progress(pg); btab(pg)
+    pg.get_by_label('Chest', exact=False).first.click(force=True); pg.wait_for_timeout(300)
+    check(pg.get_by_test_id('muscle-how').count() == 1, 'the muscle sheet offers How to measure')
+    pg.get_by_test_id('muscle-how').click(); pg.wait_for_timeout(300); check(pg.get_by_test_id('how-sheet').count() == 1, 'it opens the same card')
     check(not errs, 'no page errors ' + str(errs))
     b.close()
 print('all passed' if not fails else 'FAILS %d' % fails)

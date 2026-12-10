@@ -10,6 +10,7 @@ import { dateKeys, fmtDelta, siteDelta, startVals, sysOf, useEntries } from '../
 import { growthHeat, levelIndex, NAMES, OUTLINE_ONLY, SHARE, SITE_NAME, siteOf, WORDS } from '../../body/engine.js';
 import { SPLIT_NOTE } from '../../body/text.js';
 import { BodyChanges } from './BodyChanges.jsx';
+import { HowSheet } from './HowSheet.jsx';
 
 const dshort = k => formatShortDate(parseDateKey(k));
 const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.muted });
@@ -63,6 +64,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
 
 // One muscle: how its tape site changed, where it sits on the lean to muscular scale, and how much of the change it is credited with.
 function MuscleSheet({ picked, M, lv, states, sys, onClose, onMeasure }) {
+  const [how, setHow] = React.useState(false);
   const mu = picked.s, side = picked.side, s = siteOf(mu), cur = states[states.length - 1].vals, s0 = startVals(states), v = s ? cur[s] : null;
   const sideTxt = v && typeof v === 'object' && v.l != null && v.r != null && Math.abs(v.l - v.r) >= .5 ? (side ? ' · right' : ' · left') : '';
   const pick = x => x == null ? null : typeof x === 'object' ? (side ? (x.r != null ? x.r : x.l) : (x.l != null ? x.l : x.r)) : x;
@@ -76,5 +78,7 @@ function MuscleSheet({ picked, M, lv, states, sys, onClose, onMeasure }) {
     <div><div data-testid="muscle-delta" style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{fmtDelta(d, sys)}</div><div style={{ fontSize: 11, color: theme.sub }}>{SITE_NAME[s] + ' tape since ' + since}</div></div>
     <div><div data-testid="muscle-level" style={{ ...dispTitle, fontSize: 18, color: theme.text }}>{WORDS[levelIndex(Lv)]}</div><div style={{ fontSize: 11, color: theme.sub }}>{'level now'}</div></div></div>
     {tr != null && <div style={{ fontSize: 12, color: theme.sub, marginTop: 12, lineHeight: 1.5 }}>{'About ' + Math.round(tr * 100) + '% of the ' + SITE_NAME[s].toLowerCase() + ' change is credited to this muscle (' + (M.split && M.split[s] ? 'from your training' : 'standard split') + '). ' + SPLIT_NOTE(SITE_NAME[s].toLowerCase())}</div>}</div>;
-  return <Sheet title={NAMES[mu] + sideTxt} onClose={onClose} showClose z={320}><div data-testid="muscle-sheet">{body}</div></Sheet>;
+  return <Sheet title={NAMES[mu] + sideTxt} onClose={onClose} showClose z={320}><div data-testid="muscle-sheet">{body}
+    {s && <button type="button" data-testid="muscle-how" onClick={() => setHow(true)} style={{ marginTop: 14, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: theme.text, textDecoration: 'underline' }}>{'How to measure ' + SITE_NAME[s].toLowerCase()}</button>}
+    {how && s && <HowSheet site={s} sex={M.sex} onClose={() => setHow(false)} />}</div></Sheet>;
 }

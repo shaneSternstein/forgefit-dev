@@ -2,7 +2,7 @@
 const esbuild = require('esbuild'), path = require('path'), fs = require('fs'), os = require('os');
 const out = path.join(os.tmpdir(), 'body.bundle.cjs');
 esbuild.buildSync({
-  stdin: { contents: "export * from './src/body/engine.js'; export * from './src/body/data.js'; export * from './src/body/train.js'; export * from './src/body/path.js'; export { MUSCLE_TIERS } from './src/muscleWeights.js';", resolveDir: path.join(__dirname, '..') },
+  stdin: { contents: "export * from './src/body/engine.js'; export * from './src/body/guide.js'; export * from './src/body/data.js'; export * from './src/body/train.js'; export * from './src/body/path.js'; export { MUSCLE_TIERS } from './src/muscleWeights.js';", resolveDir: path.join(__dirname, '..') },
   bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error', loader: { '.json': 'json' }
 });
 const G = require(out);
@@ -131,5 +131,17 @@ ok(hm.ears.length === 2 && hm.ears.every(e => finite(e.cx) && e.rx > 0 && e.ry >
 const xs = d => { const n = nums(d).filter((_, i) => i % 2 === 0); return Math.max(...n) - Math.min(...n); };
 ok(xs(hf.d) < xs(hm.d), "the women's head is narrower");
 ok(G.heatCol(0) === '#3A3A42' && G.heatCol(1) === 'rgb(255,122,42)' && /^rgb\(/.test(G.heatCol(.5)), 'colour ramp runs graphite to brand orange');
+
+// where-to-measure guide: every site has steps, and a tape line on the real figure for both sexes
+for (const sx of ['m', 'f']) {
+  const sites = G.SITES[sx].map(s => s[0]);
+  const all = sites.map(id => ({ id, t: G.tapeFor(sx, id), txt: G.howText(id, sx) }));
+  ok(all.every(a => a.t && a.t.lines.length >= 1 && a.t.lines.every(l => [l.x1, l.x2, l.y].every(finite) && l.x2 > l.x1) && a.t.crop.length === 4 && a.t.crop.every(finite) && a.txt.length >= 1 && a.txt.every(x => x.length > 20)), (sx === 'm' ? "men's" : "women's") + ' guide: every tape site has steps and a tape line');
+  const pairs = all.filter(a => G.PAIRED.has(a.id));
+  ok(pairs.every(a => a.t.lines.length === 2), 'arm, thigh and calf show a line on each side');
+}
+ok(G.tapeFor('f', 'chest').lines[0].y > G.tapeFor('f', 'bust').lines[0].y, 'under bust sits below the bust line');
+ok(G.howText('chest', 'f')[0] !== G.howText('chest', 'm')[0] && /under the bust/i.test(G.howText('chest', 'f')[0]), "women's chest guide says under the bust");
+ok(G.TIPS.length >= 4, 'measuring tips are there');
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed'); process.exit(fails ? 1 : 0);
