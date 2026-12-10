@@ -1,6 +1,6 @@
 import React from 'react';
 import { theme, disp } from '../../theme.js';
-import { fmtNum, holdWhy } from '../../log.js';
+import { fmtNum, holdWhy, bodyWhy } from '../../log.js';
 import { TOTAL, isSide, toDisp, unitLabel } from '../../weightFormat.js';
 
 const cap = { fontSize: 8.5, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.sub, fontFamily: theme.font };
@@ -70,5 +70,16 @@ export function HoldTargetBlock({ tg }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}><span style={cap}>{'This week'}</span><span style={{ fontSize: 11, fontWeight: 800, color: c }}>{tg.kind === 'up' ? '▲ Make it harder' : tg.kind === 'rep' ? '+' + (tg.secs - tg.from) + ' s' : '= Repeat'}</span></div>
     <div><span style={{ ...disp, fontSize: 32, lineHeight: '36px', color: tg.kind === 'rep' ? theme.up : theme.text }}>{tg.secs}</span><span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' sec hold'}</span></div>
     <div style={{ fontSize: 10.5, color: theme.muted, lineHeight: 1.4, marginTop: 6 }}>{holdWhy(tg)}</div>
+  </div>;
+}
+
+export const bodyLine = tg => 'Target ' + tg.reps + ' reps' + (tg.weight > 0 ? ' +' + fmtNum(tg.weight) : '') + ' · ' + (tg.kind === 'up' ? (tg.harder ? 'make it harder' : 'add weight') : tg.kind === 'rep' ? '+' + (tg.reps - tg.from) + ' rep' + (tg.reps - tg.from === 1 ? '' : 's') : 'repeat');
+// This week, for a bodyweight or to-failure exercise: the reps to aim for (plus any added weight) and why.
+export function BodyTargetBlock({ tg, ex, unit }) {
+  const c = targetColor(tg), chip = tg.kind === 'up' ? (tg.harder ? '▲ Make it harder' : '▲ Add weight') : tg.kind === 'rep' ? '+' + (tg.reps - tg.from) + (tg.reps - tg.from === 1 ? ' rep' : ' reps') : '= Repeat';
+  return <div data-testid="hint" data-kind={tg.kind} style={{ background: theme.carbon, borderRadius: 10, padding: '11px 12px 10px', margin: '12px 0 0' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}><span style={cap}>{'This week'}</span><span style={{ fontSize: 11, fontWeight: 800, color: c }}>{chip}</span></div>
+    <div><span style={{ ...disp, fontSize: 32, lineHeight: '36px', color: tg.kind === 'rep' ? theme.up : tg.kind === 'up' ? theme.gold : theme.text }}>{tg.reps}</span><span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' reps'}</span>{tg.weight > 0 ? <span style={{ fontSize: 13, color: theme.sub, fontWeight: 700 }}>{' + ' + fmtNum(tg.weight) + ' ' + (unit || 'lbs')}</span> : null}</div>
+    <div style={{ fontSize: 10.5, color: theme.muted, lineHeight: 1.4, marginTop: 6 }}>{bodyWhy(tg, ex)}</div>
   </div>;
 }

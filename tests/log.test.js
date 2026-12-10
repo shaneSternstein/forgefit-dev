@@ -121,4 +121,18 @@ ok(M.trendOf({ weight: '150', done: false }, { weight: '135' }) === null && M.tr
   ok(T(L(40, 40, 40), { mode: 'none' }) === null && T(null) === null && M.holdTarget({ reps: '8–12', equip: 'Levergym' }, L(40), null, '2026-12-08') === null, 'hold: no target for none / no history / loaded lifts');
 }
 
+// bodyweight / to-failure: more reps, then add weight or a harder variation
+{ const ex = { id: 'dip', reps: '10–15', sets: 3, equip: 'Bodyweight' }, R = (w, ...v) => ({ date: '2026-12-01', sets: v.map(x => ({ weight: String(w), reps: String(x), done: true })) }), T = (l, pr, e, d) => M.bodyTarget(e || ex, l, pr, d || '2026-12-08');
+  ok(T(R('', 11, 11, 12)).reps === 12 && T(R('', 11, 11, 12)).kind === 'rep', 'body: weakest set 11 -> 12 reps');
+  ok(T(R('', 11, 11, 12), { step: 2 }).reps === 13, 'body: step setting adds more reps');
+  ok(T(R('', 15, 15, 15), { jump: 5 }).kind === 'up' && T(R('', 15, 15, 15), { jump: 5 }).weight === 5 && T(R('', 15, 15, 15), { jump: 5 }).reps === 10, 'body: top of range with a jump -> add weight, restart at the bottom');
+  ok(T(R('', 15, 15, 15)).harder === true && T(R('', 15, 15, 15)).reps === 15, 'body: top of range with no jump -> make it harder');
+  ok(T(R(10, 15, 15, 15), { jump: 5 }).weight === 15, 'body: added weight goes up by the jump');
+  ok(T(R('', 12, 8)).kind === 'repeat' && T(R('', 12, 8)).reps === 10, 'body: fewer sets than planned repeats at the bottom');
+  ok(T(R('', 7, 8, 9)).kind === 'repeat' && T(R('', 7, 8, 9)).reps === 10, 'body: under the bottom repeats at the bottom');
+  ok(T(R('', 11, 11, 12), null, null, '2027-01-10').gap === 6, 'body: 3+ weeks away repeats');
+  const f = { id: 'pu', reps: 'To failure', sets: 3, equip: 'Bodyweight' };
+  ok(T(R('', 12, 10, 11), null, f).reps === 11 && T(R('', 12, 10, 11), null, f).fail, 'body: to failure beats the weakest set by one');
+  ok(T(R('', 11, 11, 12), { mode: 'none' }) === null && T(null) === null && M.bodyTarget({ reps: '8–12', equip: 'Levergym' }, R(0, 10), null, '2026-12-08') === null, 'body: none for off / no history / weighted lifts'); }
+
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

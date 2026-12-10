@@ -88,8 +88,8 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
   React.useEffect(() => {
     if (fin || paused || !step) return;
     // Sound (respects the timer beep volume): ticks over the last 3 s, a chime at zero, one soft beep every 30 s of a long hold.
-    if (left >= 1 && left <= 3) ding('tick', phase + i + ':' + left);
-    else if (left <= 0) ding('chime', phase + i + ':0');
+    if (phase === 'hold' && left >= 1 && left <= 3) ding('tick', phase + i + ':' + left);
+    else if (phase === 'hold' && left <= 0) ding('chime', phase + i + ':0');
     else if (phase === 'hold' && step.secs - left > 0 && (step.secs - left) % 30 === 0) ding('soft', phase + i + ':m' + left);
     if (left <= 0) {
       if (phase === 'hold') { if (!cfg.auto) return; buzz(150); if (next && next.idx === step.idx) { setPhase('switch'); setLeft(SWITCH_SECS); } else advance(); }

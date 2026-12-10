@@ -24,8 +24,8 @@ import { weekChoices, isStarted } from '../move.js';
 import { BackupNudge } from '../components/BackupNudge.jsx';
 import { BodyNudge } from '../components/body/BodyNudge.jsx';
 import { fmtOf, setFormat, dispStr, totalStr, unitLabel, colLabel, formatName, convertSessions, convertTarget, convWeight } from '../weightFormat.js';
-import { TargetBlock, HoldTargetBlock, holdLine, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
-import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, holdTarget, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
+import { TargetBlock, HoldTargetBlock, holdLine, BodyTargetBlock, bodyLine, LastLine, NoteBlock, ProgPill, progLabel, targetLine, targetColor } from '../components/log/TargetBlock.jsx';
+import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerciseKind, fmtNum, ghostFor, holdTarget, bodyTarget, jumpFor, lastPerformance, listSig, nextSetInfo, nextTime, nextTarget, progOf, parseBand, recapStats, replaceInTemplate, removeFromTemplate, templateHas, trendOf, setsDoneCount, WEEK_LETTERS, workSets, findPRs } from '../log.js';
 
 export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
 const NONE = '__none';
@@ -72,10 +72,10 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const lastOf = {}, ghosts = {}, lastGh = {}, targets = {};
   list.forEach(x => {
     const l = lastPerformance(sessions, x.id, key); lastOf[x.id] = l;
-    const tg = !locked && !skipped[x.id] ? (exerciseKind(x) === 'timed' ? holdTarget : nextTarget)(x, l, progOf(settings, x.id), key) : null; targets[x.id] = tg;
+    const tg = !locked && !skipped[x.id] ? (exerciseKind(x) === 'timed' ? holdTarget : exerciseKind(x) === 'bodyweight' ? bodyTarget : nextTarget)(x, l, progOf(settings, x.id), key) : null; targets[x.id] = tg;
     lastGh[x.id] = (exSets[x.id] || []).map((s, i, arr) => ghostFor(x, l, arr, i));
     // The grey numbers in the rows are this week's target; the Last column keeps showing last time.
-    ghosts[x.id] = lastGh[x.id].map((g, i) => tg && tg.hold ? (!(exSets[x.id][i] || {}).warm ? { ...g, secs: tg.secs } : g) : tg && !(exSets[x.id][i] || {}).warm ? { ...g, weight: fmtNum(tg.weight), reps: String(tg.reps) } : g);
+    ghosts[x.id] = lastGh[x.id].map((g, i) => tg && tg.hold ? (!(exSets[x.id][i] || {}).warm ? { ...g, secs: tg.secs } : g) : tg && tg.bodyweight ? (!(exSets[x.id][i] || {}).warm ? { ...g, reps: String(tg.reps), weight: tg.weight > 0 ? fmtNum(tg.weight) : g.weight } : g) : tg && !(exSets[x.id][i] || {}).warm ? { ...g, weight: fmtNum(tg.weight), reps: String(tg.reps) } : g);
   });
   const FO = id => fmtOf(settings, id, list.find(e => e.id === id));
   const jumpOf = id => jumpFor(settings, settings.exJump, id);
@@ -270,7 +270,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         const sets = exSets[x.id] || [], kind = exerciseKind(x), isOpen = openId === x.id, sk = !!skipped[x.id], done = workDone(x), g = ghosts[x.id] || [];
         const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
         const last = lastOf[x.id], jump = jumpOf(x.id), tg = targets[x.id], prog = progOf(settings, x.id), lgh = lastGh[x.id] || [];
-        if (!isOpen) { const sub = sk || done || locked || (kind !== 'loaded' && !(kind === 'timed' && tg)) || wdone.length ? null : tg ? { t: tg.hold ? holdLine(tg) : targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
+        if (!isOpen) { const sub = sk || done || locked || (kind !== 'loaded' && !((kind === 'timed' || kind === 'bodyweight') && tg)) || wdone.length ? null : tg ? { t: tg.hold ? holdLine(tg) : tg.bodyweight ? bodyLine(tg) : targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
           return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: 'none', borderRadius: 10, padding: sub ? '11px 14px' : '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
           <span style={{ minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{done && <Icon name="check" size={15} color={theme.text} />}{x.name}</span>
             {sub && <span data-testid="closed-target" style={{ display: 'block', fontSize: 11.5, color: sub.c, marginTop: 2, fontWeight: 600 }}>{sub.t}</span>}</span>
@@ -289,6 +289,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
           </div>
           {sk && <div style={{ fontSize: 12, color: theme.sub, margin: '10px 0' }}>{'Skipped today. Open the menu to undo.'}</div>}
           {kind === 'timed' && !sk && tg && wdone.length === 0 && <HoldTargetBlock tg={tg} />}
+          {kind === 'bodyweight' && !sk && tg && wdone.length === 0 && <BodyTargetBlock tg={tg} ex={x} unit={settings.unit} />}
           {kind === 'loaded' && !sk && tg && <TargetBlock F={FO(x.id)} tg={tg} ex={x} unit={unit} folded={wdone.length > 0} onProg={() => setSheet({ t: 'jump', id: x.id })} />}
           {kind === 'loaded' && !sk && <LastLine F={FO(x.id)} last={last} today={key} tg={tg} />}
           {kind === 'loaded' && !sk && !locked && last && (!tg || wdone.length > 0) && <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0 0' }}><ProgPill onClick={() => setSheet({ t: 'jump', id: x.id })} /></div>}

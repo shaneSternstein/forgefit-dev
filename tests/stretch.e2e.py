@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.evaluate('window.__osc.length = 0')
     tick(pg, 30)
     o = pg.evaluate('window.__osc')
-    check(o == [1000, 1000, 1000, 880, 880, 1320, 1000], 'player beeps: ticks over the last 3 s, chime at zero, then a tick as the 3 s switch starts: ' + str(o))
+    check(o == [1000, 1000, 1000, 880, 880, 1320], 'player beeps: ticks over the last 3 s, chime at zero, and silence during the 3 s switch to the other side: ' + str(o))
     check('switch to right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:03', 'time up: 3 second "Switch to right" countdown')
     tick(pg, 3)
     check('right' in side(pg) and tid(pg, 'player-time').inner_text() == '0:30', 'then the right side holds 0:30')

@@ -370,3 +370,8 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - Exercise editor has "Muscles worked": main muscle (one of the 10 balance groups) plus optional "Also works", with a "How this works" note. Saved as `exercise.muscles = { g, also: [] }`.
 - `chosenProfile` / `profileFor(id, index, name, ex)` in `balance.js`: the main group gets 70% of the work (100% with no "also"), split inside the group by `GEN`; "also" groups share 30%. Always approximate. Beats name guessing; `primaryGroup`'s cache key includes the choice.
 - No choice: the name rules guess (`GEN_RULES`); no match: the exercise is not counted. Built-in library exercises keep their detailed data unless the person overrides.
+
+## Bodyweight progression, switch silence, credits (dev)
+- `bodyTarget` / `bodyWhy` in `log.js`, `BodyTargetBlock` / `bodyLine` in `TargetBlock.jsx`, wired in LogScreen like the hold target: weakest set reaches the same reps -> +step reps; all sets at the top -> add weight (the jump) or a harder variation and restart at the bottom; "To failure" (no range) -> beat the weakest set; short/missing sets or 3+ weeks away -> repeat. Ghost values prefill the target reps and added weight.
+- Warm-up/cool-down player: no beeps during the 3 s switch countdown (only the hold phase ticks, chimes and 30 s beeps).
+- Settings footer has a Credits block (free-exercise-db, Unlicense; body drawings MIT notice from `CREDIT`).

@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
 const root = path.join(__dirname, '..'), T = path.join(root, 'tests'), JOBS = 4;
 // area -> browser tests; a changed file maps to an area by the first matching pattern. Unmapped changes run the full suite.
 const AREAS = {
-  body: ['body.e2e.py'], stretch: ['stretch.e2e.py'], log: ['log.e2e.py'], whatsnew: ['stretch.e2e.py'],
+  body: ['body.e2e.py'], stretch: ['stretch.e2e.py'], log: ['log.e2e.py', 'bodytarget.e2e.py'], whatsnew: ['stretch.e2e.py'],
   muscles: ['muscles.e2e.py'].concat(require('fs').existsSync(path.join(T, 'balance.e2e.py')) ? ['balance.e2e.py'] : []), progress: ['progress.e2e.py', 'chart.e2e.py'], program: ['program.e2e.py', 'editor.e2e.py', 'program-focus.e2e.py'], settings: ['stretch.e2e.py', 'backup.e2e.py'],
 };
 const RULES = [[/ExerciseEditor|balance|muscleWeights|bands/i, 'muscles'], [/body/i, 'body'], [/stretch/i, 'stretch'], [/release|WhatsNew/i, 'whatsnew'], [/LogScreen|components\/log\/|\/log\.js$|ghost|SetRow/i, 'log'], [/Progress|Consistency|Balance|stats|chart/i, 'progress'], [/Program|Editor|plan|schedule/i, 'program'], [/Settings/i, 'settings']];

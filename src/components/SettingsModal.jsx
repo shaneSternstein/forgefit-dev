@@ -145,6 +145,11 @@ export function SettingsModal({
       <div style={{ fontSize: 11, color: theme.muted, margin: '3px 0 10px' }}>{'Installed app not showing the latest changes?'}</div>
       <button data-testid="reload-latest" disabled={reloading} onClick={reloadLatest} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: '10px 16px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{reloading ? 'Reloading…' : 'Reload latest version'}</button>
       <div style={{ fontSize: 11, color: theme.muted, marginTop: 8 }}>{'Fetches the newest copy and reloads. Your logs are not touched.'}</div>
+      <div data-testid="credits" style={{ textAlign: 'left', margin: '20px 0 0', paddingTop: 14, borderTop: `1px solid ${theme.border}` }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: theme.sub, marginBottom: 6 }}>{'Credits'}</div>
+        <div style={{ fontSize: 11, color: theme.muted, lineHeight: 1.55 }}>{'Exercise photos, how-to steps and stretches come from free-exercise-db by yuhonas and contributors (public domain, Unlicense).'}</div>
+        <div style={{ fontSize: 11, color: theme.muted, lineHeight: 1.55, marginTop: 6 }}>{CREDIT}</div>
+      </div>
     </div>
     </div>
     {bk && data && <div onClick={ev => ev.stopPropagation()}><BackupSheet settings={e} days={data.days} phases={data.phases} sessions={data.sessions} rides={data.rides} onClose={() => setBk(false)} /></div>}
