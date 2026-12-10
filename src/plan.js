@@ -88,7 +88,7 @@ function pool(settings) {
   const eq = enabledEquipment(settings), out = [];
   FULL_LIBRARY.forEach(x => {
     if (!eq.has(x.equip) || !suggestable(x)) return;
-    const pr = profileFor(x.id, {}, x.name); if (!pr) return;
+    const pr = profileFor(x.id, {}, x.name, x); if (!pr) return;
     const type = dayTypeFor(x, pr), g = primaryGroup(x); if (!type || !g) return;
     out.push({ x, type, g, comp: compound(pr), hand: x.imported ? 0 : 1, cred: Object.fromEntries(exerciseGroups({ id: x.id, name: x.name, sets: 10 }).map(o => [o.group, o.sets / 10])) });
   });

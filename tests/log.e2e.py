@@ -373,6 +373,7 @@ with sync_playwright() as p:
     # leaving the page must not stop a running hold; a time can be typed or fixed afterwards
     pg.get_by_text('Progress', exact=True).last.click(); pg.wait_for_timeout(300)
     pg.get_by_text('Log', exact=True).last.click(); pg.wait_for_timeout(400)
+    go_day(pg, 2)  # coming back to Log lands on today; the hold belongs to the day it started on
     check(pg.get_by_test_id('hold-dock').count() == 1, 'hold: still running after switching tabs and back')
     check(int(pg.get_by_test_id('hold-clock').inner_text().split(':')[1]) >= 30 or pg.get_by_test_id('hold-clock').inner_text() >= '01:30', 'hold: the clock kept counting from the real start: ' + pg.get_by_test_id('hold-clock').inner_text())
     pg.get_by_role('button', name='Stop & log').click(); pg.wait_for_timeout(250)

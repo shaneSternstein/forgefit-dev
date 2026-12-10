@@ -38,7 +38,7 @@ export function weeklyRows(settings, days, overrides, phases, focus, range) {
 // Groups that get more than SESSION_MAX sets in one session: [{ group, sets }].
 export function sessionHeavy(exercises) {
   const tot = {}; (exercises || []).forEach(x => {
-    const n = Number(x.sets) || 0; if (!n) return; const v = groupVec(profileFor(x.id, {}, x.name));
+    const n = Number(x.sets) || 0; if (!n) return; const v = groupVec(profileFor(x.id, {}, x.name, x));
     FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; });
   });
   return FOCUS_GROUPS.filter(g => tot[g] > SESSION_MAX).map(g => ({ group: g, sets: r1(tot[g]) }));
@@ -54,7 +54,7 @@ export function suggest(opts) {
   const index = exerciseIndex(days, overrides), eq = enabledEquipment(settings), p0 = targets[0];
   const slots = []; days.forEach((day, d) => { if (day && DAY_TYPES.includes(day.type)) slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))) }); });
   const have = new Set(); slots.forEach(s => s.lists[0].forEach(e => have.add(canon(e.name))));
-  const sessionOf = (slot, extra) => { const tot = {}; slot.lists[0].forEach(e => { const v = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0; FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; }); }); return tot; };
+  const sessionOf = (slot, extra) => { const tot = {}; slot.lists[0].forEach(e => { const v = groupVec(profileFor(e.id, index, e.name, e)), n = Number(e.sets) || 0; FOCUS_GROUPS.forEach(g => { tot[g] = (tot[g] || 0) + v[g] * n; }); }); return tot; };
   const sess = slots.map(s => sessionOf(s));
   // score: how much of the target's missing range the change fills, minus overshoot, minus side effects that push another group above its aim.
   const score = (delta) => {
@@ -71,7 +71,7 @@ export function suggest(opts) {
   const cands = [];
   FULL_LIBRARY.forEach(x => {
     if (!eq.has(x.equip) || !suggestable(x) || primaryGroup(x) !== target) return;
-    const prof = profileFor(x.id, index, x.name), type = dayTypeFor(x, prof); if (!type || have.has(canon(x.name))) return;
+    const prof = profileFor(x.id, index, x.name, x), type = dayTypeFor(x, prof); if (!type || have.has(canon(x.name))) return;
     const gv = groupVec(prof), n = Math.max(2, Math.min(5, Number(x.sets) || 3)), vec = {}; FOCUS_GROUPS.forEach(g => { vec[g] = gv[g] * n; });
     cands.push({ x, prof, type, n, vec, gv });
   });
@@ -84,7 +84,7 @@ export function suggest(opts) {
     // swaps: replace an existing move on a matching day (its set count stays)
     ok.forEach(s => s.lists[0].forEach((e, ei) => {
       if (ei === 0) return;   // never swap out a day's first (main) lift
-      const pe = profileFor(e.id, index, e.name); if (!pe || canon(e.name) === canon(c.x.name)) return;
+      const pe = profileFor(e.id, index, e.name, e); if (!pe || canon(e.name) === canon(c.x.name)) return;
       const ge = groupVec(pe), ns = Number(e.sets) || 0, delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = c.gv[g] * ns - ge[g] * ns; });
       const sw = score(delta); if (sw == null || sw < 1) return;
       out.push({ kind: 'replace', score: sw - 1, name: c.x.name, equip: c.x.equip, sets: ns, reps: c.x.reps, note: c.x.note || '', libId: c.x.id, dayIdx: s.d, dayLabel: s.day.label, phases: targets, from: cur[target], to: r1(cur[target] + delta[target]), effects: fxOf(delta), worked: FOCUS_GROUPS.filter(g => c.gv[g] >= 0.3), replaceName: e.name, _slot: s, _e: e });
@@ -102,7 +102,7 @@ export function suggest(opts) {
 
 // Which groups one exercise works, as weekly sets from this exercise: [{ group, sets }] (0.5 or more), biggest first.
 export function exerciseGroups(x) {
-  const v = groupVec(profileFor(x.id, {}, x.name)), n = Number(x.sets) || 0;
+  const v = groupVec(profileFor(x.id, {}, x.name, x)), n = Number(x.sets) || 0;
   return FOCUS_GROUPS.map(g => ({ group: g, sets: r1(v[g] * n) })).filter(o => o.sets >= 0.5).sort((a, b) => b.sets - a.sets);
 }
 
@@ -116,7 +116,7 @@ export function trim(opts) {
   days.forEach((day, d) => {
     if (!day || !DAY_TYPES.includes(day.type)) return;
     resolveExercises(day, phaseKey(phases[targets[0]])).forEach(e => {
-      const gv = groupVec(profileFor(e.id, index, e.name)), n = Number(e.sets) || 0, per = gv[target]; if (!n || per * n < 0.5) return;
+      const gv = groupVec(profileFor(e.id, index, e.name, e)), n = Number(e.sets) || 0, per = gv[target]; if (!n || per * n < 0.5) return;
       const opt = (kind, k) => { const delta = {}; FOCUS_GROUPS.forEach(g => { delta[g] = -gv[g] * k; }); return { kind, delta, k }; };
       const options = [...(n > 1 ? [opt('sets', 1)] : []), opt('remove', n)];
       let best = null;

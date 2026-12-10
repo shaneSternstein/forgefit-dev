@@ -365,3 +365,8 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 ## What's new rules and test runner (dev)
 - `unseenReleases`: newest big releases get cards (max 5 cards total, the newest always complete); plain releases and big ones that did not fit go on one "Also new" list (max 4). Settings > What's new shows every release (`WhatsNew history`).
 - `node tools/test.js` runs units plus browser tests for files that differ from ../forgefit-dev (4 in parallel, prints failures only). `--full` runs everything (about 2 min): use before syncing to dev and before any live push. `node tools/test.js body log` picks areas by name. Unmapped changes (App.jsx, etc.) fall back to full.
+
+## Custom exercise muscles (dev)
+- Exercise editor has "Muscles worked": main muscle (one of the 10 balance groups) plus optional "Also works", with a "How this works" note. Saved as `exercise.muscles = { g, also: [] }`.
+- `chosenProfile` / `profileFor(id, index, name, ex)` in `balance.js`: the main group gets 70% of the work (100% with no "also"), split inside the group by `GEN`; "also" groups share 30%. Always approximate. Beats name guessing; `primaryGroup`'s cache key includes the choice.
+- No choice: the name rules guess (`GEN_RULES`); no match: the exercise is not counted. Built-in library exercises keep their detailed data unless the person overrides.

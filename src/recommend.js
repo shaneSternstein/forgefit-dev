@@ -27,7 +27,7 @@ export function dayTypeFor(x, prof) {
 // Day types a program can have. push/pull/legs take their own exercises; upper takes push and pull, lower takes legs, full takes everything; 'any' exercises (Core) fit anywhere.
 export const DAY_TYPES = ['push', 'pull', 'legs', 'upper', 'lower', 'full'];
 export const dayAccepts = (dayType, exType) => exType === 'any' || dayType === 'full' || dayType === exType || (dayType === 'upper' && (exType === 'push' || exType === 'pull')) || (dayType === 'lower' && exType === 'legs');
-export const libType = x => dayTypeFor(x, profileFor(x.id, {}, x.name));
+export const libType = x => dayTypeFor(x, profileFor(x.id, {}, x.name, x));
 export const suggestable = x => x.cat !== 'x' && x.cat !== 'o' && x.lvl !== 2;   // no strongman, olympic or expert-level imports
 
 const groupVec = prof => { const v = {}; MUSCLE_TIERS.forEach(([g, cols]) => { v[g] = cols.reduce((a, c) => a + (prof.w[c] || 0), 0); }); return v; };
@@ -72,14 +72,14 @@ export function recommend(opts) {
   const base = ffBalance('All', 0, settings, days, overrides, phases, {}, range), byG = {}; base.groups.forEach(g => { byG[g.name] = g.planVal; });
   const T0 = vecOf(byG), N = occurrences(settings, days, overrides, phases, range, targets);
   const l1a = T => { let tot = 0; for (let i = 0; i < NG; i++) tot += T[i]; if (!tot) return 0; let s = 0; for (let i = 0; i < NG; i++) s += Math.abs(T[i] / tot * 100 - tgtA[i]); return s; };
-  const cands = FULL_LIBRARY.filter(x => eq.has(x.equip) && suggestable(x)).map(x => { const pr = profileFor(x.id, index, x.name), type = dayTypeFor(x, pr); return type ? { x, type, gv: vecOf(groupVec(pr)), key: canon(x.name) } : null; }).filter(Boolean);
+  const cands = FULL_LIBRARY.filter(x => eq.has(x.equip) && suggestable(x)).map(x => { const pr = profileFor(x.id, index, x.name, x), type = dayTypeFor(x, pr); return type ? { x, type, gv: vecOf(groupVec(pr)), key: canon(x.name) } : null; }).filter(Boolean);
   const slots = [];
   for (let d = 0; d < days.length; d++) {
     const day = days[d]; if (!day || !DAY_TYPES.includes(day.type)) continue;
     if (!targets.some(p => N[d + '|' + p])) continue;
     slots.push({ d, day, lists: targets.map(p => resolveExercises(day, phaseKey(phases[p])).map(e => ({ ...e }))), M: targets.reduce((a, p) => a + (N[d + '|' + p] || 0), 0) });
   }
-  const info = new Map(), infoOf = e => { const k = e.id + '|' + e.name; if (!info.has(k)) { const pe = profileFor(e.id, index, e.name); info.set(k, pe ? { gv: vecOf(groupVec(pe)), type: dayTypeFor(e, pe) } : null); } return info.get(k); };
+  const info = new Map(), infoOf = e => { const k = e.id + '|' + e.name; if (!info.has(k)) { const pe = profileFor(e.id, index, e.name, e); info.set(k, pe ? { gv: vecOf(groupVec(pe)), type: dayTypeFor(e, pe) } : null); } return info.get(k); };
   const buf = new Float64Array(NG); let bufTot = 0;
   const evalD = (T, K, cv, ev) => { let tot = 0; for (let i = 0; i < NG; i++) { let v = T[i] + K * (cv[i] - (ev ? ev[i] : 0)); if (v < 0) v = 0; buf[i] = v; tot += v; } bufTot = tot; if (!tot) return 0; let s = 0; for (let i = 0; i < NG; i++) s += Math.abs(buf[i] / tot * 100 - tgtA[i]); return s; };
   const dayOk = (c, slot) => dayAccepts(slot.day.type, c.type);

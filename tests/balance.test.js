@@ -53,4 +53,13 @@ ok(MUSCLE_WEIGHTS.every(r => close(MUSCLE_TIERS.find(t => t[0] === r.g)[1].reduc
 // 8. Plan completion: logged sets over planned-to-date.
 d = B.ffBalance('1W', 0, settings, days, {}, phases, sessions);
 ok(d.completion !== null && d.completion > 0, 'plan completion is computed');
+// custom exercises: muscles chosen by the person
+{ const c1 = B.chosenProfile({ g: 'Back' }, 'Sandbag Carry'), c2 = B.chosenProfile({ g: 'Back', also: ['Core', 'Back', 'Nope'] }, 'Sandbag Carry'), sum = o => Object.values(o).reduce((a, v) => a + v, 0);
+  ok(c1 && close(sum(c1.w), 1) && close(c1.w['Lats'], .4) && c1.approx, 'chosen: one main muscle gets the whole generic split, marked approximate');
+  ok(close(sum(c2.w), 1) && close(c2.w['Lats'], .28) && close(c2.w['Abs'], .3 * .85), 'chosen: main muscle 70%, Also works shares 30% (the main muscle and unknown groups are ignored in Also works)');
+  ok(B.chosenProfile({ g: 'Nope' }, 'x') === null && B.chosenProfile(null, 'x') === null, 'chosen: nothing for an unknown or missing muscle');
+  ok(B.profileFor('c1', {}, 'Sandbag Carry') === null, 'a custom exercise the name rules cannot place is not counted');
+  ok(B.profileFor('c1', {}, 'Sandbag Carry', { id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Back', also: ['Core'] } }).chosen, 'profileFor uses the muscles the person chose');
+  ok(B.profileFor('c1', { c1: { id: 'c1', muscles: { g: 'Core' } } }, 'Sandbag Carry').g === 'Core', 'profileFor finds chosen muscles through the exercise index');
+  ok(B.primaryGroup({ id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Quads' } }) === 'Quads' && B.primaryGroup({ id: 'c1', name: 'Sandbag Carry', muscles: { g: 'Glutes' } }) === 'Glutes', 'primaryGroup follows a changed choice (cache keyed on it)'); }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

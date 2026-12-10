@@ -3,6 +3,7 @@ import { theme } from '../theme.js';
 import { Icon, Label, PrimaryButton } from './ui.jsx';
 import { EQUIPMENT_TYPES } from '../constants.js';
 import { exerciseKind } from '../log.js';
+import { MUSCLE_GROUPS, fallbackProfile, profileFor } from '../balance.js';
 import { GuideSheet } from './log/GuideSheet.jsx';
 
 const KINDS = [['loaded', 'Weight × reps'], ['bodyweight', 'Bodyweight reps'], ['timed', 'Time'], ['carry', 'Distance']];
@@ -26,6 +27,7 @@ export function ExerciseEditorModal({
     pickKind = k => { const reps = kind === 'loaded' || kind === 'bodyweight'; setKind(k); if (k === 'bodyweight') { o('Bodyweight'); if (!reps) y('8–12'); } else if (k === 'loaded') { if (a === 'Bodyweight') o('Dumbbells'); if (!reps) y('8–12'); } else if (k === 'timed') { if (kind !== 'timed') y('30–45 sec'); } else if (kind !== 'carry') y('40 ft'); },
     pickEquip = E => { o(E); if (E === 'Bodyweight' && kind === 'loaded') setKind('bodyweight'); else if (E !== 'Bodyweight' && kind === 'bodyweight') setKind('loaded'); },
     [b, p] = (0, React.useState)(e?.note || ""),
+    [mus, setMus] = (0, React.useState)(e?.muscles || null),
     h = () => {
       n.trim() && t({
         ...e,
@@ -33,7 +35,8 @@ export function ExerciseEditorModal({
         equip: a,
         sets: Number(c),
         reps: m,
-        note: b
+        note: b,
+        ...(mus ? { muscles: mus } : {})
       }, sc);
     };
   return <div style={{
@@ -115,7 +118,19 @@ export function ExerciseEditorModal({
       color: theme.text,
       fontFamily: theme.font,
       boxSizing: "border-box"
-    }} />}</div>}</div>}{<Label>{"Coaching Note (optional)"}</Label>}{<input value={b} onChange={E => p(E.target.value)} placeholder={"e.g. Keep elbows tight"} style={{
+    }} />}</div>}</div>}{(() => {
+      const known = !mus && !!n.trim() && (() => { const pr = profileFor(e?.id, {}, n.trim()); return pr && !pr.approx; })();
+      const guess = !mus && !known && fallbackProfile(n.trim()), eff = mus || (guess ? { g: guess.g, also: [] } : { g: null, also: [] });
+      const chip = on => ({ padding: '7px 12px', borderRadius: 16, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }), setG = g => setMus({ g, also: (eff.also || []).filter(x => x !== g) }), toggleAlso = g => setMus({ g: eff.g, also: eff.also.includes(g) ? eff.also.filter(x => x !== g) : [...eff.also, g] });
+      return <div data-testid="muscle-pick" style={{ margin: '4px 0 14px' }}><Label>{"Muscles worked"}</Label>
+        {known ? <div style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5 }}>{"This exercise already has detailed muscle data built in. Pick a muscle below only if you want to override it."}</div> : null}
+        <div style={{ fontSize: 11, color: theme.muted, margin: '2px 0 8px' }}>{mus ? 'Main muscle' : guess ? 'Main muscle · guessed from the name, tap to change' : known ? 'Main muscle' : 'Main muscle · pick one so it counts in your balance map'}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{MUSCLE_GROUPS.map(g => <button key={g} type="button" aria-label={'Main muscle ' + g} aria-pressed={eff.g === g} onClick={() => setG(g)} style={chip(eff.g === g)}>{g}</button>)}</div>
+        {eff.g ? <><div style={{ fontSize: 11, color: theme.muted, margin: '12px 0 8px' }}>{'Also works (optional)'}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{MUSCLE_GROUPS.filter(g => g !== eff.g).map(g => <button key={g} type="button" aria-label={'Also works ' + g} aria-pressed={eff.also.includes(g)} onClick={() => toggleAlso(g)} style={chip(eff.also.includes(g))}>{g}</button>)}</div></> : null}
+        <div data-testid="muscle-note" style={{ fontSize: 11, color: theme.muted, lineHeight: 1.5, marginTop: 10, background: theme.steel, borderRadius: 10, padding: '9px 11px' }}>{"How this works: the main muscle gets most of the credit (all of it if you pick nothing else), spread across that muscle's parts with a standard split. Muscles under Also works share about 30%. It is an estimate that only feeds your muscle balance map and suggestions. Leave it alone and the app guesses from the name; if it can't, the exercise isn't counted."}</div>
+      </div>;
+    })()}{<Label>{"Coaching Note (optional)"}</Label>}{<input value={b} onChange={E => p(E.target.value)} placeholder={"e.g. Keep elbows tight"} style={{
       width: "100%",
       background: theme.steel,
       border: "none",

@@ -47,13 +47,23 @@ export function exerciseIndex(days, overrides) {
 // The balance group an exercise works most (one of the ten MUSCLE_TIERS groups), or null when it has no profile. Cached by id and name.
 const PRIMARY = new Map();
 export function primaryGroup(x) {
-  const k = x.id + '|' + x.name; if (PRIMARY.has(k)) return PRIMARY.get(k);
-  const pr = profileFor(x.id, {}, x.name); let best = null, bv = 0;
+  const k = x.id + '|' + x.name + '|' + JSON.stringify(x.muscles || ''); if (PRIMARY.has(k)) return PRIMARY.get(k);
+  const pr = profileFor(x.id, {}, x.name, x); let best = null, bv = 0;
   if (pr && pr.w) MUSCLE_TIERS.forEach(([g, cols]) => { const v = cols.reduce((a, c) => a + (pr.w[c] || 0), 0); if (v > bv) { bv = v; best = g; } });
   PRIMARY.set(k, best); return best;
 }
 
-export function profileFor(exId, index, nameHint) {
+// Muscles chosen by the person for an exercise: { g: main group, also: [groups] }. The main group takes 70% of the work (all of it with no
+// "also"), split inside the group by the generic split; the "also" groups share the other 30%. Always marked approximate.
+export const MUSCLE_GROUPS = Object.keys(GEN);
+export function chosenProfile(m, name) {
+  if (!m || !GEN[m.g]) return null;
+  const also = (m.also || []).filter(g => GEN[g] && g !== m.g), w = {}, add = (g, k) => Object.entries(GEN[g]).forEach(([c, v]) => { w[c] = (w[c] || 0) + v * k; });
+  add(m.g, also.length ? .7 : 1); also.forEach(g => add(g, .3 / also.length));
+  return { g: m.g, w, approx: true, chosen: true, name };
+}
+export function profileFor(exId, index, nameHint, ex) {
+  const own = chosenProfile(ex && ex.muscles || (index && index[exId] && index[exId].muscles), nameHint || (ex && ex.name)); if (own) return own;
   const direct = byId[exId]; if (direct) return { g: direct.g, w: direct.w, approx: false, name: direct.n };
   const name = nameHint || (index[exId] && index[exId].name) || '';
   const hit = byName[norm(name)]; if (hit) return { g: hit.g, w: hit.w, approx: false, name: hit.n };
@@ -91,7 +101,7 @@ export function ffBalance(period, off, settings, days, overrides, phases, sessio
     else if (tmpl) { const ph = isRoutineMode(weekNum, phases, settings) ? makeRoutinePhase(phases) : phaseForWeek(weekNum, phases); list = resolveExercises(tmpl, phaseKey(ph)); }
     list.forEach(x => {
       const sets = Number(x.sets) || 0; if (!sets) return;
-      const prof = profileFor(x.id, index, x.name);
+      const prof = profileFor(x.id, index, x.name, x);
       if (!prof) { unPlan += sets; return; }
       prof.approx && (approxPlan += sets);
       addTo(plan, prof.w, sets); dk <= tk && addTo(planToDate, prof.w, sets); note(exPlan, x.id, prof, sets, x.name);
@@ -129,7 +139,7 @@ export function ffBalance(period, off, settings, days, overrides, phases, sessio
 export function ffDayMuscles(exercises, setsDone, days, overrides) {
   const index = exerciseIndex(days, overrides), plan = {}, done = {}; let unmapped = 0, approx = 0;
   (exercises || []).forEach(x => {
-    const sets = Number(x.sets) || 0, d = (setsDone && setsDone[x.id]) || 0, prof = profileFor(x.id, index, x.name);
+    const sets = Number(x.sets) || 0, d = (setsDone && setsDone[x.id]) || 0, prof = profileFor(x.id, index, x.name, x);
     if (!prof) { if (sets || d) unmapped++; return; }
     prof.approx && (sets || d) && approx++;
     addTo(plan, prof.w, sets); addTo(done, prof.w, d);

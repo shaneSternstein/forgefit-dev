@@ -203,7 +203,7 @@ export function musclesOf(ex, days, overrides, n = 3) {
   const v = groupVec(p); return Object.keys(v).filter(k => v[k] >= 0.15).sort((a, b) => v[b] - v[a]).slice(0, n);
 }
 export function swapCandidates(ex, ctx) {
-  const { settings, days, overrides, sessions, limit = 8 } = ctx, index = exerciseIndex(days, overrides), p0 = profileFor(ex.id, index, ex.name);
+  const { settings, days, overrides, sessions, limit = 8 } = ctx, index = exerciseIndex(days, overrides), p0 = profileFor(ex.id, index, ex.name, ex);
   if (!p0) return [];
   const v0 = groupVec(p0), eq = enabledEquipment(settings), inList = new Set((ctx.list || []).map(x => canon(x.name)));
   const lastDone = {}; Object.keys(sessions || {}).sort().forEach(k => Object.keys((sessions[k] && sessions[k].exercises) || {}).forEach(id => { if (workSets(sessions[k].exercises[id]).length) lastDone[id] = k; }));
@@ -211,7 +211,7 @@ export function swapCandidates(ex, ctx) {
   FULL_LIBRARY.forEach(x => {
     const key = canon(x.name); if (inList.has(key) || seen.has(key) || x.id === ex.id) return;
     if (!eq.has(x.equip) || (exerciseKind(x) === 'timed') !== (exerciseKind(ex) === 'timed')) return;
-    const pr = profileFor(x.id, index, x.name); if (!pr) return;
+    const pr = profileFor(x.id, index, x.name, x); if (!pr) return;
     const sim = cosine(v0, groupVec(pr)); if (sim < 0.6) return;
     seen.add(key);
     const done = lastDone[x.id] || lastDone[x.id.replace(/^lb_/, '')] || null;
