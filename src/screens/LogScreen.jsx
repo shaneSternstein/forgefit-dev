@@ -204,9 +204,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const showSt = k => !!plan.day && list.length > 0 && (k === 'w' ? scfg.warm : scfg.cool) && (r >= 0 || Object.keys(stOf(k)).length > 0) && (k === 'c' || !locked || Object.keys(stOf(k).done || {}).length > 0);
   const stCard = k => <StretchCard kind={k} groups={dayGroups} settings={settings} st={stOf(k)} open={!!stOpen[k]} locked={locked && k === 'w'} onToggle={() => setStOpen(o => ({ ...o, [k]: !o[k] }))} onPatch={fn => patchSt(k, fn)} onPlay={() => setPlayer(k)} onSettings={() => setStSet(true)} />;
   const muscles = plan.day ? ffDayMuscles(list, {}, days, overrides).groups.slice(0, 3).map(g => g.name) : [];
-  const [atTop, setAtTop] = React.useState(true);
-  React.useEffect(() => { const f = () => setAtTop(window.scrollY < 12); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
-  const dockPad = restActive || hold ? 210 : 84;
+  const dockPad = restActive || hold ? 210 : 24;
 
   const startedToday = isStarted(key, sessions, draft), canMove = key >= toDateKey(today) && !startedToday && !finished;
   const canTrain = !plan.day && canMove && weekChoices(date, ctx, sessions, draft, rides).some(c => !c.rest && !c.blocked && c.key > key);
@@ -220,20 +218,19 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
   const lastWorkout = (() => { const ks = Object.keys(sessions).filter(k => k < key && sessions[k] && sessions[k].finished).sort(); const k = ks[ks.length - 1]; return k ? { key: k, session: sessions[k], sets: Object.values(sessions[k].exercises || {}).reduce((a, arr) => a + (arr || []).filter(isWorkSet).length, 0) } : null; })();
 
   return <div style={{ fontFamily: theme.font, paddingTop: 8, paddingBottom: dockPad }}>
-    <div data-testid="log-pin" style={{ position: 'sticky', top: 56, zIndex: 20, background: 'linear-gradient(180deg,#14161A,#0E0F12)', borderBottom: `1px solid ${theme.border}`, margin: '0 0 6px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 0', gap: 8 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px 0', gap: 8 }}>
       <button aria-label="Previous week" disabled={toDateKey(stripMonday) <= startBound} onClick={() => setR(v => v - 7)} style={navBtn(toDateKey(stripMonday) <= startBound)}><Icon name="chevron-left" size={18} color={theme.text} /></button>
       <div style={{ textAlign: 'center', flex: 1 }}>
         <div data-testid="log-title" style={{ ...dispTitle, fontSize: 21, color: theme.text }}>{(isToday ? 'Today' : formatWeekdayLong(date)) + ' · ' + (plan.day ? plan.day.label : 'Rest')}</div>
-        <div data-testid="log-sub" style={{ fontSize: 11, color: theme.sub, marginTop: atTop ? 2 : 0, maxHeight: atTop ? 20 : 0, opacity: atTop ? 1 : 0, overflow: 'hidden', transition: 'max-height .15s, opacity .15s' }}>{(settings.cycle ? 'Day ' + (plan.dayIndex + 1) + ' of ' + settings.cycle + ' · ' : '') + (plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest')}</div>
+        <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{(settings.cycle ? 'Day ' + (plan.dayIndex + 1) + ' of ' + settings.cycle + ' · ' : '') + (plan.day ? (muscles.length ? muscles.join(', ') + ' · ' : '') + (finished && saved && saved.dur ? saved.dur : estMinutes(list, settings.setRestTime)) + ' min' : (plan.routine ? 'Routine' : 'Week ' + plan.weekNum) + ' · rest')}</div>
       </div>
       <button aria-label="Next week" onClick={() => setR(v => v + 7)} style={navBtn(false)}><Icon name="chevron-right" size={18} color={theme.text} /></button>
     </div>
 
-    <div data-testid="week-strip" style={{ display: 'flex', gap: 5, padding: '9px 16px 9px' }}>
+    <div data-testid="week-strip" style={{ display: 'flex', gap: 4, padding: '10px 16px 4px' }}>
       {WEEK_LETTERS.map((L, i) => {
         const d = addDays(stripMonday, i), k = toDateKey(d), s = sessions[k], sel = k === key, isT = k === toDateKey(today), rd = rides[k];
-        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 44, borderRadius: 7, background: isT ? `linear-gradient(#1B1D21,#15171A) padding-box, ${theme.cta} border-box` : sel ? theme.metal : theme.metal, border: isT ? '2px solid transparent' : 'none', boxShadow: sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: isT ? `linear-gradient(#1B1D21,#15171A) padding-box, ${theme.cta} border-box` : sel ? theme.metal : theme.metal, border: isT ? '2px solid transparent' : 'none', boxShadow: sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
           <span style={{ fontSize: 9.5, letterSpacing: '0.06em' }}>{L}</span>
           {s && s.finished ? <Icon name="check" size={13} color={theme.text} /> : <span style={{ height: 13 }} />}
           {(s && s.finished) || (plan0(d)) ? <i style={{ position: 'absolute', left: 7, right: 7, bottom: 5, height: 3, borderRadius: 2, background: (s && s.finished ? (s.color || plan0(d)) : plan0(d)) || theme.sub, opacity: s && s.finished ? 1 : 0.4 }} /> : null}
@@ -242,13 +239,13 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       })}
     </div>
 
-    </div>
 
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 16px 0' }}>
       <div style={{ display: 'flex', gap: 6 }}>
       <button aria-label="Go to today" disabled={isToday} onClick={() => setR(0)} style={{ ...chipS(false), background: 'transparent', boxShadow: isToday ? 'none' : `inset 0 0 0 1px ${theme.border}`, color: isToday ? theme.muted : theme.text, cursor: isToday ? 'default' : 'pointer' }}>{isToday ? 'Today' : '↩ Today'}</button>
       {plan.day && canMove && <button aria-label="Move session" data-testid="move-btn" onClick={() => setMoveUi('move')} style={{ ...chipS(false), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="swap" size={14} color={theme.text} />{'Move'}</button>}
       </div>
+      <button aria-label="Rest timer" onClick={() => setRestOpen(true)} style={{ ...chipS(false), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Icon name="timer" size={14} color={theme.text} />{'Rest'}</button>
     </div>
 
     <div style={{ padding: '6px 16px 0' }}>
@@ -357,7 +354,6 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     {stSet && <StretchSettingsSheet settings={settings} z={750} onSave={onSaveSettings} onClose={() => setStSet(false)} />}
     {moveUi && <MoveSheet mode={moveUi} date={date} ctx={ctx} sessions={sessions} draft={draft} rides={rides} onApply={applyMove} onClose={() => setMoveUi(null)} />}
     {undo && <div data-testid="move-toast" style={{ position: 'fixed', left: 12, right: 12, bottom: `calc(${dockBottom} + 14px)`, zIndex: 250, background: '#1F1F22', borderRadius: 10, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 13, color: theme.text, boxShadow: '0 6px 22px rgba(0,0,0,0.5)' }}><span>{undo.msg}</span><button data-testid="move-undo" onClick={doUndo} style={{ background: 'none', border: 'none', color: theme.text, fontFamily: 'inherit', fontSize: 11, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', cursor: 'pointer', padding: 6 }}>{'Undo'}</button></div>}
-    {!restActive && !hold && <button aria-label="Rest timer" data-testid="rest-fab" onClick={() => setRestOpen(true)} style={{ position: 'fixed', right: 16, bottom: 'calc(72px + env(safe-area-inset-bottom,0px))', zIndex: 30, width: 48, height: 48, borderRadius: 24, border: '1.5px solid #F0402F', background: 'linear-gradient(180deg,#26282D,#14161A)', boxShadow: '0 4px 12px rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}><Icon name="timer" size={22} color={theme.text} /></button>}
     {restOpen && <RestSheet presets={[60, 90, 120, 180, 240, 300]} onClose={() => setRestOpen(false)} onStart={n => { setRestOpen(false); startRest(n, null); }} />}
     {picker && <ExercisePicker settings={settings} scope={scopeOpt} currentExercises={list} onSelect={pickLibrary} onCustom={() => { setPicker(false); setCustom(true); }} onClose={() => setPicker(false)} />}
     {custom && <ExerciseEditorModal exercise={null} scope={scopeOpt} onSave={(e, sc) => doAdd({ ...e, id: 'custom_' + Date.now() }, sc)} onClose={() => setCustom(false)} />}
