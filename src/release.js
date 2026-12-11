@@ -2,6 +2,13 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.10', date: '2026-12-10', title: 'A new metal look', items: [
+    { h: 'Dark metal to match the logo', t: 'Cards, buttons and sheets now have a cool gunmetal finish with bright edges, so buttons stand out from the background.' },
+    { h: 'Orange where it matters', t: 'Orange marks your main action, the tab bars, the rest timer, chart bars and today. Light steel shows what is selected or on.' },
+    { h: 'Green for finished', t: 'Checked sets and warm-ups turn a metallic green.' },
+    { h: 'Easier to read', t: 'Grey text is brighter and the dark controls are easier to tell apart.' },
+    { h: 'Less scrolling in Strength', t: 'Overall output is now at the top, and muscle groups fold open and closed. Saved programs tuck the auto ones into a fold.' }
+  ] },
   { version: '19.9', date: '2026-12-10', title: 'Muscles and bodyweight progress', items: [
     { h: 'Pick the muscles for your own exercises', t: 'When you add or edit an exercise, choose the main muscle and anything it also works. Your choice feeds the muscle balance map. A short note on the form explains how.' },
     { h: 'Better muscle guesses', t: 'If you pick nothing, the app still guesses from the name. Bench rows and flat presses now land on the right muscle, and library exercises show their built-in muscles.' },
