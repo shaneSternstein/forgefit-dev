@@ -22,6 +22,6 @@ export function Sheet({ title, eyebrow, onClose, children, z = 300, full = false
 export const Tick = ({ size = 18, color = 'currentColor' }) => <svg viewBox="0 0 24 24" width={size} height={size} style={{ display: 'block' }}><polyline points="5,12.5 10,17.5 19,7" fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 export const MenuRow = ({ title, sub, onClick, danger, right }) => <button onClick={onClick} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, textAlign: 'left', background: 'none', border: 'none', borderBottom: `1px solid ${theme.border}`, padding: '13px 2px', cursor: 'pointer', fontFamily: 'inherit' }}>
-  <div><div style={{ fontSize: 14, fontWeight: 600, color: danger ? theme.accent : theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{sub}</div>}</div>
+  <div><div style={{ fontSize: 14, fontWeight: 600, color: danger ? '#F05563' : theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2 }}>{sub}</div>}</div>
   {right !== undefined ? right : <Icon name="chevron-right" size={16} color={theme.muted} />}
 </button>;

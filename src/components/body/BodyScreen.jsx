@@ -34,7 +34,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
     {n === 0 ? <div data-testid="body-empty" style={{ background: theme.metal, borderRadius: 12, padding: '24px 18px', textAlign: 'center', margin: '8px 0 14px' }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: theme.text, marginBottom: 6 }}>{'Add your first measurements'}</div>
       <div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginBottom: 14 }}>{'Your figure is drawn from tape measurements, so it follows your real shape. Two minutes with a tape. Skip any place you do not want to measure.'}</div>
-      <PrimaryButton onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton></div>
+      <PrimaryButton color={theme.metal} style={{ boxShadow: 'inset 0 0 0 1.5px rgba(240,100,42,.7), inset 0 1px 0 rgba(255,255,255,.1)' }} onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton></div>
       : <>
         <div data-testid="body-figures" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 'clamp(250px, 46vh, 420px)', background: 'radial-gradient(ellipse 80% 60% at 50% 30%, #1b1b1e, #0f0f11)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.05)', overflow: 'hidden', borderRadius: 14, padding: '26px 4px 6px', position: 'relative', flexShrink: 0 }}>
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 38px)', WebkitMaskImage: 'linear-gradient(#000, transparent 85%)', maskImage: 'linear-gradient(#000, transparent 85%)' }} />
@@ -43,13 +43,13 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
         </div>
         <div data-testid="body-hint" style={{ fontSize: 11.5, color: theme.sub, textAlign: 'center', margin: '8px 0 6px', lineHeight: 1.4 }}>{hint}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: theme.sub, marginBottom: 2 }}><span>{'Timeline'}</span><span data-testid="body-when">{whenTxt}</span></div>
-        {n > 1 ? <input aria-label="Timeline" data-testid="body-time" type="range" min={0} max={n - 1} step={0.01} value={t} onChange={e => slide(+e.target.value)} style={{ width: '100%', accentColor: theme.accent, margin: '0 0 6px' }} />
+        {n > 1 ? <input aria-label="Timeline" data-testid="body-time" type="range" min={0} max={n - 1} step={0.01} value={t} onChange={e => slide(+e.target.value)} style={{ width: '100%', accentColor: '#F5622A', margin: '0 0 6px' }} />
           : <div style={{ fontSize: 11.5, color: theme.muted, margin: '2px 0 8px' }}>{'One set of measurements so far. Add another to see change over time.'}</div>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
           <div role="group" aria-label="Color" style={{ flex: 1, display: 'flex', gap: 2, background: theme.metal, borderRadius: 8, padding: 3 }}>
             {[['off', 'Shape'], ['grow', 'Growth'], ['train', 'This week']].map(([k, l]) => <button key={k} data-testid={'tint-' + k} aria-pressed={tint === k} onClick={() => setTint(k)} style={mode(tint === k)}>{l}</button>)}</div>
           <button data-testid="ghost" aria-pressed={ghost} aria-label="Show start shape" disabled={n < 2} onClick={() => setGhost(!ghost)} style={{ width: 52, height: 40, borderRadius: 10, border: '1.5px dashed #FFD2A8', background: ghost ? '#3A2A20' : theme.metal, color: '#FFD2A8', fontSize: 11, fontWeight: 700, cursor: n < 2 ? 'default' : 'pointer', opacity: n < 2 ? .4 : 1, fontFamily: 'inherit' }}>{'Start'}</button></div>
-        <PrimaryButton onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton>
+        <PrimaryButton color={theme.metal} style={{ boxShadow: 'inset 0 0 0 1.5px rgba(240,100,42,.7), inset 0 1px 0 rgba(255,255,255,.1)' }} onClick={() => setMeasure('new')}>{'Measure'}</PrimaryButton>
         <button data-testid="past-entries" onClick={() => setList(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, padding: '12px 0 0', cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}>{'Past entries (' + n + ')'}</button>
       <BodyChanges M={M} entries={entries} sys={sys} />
       </>}
