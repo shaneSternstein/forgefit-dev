@@ -9,9 +9,9 @@ const GREEN = '#E8E8EA', AMBER = theme.accent;
 export const heatRamp = n => n >= 10 ? ['#FF7A2A', '#F4BF3F', '#FFF3C8'] : n >= 4 ? ['#B8321C', '#FF7A2A', '#F4BF3F'] : ['#6E2A1E', '#B8321C', '#FF7A2A'];
 const mix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const rampAt = (r, t) => t < 0.5 ? mix(r[0], r[1], t * 2) : mix(r[1], r[2], (t - 0.5) * 2);
-// One red-to-gold scale for week streaks: week 1 is red, week 10 and on is gold. A run keeps the colours it earned after it ends; the next run starts again at red.
-const STREAK = ['#9E1B2B', '#E0332A', '#F5622A', '#F4BF3F'];
-const streakAt = idx => { const s = Math.min(1, idx / 9) * 3, k = Math.min(2, Math.floor(s)); return mix(STREAK[k], STREAK[k + 1], s - k); };
+// One heat scale for week streaks: week 1 is red, then orange, yellow, pale yellow, and white-hot at week 36. A run keeps the colours it earned after it ends; the next run starts again at red.
+const STREAK = ['#B3202E', '#F5622A', '#F4BF3F', '#FFF3C8', '#FFFFFF'];
+const streakAt = idx => { const s = Math.min(1, idx / 35) * 4, k = Math.min(3, Math.floor(s)); return mix(STREAK[k], STREAK[k + 1], s - k); };
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 // The last 16 weeks as small squares: solid = full week, tinted = counted, empty = missed, dashed = this week.
@@ -36,7 +36,7 @@ export function Pills({ pills }) {
   return <div data-testid="pills">
     <div style={{ display: 'flex', gap: 3, margin: '10px 0 5px' }}>{all.map((k, i) => <span key={i} data-pill={k} style={{ flex: 1, height: 22, borderRadius: 5, ...(heat(k, i) || sty(k)) }} />)}</div>
     <div style={{ display: 'flex', gap: 10, fontSize: 10, color: theme.sub, flexWrap: 'wrap' }}>
-      {key({ background: `linear-gradient(90deg,${STREAK.join(',')})` }, 'full week')}{key({ background: STREAK[2] + '55', border: `1.5px solid ${STREAK[2]}` }, 'counted')}{key({ border: `1px solid ${theme.border}` }, 'missed')}{key({ border: `1.5px dashed ${AMBER}` }, 'this week')}
+      {key({ background: `linear-gradient(90deg,${STREAK.join(',')})` }, 'full week')}{key({ background: STREAK[1] + '55', border: `1.5px solid ${STREAK[1]}` }, 'counted')}{key({ border: `1px solid ${theme.border}` }, 'missed')}{key({ border: `1.5px dashed ${AMBER}` }, 'this week')}
     </div></div>;
 }
 

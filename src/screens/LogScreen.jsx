@@ -300,7 +300,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
               <span>{'Set'}</span><span style={{ textAlign: 'center' }}>{'Last'}</span><span style={{ textAlign: 'center', gridColumn: kind === 'timed' ? '3 / span 2' : undefined }}>{kind === 'timed' ? 'Time' : kind === 'bodyweight' ? '+' + unit : colLabel(FO(x.id), unit)}</span>{kind !== 'timed' && <span style={{ textAlign: 'center' }}>{'Reps'}</span>}<span style={{ textAlign: 'center' }}>{'✓'}</span>
             </div>
             {sets.map((s, i) => { if (!s.warm) n++; const gh = g[i] || {}, lg = lgh[i] || {}, lt = lg.weight ? (kind === 'timed' ? lg.weight + 's' : dispStr(FO(x.id), lg.weight) + '×' + (lg.reps || '?')) : '', cmp = s.done && !s.warm && kind === 'loaded', lw = parseFloat(lg.weight), sw = parseFloat(s.weight), F0 = FO(x.id),
-                rd = cmp && parseFloat(lg.reps) > 0 && parseFloat(s.reps) > 0 ? parseFloat(s.reps) - parseFloat(lg.reps) : null,
+                rd = cmp && lw === sw && parseFloat(lg.reps) > 0 && parseFloat(s.reps) > 0 ? parseFloat(s.reps) - parseFloat(lg.reps) : null,
                 wd = cmp && lw > 0 && sw > 0 ? Math.round((toDisp(F0, sw) - toDisp(F0, lw)) * 100) / 100 : null;
               return <SetRow key={s.k || 'i' + i} F={FO(x.id)} kind={kind} set={s} num={n} ghost={gh} lastText={last ? lt : ''} weightDelta={wd} repDelta={rd} readOnly={locked} holdOn={!!hold && hold.id === x.id && hold.i === i} holdElapsed={hold ? Math.floor((Date.now() - hold.start) / 1000) : 0}
                 onChange={(f, v) => editSet(x.id, i, { [f]: v })} onCheck={() => check(x, i)} onDelete={() => delSet(x, i)} onLabel={() => setSetMenuFor({ id: x.id, i })} onHoldStart={() => startHold(x, i)} />; })}
