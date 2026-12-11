@@ -31,15 +31,13 @@
   #root{min-height:100vh;width:100%}
   /* Orange gradient controls: no outline. Just a hairline of shadow underneath so they sit on the surface. */
   button[style*="rgb(214, 31, 53)"]:not([style*="padding-box"]){box-shadow:0 1px 2px rgba(0,0,0,.55)!important;border-color:transparent!important}
-  /* Dark buttons get a glint: a bright top edge, a soft sheen from the top left and a lighter body than the card they sit on, so they read as buttons. */
-  button[style*="background: rgb(15, 16, 19)"],button[style*="background: rgb(34, 36, 40)"]{background:linear-gradient(180deg,rgba(255,255,255,.14) 0,rgba(255,255,255,0) 1px),linear-gradient(115deg,rgba(255,255,255,.1),rgba(255,255,255,0) 48%),linear-gradient(180deg,#2D3036,#202226)!important;box-shadow:inset 0 0 0 1px rgba(175,190,215,.16),0 1px 2px rgba(0,0,0,.5)!important}
+  /* Dark controls (buttons, steppers, close and ? buttons, rest-timer buttons, day tiles on cards): a body a notch DARKER than the card they sit on, framed by a bright glint along the top and a faint cool hairline all round. */
+  button[style*="rgb(32, 35, 40)"],button[style*="rgb(34, 36, 40)"],button[style*="background: rgb(15, 16, 19)"],span[style*="rgb(32, 35, 40)"],button[style*="solid rgb(48, 52, 58)"]{background:linear-gradient(180deg,rgba(255,255,255,.15) 0,rgba(255,255,255,0) 1px),linear-gradient(115deg,rgba(255,255,255,.06),rgba(255,255,255,0) 50%),linear-gradient(180deg,#1A1C20,#0F1114)!important;border-color:rgba(175,190,215,.2)!important;box-shadow:inset 0 0 0 1px rgba(175,190,215,.16),0 1px 2px rgba(0,0,0,.6)}
+  button[style*="dashed rgb(48, 52, 58)"]{background:rgba(255,255,255,.04)!important;border-color:rgba(175,190,215,.34)!important}
   /* Empty fields sit below the card with a clear edge. */
   input[style*="background: rgb(15, 16, 19)"]{border-color:#4B525B!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-  /* Outline chips and check boxes (a plain border, no fill) get the metal fill and glint so they read as buttons. */
-  button[style*="solid rgb(48, 52, 58)"]{background:linear-gradient(180deg,rgba(255,255,255,.12) 0,rgba(255,255,255,0) 1px),linear-gradient(115deg,rgba(255,255,255,.08),rgba(255,255,255,0) 48%),linear-gradient(180deg,#2A2D33,#1E2024)!important;border-color:rgba(175,190,215,.24)!important;box-shadow:0 1px 2px rgba(0,0,0,.45)}
-  button[style*="dashed rgb(48, 52, 58)"]{background:rgba(255,255,255,.04)!important;border-color:rgba(175,190,215,.34)!important}
-  /* Week day tiles: a lighter body with a glint so each day reads as a tile, rest days included. */
-  button[aria-label^="Go to "]:not([style*="padding-box"]){background:linear-gradient(180deg,rgba(255,255,255,.12) 0,rgba(255,255,255,0) 1px),linear-gradient(180deg,#25282D,#1B1D21)!important;box-shadow:inset 0 0 0 1px rgba(170,185,210,.12)}
+  /* Week day tiles. */
+  button[aria-label^="Go to "]:not([style*="padding-box"]){background:linear-gradient(180deg,rgba(255,255,255,.14) 0,rgba(255,255,255,0) 1px),linear-gradient(180deg,#1E2125,#14161A)!important;box-shadow:inset 0 0 0 1px rgba(175,190,215,.16)}
 </style>
 </head>
 <body>
