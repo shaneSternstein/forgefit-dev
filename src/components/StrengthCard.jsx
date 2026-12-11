@@ -116,7 +116,7 @@ export function StrengthCard({
       width: "100%",
       height: 90,
       display: "block"
-    }}>{buckets.map((b, i) => {
+    }}><defs><linearGradient id="ffBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FF7A2A" /><stop offset="1" stopColor="#D61F35" /></linearGradient></defs>{buckets.map((b, i) => {
     let barCount = buckets.length,
       slot = 280 / barCount,
       bw = Math.max(slot * 0.55, 3),
@@ -124,7 +124,7 @@ export function StrengthCard({
       hasVolume = b.total > 0,
       bh = hasVolume ? b.total / maxV * 72 : showStatus && b.status !== "future" && b.status !== "before" ? 3 : 0,
       by = 82 - bh,
-      fill = hasVolume ? theme.text : b.status === "missed" ? theme.muted : theme.border;
+      fill = hasVolume ? "url(#ffBar)" : b.status === "missed" ? theme.muted : theme.border;
     let baseOp = hasVolume ? 1 : b.status === "missed" ? 0.6 : 0.4,
       dim = selIdx !== null && selIdx !== i;
     return <g key={i} onClick={() => setSel(selIdx === i ? null : {
