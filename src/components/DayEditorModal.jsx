@@ -27,7 +27,7 @@ export function DayEditorModal({
       alignItems: "flex-end",
       zIndex: 400
     }} onClick={l}>{<div style={{
-      background: theme.carbon,
+      background: "linear-gradient(180deg,#181A1E,#121316)",
       borderRadius: "20px 20px 0 0",
       padding: "24px 20px 44px",
       width: "100%",

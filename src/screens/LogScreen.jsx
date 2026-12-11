@@ -230,7 +230,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     <div data-testid="week-strip" style={{ display: 'flex', gap: 4, padding: '10px 16px 4px' }}>
       {WEEK_LETTERS.map((L, i) => {
         const d = addDays(stripMonday, i), k = toDateKey(d), s = sessions[k], sel = k === key, isT = k === toDateKey(today), rd = rides[k];
-        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: sel ? '#1E1E21' : theme.metal, border: 'none', boxShadow: isT ? `inset 0 0 0 1.5px ${theme.phase}` : sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: isT ? `linear-gradient(#1B1D21,#15171A) padding-box, ${theme.btn} border-box` : sel ? '#1E1E21' : theme.metal, border: isT ? '2px solid transparent' : 'none', boxShadow: sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
           <span style={{ fontSize: 9.5, letterSpacing: '0.06em' }}>{L}</span>
           {s && s.finished ? <Icon name="check" size={13} color={theme.text} /> : <span style={{ height: 13 }} />}
           {(s && s.finished) || (plan0(d)) ? <i style={{ position: 'absolute', left: 7, right: 7, bottom: 5, height: 3, borderRadius: 2, background: (s && s.finished ? (s.color || plan0(d)) : plan0(d)) || theme.sub, opacity: s && s.finished ? 1 : 0.4 }} /> : null}
@@ -277,7 +277,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
           <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
         </button>; }
         let n = 0;
-        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.metal, border: 'none', boxShadow: `inset 0 0 0 1px ${theme.accent}99`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
+        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.metal, border: 'none', boxShadow: 'inset 0 2px 0 #F0402F, inset 0 0 0 1px rgba(170,185,210,.12)', borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div role="button" onClick={() => setOpen(NONE)} style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: theme.text }}>{x.name}</div>

@@ -9,7 +9,7 @@ import { sessionsOf, scheduleOf, itemsOfCurrent, cycleItems, weekItems, defaultW
 const Pri = ({ disabled, style, children, ...r }) => <button disabled={disabled} {...r} style={{ width: '100%', background: disabled ? theme.raised : theme.btn, color: disabled ? theme.muted : theme.white, border: 'none', borderRadius: 8, padding: '14px 16px', fontWeight: 700, fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '0.09em', fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}>{children}</button>;
 const WS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], WL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const eyebrow = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '12px 0 6px' };
-const chip = on => ({ height: 34, padding: '0 13px', borderRadius: 7, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', background: on ? theme.text : theme.metal, color: on ? theme.black : theme.text });
+const chip = on => ({ height: 34, padding: '0 13px', borderRadius: 7, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', background: on ? theme.btn : theme.metal, color: on ? '#fff' : theme.text });
 const mini = { background: 'none', border: `1px solid ${theme.border}`, borderRadius: 6, minWidth: 30, height: 30, color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
 const fmt = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const patOf = items => items.map(x => x.rest ? '-' : 'S').join('');
