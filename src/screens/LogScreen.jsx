@@ -33,7 +33,7 @@ const navBtn = disabled => ({ background: theme.metal, border: 'none', borderRad
 export const chipS = on => ({ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 7, border: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'inherit', cursor: 'pointer', background: on ? theme.btn : theme.metal, color: on ? '#fff' : theme.text, whiteSpace: 'nowrap' });
 const mono = { fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted };
 
-const pillBtn = { background: 'transparent', border: `1px solid #3A3A3E`, borderRadius: 999, color: theme.text, fontSize: 12, fontWeight: 700, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' };
+const pillBtn = { background: theme.metal, border: `1px solid rgba(175,190,215,.24)`, boxShadow: '0 1px 2px rgba(0,0,0,.45)', borderRadius: 999, color: theme.text, fontSize: 12, fontWeight: 700, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' };
 export function LogScreen({ settings, sessions, rides, days, overrides, phases, draft, setDraft, onSaveSession, onSaveRide, onSaveOverrides, onSaveDays, onSaveSettings, onSaveAllSessions, notes, onSaveNotes, onOpenProgress, startRest, skipRest, restActive, beep, dockBottom = DOCK_BOTTOM }) {
   const [r, setR] = React.useState(0), [open, setOpen] = React.useState(null);
   const [menu, setMenu] = React.useState(null), [sheet, setSheet] = React.useState(null), [setMenuFor, setSetMenuFor] = React.useState(null);

@@ -515,8 +515,9 @@ export function ProgramEditor({
       marginBottom: 14,
       flexWrap: "wrap"
     }}>{lp.map((P, Pi) => <button key={P.id} onClick={() => sap(Pi)} style={{
-      background: ap === Pi ? theme.btn : "transparent",
+      background: ap === Pi ? theme.btn : theme.metal,
       border: "none",
+      boxShadow: ap === Pi ? "none" : "inset 0 0 0 1px rgba(175,190,215,.2)",
       color: ap === Pi ? '#fff' : theme.sub,
       borderRadius: 8,
       padding: "6px 12px",
