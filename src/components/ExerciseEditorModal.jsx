@@ -89,7 +89,7 @@ export function ExerciseEditorModal({
       borderRadius: 8,
       padding: "9px 6px",
       cursor: "pointer",
-      color: a === E ? "#fff" : theme.sub,
+      color: a === E ? theme.black : theme.sub,
       fontSize: 12,
       fontFamily: "inherit",
       fontWeight: a === E ? 700 : 400

@@ -59,7 +59,7 @@ export function DayEditorModal({
       borderRadius: 7,
       padding: "7px 4px",
       cursor: "pointer",
-      color: c === y ? "#fff" : theme.sub,
+      color: c === y ? theme.black : theme.sub,
       fontSize: 10,
       fontFamily: "inherit",
       fontWeight: c === y ? 700 : 400

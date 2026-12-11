@@ -99,7 +99,7 @@ export function Onboarding({
         border: "none",
         borderRadius: 8,
         padding: "10px",
-        color: unit === u ? "#fff" : theme.sub,
+        color: unit === u ? theme.black : theme.sub,
         fontWeight: 700,
         fontSize: 14,
         cursor: "pointer",

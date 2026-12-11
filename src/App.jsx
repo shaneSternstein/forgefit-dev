@@ -118,18 +118,18 @@ export function App() {
       <InfoButton onClick={() => setInfo(true)} />
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.metal, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
-    <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
+    <div style={{ flex: 1, overflowY: tab === 'log' ? 'visible' : 'auto', paddingBottom: 80, paddingTop: 56 }}>
       {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveAllSessions={saveAllSessions} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
       {tab === 'program' && <ProgramScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} onSaveDays={saveDays} onSaveOverrides={saveOverrides} phases={phases} onSavePhases={savePhases} onSaveSettings={saveSettings} onOpenSettings={() => setShowSettings(true)} dockBottom={dockBottom} restActive={!!rest} />}
       {tab === 'progress' && <ProgressScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} notes={notes} onSaveSettings={saveSettings} onOpenProgram={() => setTab('program')} onOpenSettings={() => setShowSettings(true)} />}
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
+    <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}><defs><linearGradient id="ffTab" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stopColor="#D61F35" /><stop offset=".5" stopColor="#F0402F" /><stop offset="1" stopColor="#F5622A" /></linearGradient></defs></svg>
     <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: 'linear-gradient(180deg,#14161A,#0C0D0F)', borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
       {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
-        {on && <i aria-hidden="true" style={{ position: 'absolute', top: -1, left: '22%', right: '22%', height: 4, borderRadius: '0 0 3px 3px', background: theme.cta }} />}
-        <Icon name={t.icon} size={22} color={on ? theme.text : theme.muted} />
-        <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
+        <Icon name={t.icon} size={22} strokeWidth={on ? 2.4 : 2} color={on ? 'url(#ffTab)' : theme.muted} />
+        <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', ...(on ? { backgroundImage: theme.cta, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' } : { color: theme.muted }) }}>{t.label}</span>
       </button>; })}
     </div>
     {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} onHistory={() => { setShowSettings(false); setHist(true); }} />}

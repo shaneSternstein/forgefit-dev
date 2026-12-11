@@ -298,10 +298,10 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Exercise menu').first.click(); pg.get_by_role('dialog').get_by_text('Set all weights').click(); pg.wait_for_timeout(150)
     pg.get_by_label('Weight for all sets').fill('150'); pg.get_by_role('dialog').get_by_role('button', name='Apply to', exact=False).click(); pg.wait_for_timeout(200)
     check(all(pg.get_by_label(f'Weight set {i}', exact=True).input_value() == '150' for i in (1, 2, 3, 4)) and pg.get_by_label('Weight set W', exact=True).input_value() == '', 'Set all weights fills every working set and leaves the warm-up alone')
-    chk(pg, 1); check(pg.get_by_test_id('trend').first.inner_text() == '▲', 'a heavier-than-last-time set shows ▲')
+    chk(pg, 1); check(pg.get_by_test_id('wt-delta').first.inner_text() == '+15', 'a heavier-than-last-time set shows how much heavier')
     pg.get_by_test_id('rest-dock').get_by_role('button', name='Skip').click(); pg.wait_for_timeout(100)
     pg.get_by_label('Weight set 2', exact=True).fill('135'); chk(pg, 2)
-    check(pg.get_by_test_id('trend').nth(1).inner_text() == '=', 'the same weight as last time shows =')
+    check(pg.get_by_test_id('wt-delta').nth(1).inner_text() == '=', 'the same weight as last time shows =')
     pg.get_by_test_id('rest-dock').get_by_role('button', name='Skip').click(); pg.wait_for_timeout(100)
     # remove: added-today exercise only offers a plain Remove; program exercises offer both
     pg.get_by_role('button', name='Add exercise').click(); pg.wait_for_timeout(300)

@@ -75,34 +75,35 @@ export function StretchSettingsSheet({ settings, onSave, onClose, z }) {
 const Photo = ({ id, i }) => { const [src, setSrc] = React.useState(imageUrl(id, i)), [bad, setBad] = React.useState(false); if (bad) return null; return <img alt="" src={src} onError={() => src.includes('jsdelivr') ? setSrc(imageUrl(id, i, true)) : setBad(true)} style={{ flex: 1, minWidth: 0, width: '50%', maxHeight: '22vh', objectFit: 'cover', borderRadius: 10, background: theme.metal }} />; };
 const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 // Guided player. Counts each step down; one-sided holds do Left, a short "switch" countdown, then Right.
+const PREP_SECS = 5;
 export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) {
   const cfg = stretchCfg(settings), steps = React.useMemo(() => stepsOf(items, kind, cfg), []);
   const [i, setI] = React.useState(0), [left, setLeft] = React.useState(steps[0] ? steps[0].secs : 0), [phase, setPhase] = React.useState('hold'), [paused, setPaused] = React.useState(false), [fin, setFin] = React.useState(false), [how, setHow] = React.useState(false), [bad, setBad] = React.useState(false);
-  const step = steps[i], item = step && items[step.idx], next = steps[i + 1], lastOfItem = step && (!next || next.idx !== step.idx);
+  const step = steps[i], next = steps[i + 1], prep = phase === 'prep' && !!next, item = step && items[prep ? next.idx : step.idx], lastOfItem = step && (!next || next.idx !== step.idx);
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   React.useEffect(() => { let lock = null; try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); } catch (e) {} return () => { try { lock && lock.release(); } catch (e) {} }; }, []);
   const beeped = React.useRef(''), ding = (k, tag) => { if (!beep || beeped.current === tag) return; beeped.current = tag; try { beep(k); } catch (e) {} };
   const go = j => { if (j < 0) j = 0; if (j >= steps.length) { setFin(true); buzz([120, 80, 120]); return; } setI(j); setLeft(steps[j].secs); setPhase('hold'); setBad(false); };
-  const finishItem = () => { if (lastOfItem && item) onDone(item.id); };
+  const finishItem = () => { if (lastOfItem && step) onDone(items[step.idx].id); };
   const advance = () => { finishItem(); go(i + 1); };
   React.useEffect(() => {
     if (fin || paused || !step) return;
     // Sound (respects the timer beep volume): ticks over the last 3 s, a chime at zero, one soft beep every 30 s of a long hold.
-    if (phase === 'hold' && left >= 1 && left <= 3) ding('tick', phase + i + ':' + left);
+    if ((phase === 'hold' || phase === 'prep') && left >= 1 && left <= 3) ding('tick', phase + i + ':' + left);
     else if (phase === 'hold' && left <= 0) ding('chime', phase + i + ':0');
     else if (phase === 'hold' && step.secs - left > 0 && (step.secs - left) % 30 === 0) ding('soft', phase + i + ':m' + left);
     if (left <= 0) {
-      if (phase === 'hold') { if (!cfg.auto) return; buzz(150); if (next && next.idx === step.idx) { setPhase('switch'); setLeft(SWITCH_SECS); } else advance(); }
+      if (phase === 'hold') { if (!cfg.auto) return; buzz(150); if (next && next.idx === step.idx) { setPhase('switch'); setLeft(SWITCH_SECS); } else if (next) { finishItem(); setPhase('prep'); setLeft(PREP_SECS); } else advance(); }
       else { buzz(250); go(i + 1); }
       return;
     }
     const t = setTimeout(() => setLeft(v => v - 1), 1000); return () => clearTimeout(t);
   }, [left, phase, paused, fin, i]);
-  const total = phase === 'switch' ? SWITCH_SECS : step ? step.secs : 1, ramp = kind === 'w' ? HEAT : COLD, R = 92, C = 2 * Math.PI * R, frac = total ? Math.max(0, Math.min(1, left / total)) : 0, gid = 'ring' + kind;
+  const total = phase === 'switch' ? SWITCH_SECS : prep ? PREP_SECS : step ? step.secs : 1, ramp = kind === 'w' ? HEAT : COLD, R = 92, C = 2 * Math.PI * R, frac = total ? Math.max(0, Math.min(1, left / total)) : 0, gid = 'ring' + kind;
   const waiting = !cfg.auto && left <= 0 && phase === 'hold';
   return <div role="dialog" aria-label={NAME[kind] + ' player'} data-testid="stretch-player" style={{ position: 'fixed', inset: 0, zIndex: 700, background: theme.black, display: 'flex', flexDirection: 'column', padding: '16px 20px calc(20px + env(safe-area-inset-bottom, 0px))', fontFamily: theme.font }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <StretchIcon kind={kind} size={22} /><span style={{ ...mono, flex: 1, color: theme.sub }}>{NAME[kind] + (fin ? '' : ' · ' + (step.idx + 1) + ' of ' + items.length)}</span>
+      <StretchIcon kind={kind} size={22} /><span style={{ ...mono, flex: 1, color: theme.sub }}>{NAME[kind] + (fin ? '' : ' · ' + ((prep ? next.idx : step.idx) + 1) + ' of ' + items.length)}</span>
       {!fin && <button aria-label="How to" data-testid="player-how" onClick={() => setHow(true)} style={{ background: theme.metal, border: 'none', borderRadius: 8, height: 34, padding: '0 12px', color: theme.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>}
       <button aria-label="Close player" data-testid="player-close" onClick={onClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 34, height: 34, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={theme.text} /></button>
     </div>
@@ -115,17 +116,17 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
         <div style={{ ...dispTitle, fontSize: 26, textAlign: 'center', color: theme.text, lineHeight: 1.1 }}>{item.n}</div>
         <div style={{ position: 'relative', width: 208, height: 208 }}>
           <svg width="208" height="208" viewBox="0 0 208 208" style={{ transform: 'rotate(-90deg)' }}><defs><linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">{ramp.map((c, k) => <stop key={k} offset={k / 2} stopColor={c} />)}</linearGradient></defs>
-            <circle cx="104" cy="104" r={R} fill="none" stroke={theme.steel} strokeWidth="10" /><circle cx="104" cy="104" r={R} fill="none" stroke={phase === 'switch' ? theme.sub : 'url(#' + gid + ')'} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg>
+            <circle cx="104" cy="104" r={R} fill="none" stroke={theme.steel} strokeWidth="10" /><circle cx="104" cy="104" r={R} fill="none" stroke={phase === 'switch' || prep ? theme.sub : 'url(#' + gid + ')'} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} style={{ transition: 'stroke-dashoffset 1s linear' }} /></svg>
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <div data-testid="player-time" style={{ ...disp, fontSize: 56, color: theme.text, lineHeight: 1 }}>{clock(Math.max(0, left))}</div>
-            <div data-testid="player-side" style={{ ...mono, marginTop: 6, color: phase === 'switch' ? theme.warn : theme.sub, fontSize: 11 }}>{phase === 'switch' ? 'Switch to ' + (next ? next.side.toLowerCase() : '') : step.side ? (step.dir ? step.side : step.side + ' side') : kind === 'w' ? 'Keep moving' : 'Hold'}</div>
+            <div data-testid="player-side" style={{ ...mono, marginTop: 6, color: phase === 'switch' ? theme.warn : theme.sub, fontSize: 11 }}>{prep ? 'Get ready' : phase === 'switch' ? 'Switch to ' + (next ? next.side.toLowerCase() : '') : step.side ? (step.dir ? step.side : step.side + ' side') : kind === 'w' ? 'Keep moving' : 'Hold'}</div>
           </div></div>
-        <div style={{ fontSize: 12, color: theme.sub, height: 16 }}>{waiting ? 'Time is up. Tap Next when you are ready.' : (phase === 'switch' ? '' : next ? 'Next: ' + items[next.idx].n + (next.side && next.idx !== step.idx ? ' · ' + next.side : '') : 'Last one')}</div>
+        <div style={{ fontSize: 12, color: theme.sub, height: 16 }}>{waiting ? 'Time is up. Tap Next when you are ready.' : (phase === 'switch' || prep ? '' : next ? 'Next: ' + items[next.idx].n + (next.side && next.idx !== step.idx ? ' · ' + next.side : '') : 'Last one')}</div>
       </div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
         <button data-testid="player-back" aria-label="Back" onClick={() => go(i - 1)} disabled={i === 0} style={{ ...pb, opacity: i === 0 ? 0.35 : 1 }}>{'Back'}</button>
         <button data-testid="player-pause" onClick={() => setPaused(p => !p)} style={{ ...pb, flex: 1.4, background: theme.cta, color: '#fff' }}>{paused ? 'Resume' : 'Pause'}</button>
-        <button data-testid="player-next" aria-label="Next" onClick={advance} style={pb}>{'Next'}</button>
+        <button data-testid="player-next" aria-label="Next" onClick={prep ? () => go(i + 1) : advance} style={pb}>{'Next'}</button>
       </div>
       <div style={{ textAlign: 'center', fontSize: 10.5, color: theme.muted, marginTop: 10 }}>{'Screen stays on while this is open'}</div>
     </>}

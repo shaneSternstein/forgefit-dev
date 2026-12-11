@@ -381,7 +381,7 @@ export function ProgramEditor({
       borderRadius: 8,
       padding: "6px 14px",
       cursor: "pointer",
-      color: p ? "#fff" : theme.sub,
+      color: p ? theme.black : theme.sub,
       fontSize: 12,
       fontWeight: 700,
       fontFamily: "inherit"
@@ -498,7 +498,7 @@ export function ProgramEditor({
       fontFamily: theme.font,
       letterSpacing: "0.04em",
       textTransform: "uppercase",
-      color: O === B ? "#fff" : theme.sub,
+      color: O === B ? theme.black : theme.sub,
       transition: "all 0.15s"
     }}>{U}</button>)}</div>}{<div style={{
       fontSize: 10,
