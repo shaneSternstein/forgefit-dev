@@ -114,7 +114,7 @@ export function App() {
   if (!settings) return <Onboarding onComplete={async (s, prog) => { if (prog) { await saveDays(prog.days); await savePhases(prog.phases); await saveOverrides({}); } setMeta({ lastWelcomeDate: todayKey(), seenVersion: RELEASE_VERSION, introSeen: true }); if (!navigator.webdriver || /intro/.test(location.search + location.hash)) setIntro(true); setSettings(s); }} />;
 
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: theme.font, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(11,11,12,0.94)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: '#0A0B0D', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
       <InfoButton onClick={() => setInfo(true)} />
       <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.metal, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
