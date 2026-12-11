@@ -28,7 +28,7 @@ export function StretchCard({ kind, groups, settings, st, open, onToggle, onPatc
           <span style={{ display: 'block', fontSize: 11, color: theme.sub, marginTop: 1 }}>{items.length + ' stretches · about ' + mins + ' min' + (kind === 'w' ? ' · dynamic' : ' · hold')}</span></span>
       </button>
       <span data-testid={tid + '-count'} style={{ fontSize: 11, fontFamily: theme.font, color: n === items.length && n ? theme.up : theme.sub }}>{n + '/' + items.length}</span>
-      {!locked && <button data-testid={tid + '-play'} onClick={onPlay} style={{ background: theme.metal, border: '1px solid rgba(240,100,42,.55)', borderRadius: 8, height: 30, padding: '0 12px', color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'Play all'}</button>}
+      {!locked && <button data-testid={tid + '-play'} onClick={onPlay} style={{ background: theme.metal, border: '1px solid rgba(240,100,42,.35)', borderRadius: 8, height: 30, padding: '0 12px', color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'Play all'}</button>}
     </div>
     {open && <div style={{ padding: '0 12px 8px' }}>
       {items.map(it => { const on = !!done[it.id];
