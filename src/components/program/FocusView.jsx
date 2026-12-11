@@ -8,7 +8,7 @@ import { PhaseChips } from './PhaseChips.jsx';
 
 const chip = on => ({ padding: '8px 14px', borderRadius: 7, border: `1px solid ${on ? 'transparent' : theme.border}`, background: on ? theme.btn : 'transparent', color: on ? theme.black : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const stepper = { width: 30, height: 30, borderRadius: 8, border: `1px solid ${theme.border}`, background: theme.black, color: theme.text, fontSize: 16, cursor: 'pointer', fontFamily: 'inherit', padding: 0 };
-const dial = (on, normal) => ({ padding: '5px 10px', borderRadius: 8, border: `1.5px solid ${on ? (normal ? 'rgba(183,194,209,.95)' : 'transparent') : theme.border}`, background: on ? (normal ? theme.metal : theme.btn) : 'transparent', color: on ? (normal ? '#D9E1EC' : '#fff') : theme.sub, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const dial = (on) => ({ padding: '5px 10px', borderRadius: 8, border: `1.5px solid ${on ? 'transparent' : theme.border}`, background: on ? theme.btn : 'transparent', color: on ? theme.black : theme.sub, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 
 // Focus: pick what you are aiming for. The radar is shown by default: dashed band = your aim, solid = your plan.
 export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims }) {

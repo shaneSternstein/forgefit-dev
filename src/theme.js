@@ -26,7 +26,7 @@ export const theme = {
     metalWell: "linear-gradient(180deg,#0D0E10,#111215)",
     btn: "linear-gradient(180deg,#B7C2D1,#8794A8)",   // selected / on: light steel
     cta: "linear-gradient(135deg,#D61F35,#F0402F 50%,#F5622A)",   // the one primary action, today, brand
-    done: "linear-gradient(135deg,#1C8548,#2FB763)",   // finished
+    done: "linear-gradient(180deg,rgba(255,255,255,.28) 0,rgba(255,255,255,0) 1px),linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),linear-gradient(180deg,#2FB763,#1C8548)",   // finished
     font: "FF,system-ui,-apple-system,sans-serif",
     fontDisplay: "FD,FF,system-ui,sans-serif"
   };

@@ -381,3 +381,4 @@ Cool gunmetal surfaces in place of flat steel: `theme.metal` (1px top highlight 
 
 ## Color roles (dev only)
 `theme.cta` (orange gradient) = primary action, top tab bars (Progress, Shape program, Body modes), bottom tab line (4px), rest-timer progress, chart bars, today's ring, brand. `theme.btn` (soft steel gradient, dark text) = selected chips, segments, toggles that are on (dark knob), sliders. `theme.done` (green gradient) = checked sets and warm-up checks. Gold stays for records and streaks. Danger text is a lighter red, never the gradient. The Focus default "Normal" dial is a steel outline when selected.
+Update: selected Focus dials, including Normal, use `theme.btn` (steel with dark text). `theme.done` green carries the metal sheen (1px top highlight plus a diagonal sheen).
