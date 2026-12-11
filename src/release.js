@@ -2,6 +2,13 @@
 // People see the "What's new" screen once, the first time they open the app on a version they have not seen.
 // Write for the person using the app, in plain words: what changed and where to find it. Keep to 3 to 6 items.
 export const RELEASES = [
+  { version: '19.11', date: '2026-12-11', title: 'Clearer sets and streaks', items: [
+    { h: 'See how each set changed', t: 'After you check a set, small badges show how much the weight changed from last time, and the reps when the weight stayed the same. Up is yellow for weight and green for reps, down is red.' },
+    { h: 'Hotter streaks', t: 'Streak squares now run from red through orange and yellow to white-hot at 36 weeks. Finished streaks keep their colors and a new one starts at red.' },
+    { h: 'Five seconds between stretches', t: 'Warm-ups and cool-downs now pause for a short Get ready countdown before the next stretch.' },
+    { h: 'Easier to find your way', t: 'The bottom tab you are on glows orange, the Progress tabs stay in place as you scroll, and logged days in History are dark tiles.' },
+    { h: 'Fixes', t: 'Selected buttons in the exercise editor now use dark text like the rest.' }
+  ] },
   { version: '19.10', date: '2026-12-10', title: 'A new metal look', items: [
     { h: 'Dark metal to match the logo', t: 'Cards, buttons and sheets now have a cool gunmetal finish with bright edges, so buttons stand out from the background.' },
     { h: 'Orange where it matters', t: 'Orange marks your main action, the tab bars, the rest timer, chart bars and today. Light steel shows what is selected or on.' },
