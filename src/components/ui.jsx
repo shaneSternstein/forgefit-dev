@@ -134,7 +134,7 @@ export const Card = ({
     style: t = {},
     ...rest
   }) => <div {...rest} style={{
-      background: theme.steel,
+      background: theme.metal,
       borderRadius: 10,
       padding: "13px 14px",
       marginBottom: 8,
@@ -179,7 +179,7 @@ export function DurationInput({
         flexDirection: "column",
         alignItems: "center",
         gap: 0,
-        background: theme.steel,
+        background: theme.metal,
         borderRadius: 8,
         overflow: "hidden",
         width: 70

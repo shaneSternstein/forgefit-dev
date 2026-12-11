@@ -37,7 +37,7 @@ export function WeekDayPickerModal({
       flexDirection: "column",
       gap: 8
     }}>{<button onClick={() => l("template")} style={{
-      background: theme.steel,
+      background: theme.metal,
       border: "none",
       borderRadius: 10,
       padding: "12px 16px",
@@ -53,7 +53,7 @@ export function WeekDayPickerModal({
       fontSize: 11,
       color: theme.muted
     }}>{"Changes apply to every unlogged session of this day going forward."}</div>}</button>}{<button onClick={() => l("week")} style={{
-      background: theme.steel,
+      background: theme.metal,
       border: "none",
       borderRadius: 10,
       padding: "12px 16px",

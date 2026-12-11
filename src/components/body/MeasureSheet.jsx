@@ -9,7 +9,7 @@ import { HowSheet } from './HowSheet.jsx';
 import { bodyOf, cleanEntry, fromDisp, heightOk, HEIGHT_LIMITS, LIMITS, saveEntries, statesOf, sysOf, toDisp, unitLabel } from '../../body/data.js';
 
 const inp = { background: theme.carbon, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '9px 10px', fontSize: 15, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box', outline: 'none', width: '100%', textAlign: 'right', minWidth: 0 };
-const seg = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub });
+const seg = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub });
 // A number box with its unit shown inside on the right, so a filled box still says what it holds.
 const Num = ({ unit, style, ...rest }) => <div style={{ position: 'relative', minWidth: 0 }}><input type="number" inputMode="decimal" step="any" {...rest} style={{ ...inp, paddingRight: 34, ...style }} /><span aria-hidden="true" style={{ position: 'absolute', right: 10, top: 0, bottom: 0, display: 'flex', alignItems: 'center', fontSize: 11, color: theme.muted, pointerEvents: 'none' }}>{unit}</span></div>;
 const dstr = (inches, sys) => inches == null ? '' : String(toDisp(inches, sys));

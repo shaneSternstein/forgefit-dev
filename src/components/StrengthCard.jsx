@@ -155,8 +155,8 @@ export function StrengthCard({
       fontWeight: 700,
       padding: "6px 11px",
       borderRadius: 7,
-      background: p === period ? theme.text : "transparent",
-      color: p === period ? theme.black : theme.muted
+      background: p === period ? theme.btn : "transparent",
+      color: p === period ? "#fff" : theme.muted
     }}>{p}</button>)}</div>}{<div style={{
       fontSize: 10,
       color: theme.muted,

@@ -54,7 +54,7 @@ export function DayEditorModal({
       gap: 5,
       marginBottom: 14
     }}>{WEEKDAY_NAMES.map(y => <button key={y} onClick={() => f(y)} style={{
-      background: c === y ? theme.text : theme.steel,
+      background: c === y ? theme.text : theme.metal,
       border: "none",
       borderRadius: 7,
       padding: "7px 4px",
@@ -65,7 +65,7 @@ export function DayEditorModal({
       fontWeight: c === y ? 700 : 400
     }}>{y.slice(0, 3)}</button>)}</div>}{<Label>{"Session Label"}</Label>}{<input value={n} onChange={y => i(y.target.value)} placeholder={"e.g. Push A, Upper Body, Chest Day"} style={{
       width: "100%",
-      background: theme.steel,
+      background: theme.metal,
       border: "none",
       borderRadius: 10,
       padding: "12px 14px",
@@ -88,7 +88,7 @@ export function DayEditorModal({
       outline: "none",
       boxShadow: a === y.value ? `0 0 0 1px ${y.value}` : ""
     }} />)}</div>}{<div style={{
-      background: theme.steel,
+      background: theme.metal,
       border: "none",
       borderRadius: 10,
       padding: "10px 14px",

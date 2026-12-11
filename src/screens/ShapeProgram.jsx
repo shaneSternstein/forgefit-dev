@@ -24,9 +24,9 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
   return <div role="dialog" aria-label="Shape program" style={{ position: 'fixed', inset: 0, zIndex: 100, background: theme.black, display: 'flex', flexDirection: 'column', fontFamily: theme.font }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px 4px', flexShrink: 0 }}>
       <div style={{ ...dispTitle, fontSize: 24, color: theme.text }}>{'Shape program'}</div>
-      <button aria-label="Close" onClick={tryClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={16} color={theme.sub} /></button>
+      <button aria-label="Close" onClick={tryClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={16} color={theme.sub} /></button>
     </div>
-    <div role="tablist" style={{ display: 'flex', gap: 4, margin: '6px 16px 8px', background: theme.steel, border: 'none', borderRadius: 8, padding: 3, flexShrink: 0 }}>
+    <div role="tablist" style={{ display: 'flex', gap: 4, margin: '6px 16px 8px', background: theme.metal, border: 'none', borderRadius: 8, padding: 3, flexShrink: 0 }}>
       {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 6, background: tab === k ? theme.text : 'transparent', color: tab === k ? theme.black : theme.muted, fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{l}{k === 'plan' && dirty ? ' •' : ''}</button>)}
     </div>
     {tab === 'plan' && rows && <div data-testid="plan-ribbon" style={{ padding: '2px 16px 8px', flexShrink: 0, borderBottom: 'none' }}><BalanceRibbon rows={rows} caption={line} onOpen={() => { setGrp(null); onTab('balance'); }} testId="balance-ribbon-plan" /></div>}
@@ -39,7 +39,7 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
     {tab === 'balance' && <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 24px' }}>
       <BalanceView key={reset + '|' + saves + '|' + (grp || '')} settings={settings} draft={draft} routine={routine} sc={ssc} onSc={setSc} startGroup={grp} onAdd={acts => apply.current && apply.current(acts)} onReview={() => onTab('plan')} onFocus={() => onTab('focus')} />
     </div>}
-    {tab !== 'plan' && dirty && <div data-testid="unsaved-bar-other" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: theme.steel, borderTop: `1px solid ${theme.border}` }}>
+    {tab !== 'plan' && dirty && <div data-testid="unsaved-bar-other" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: theme.metal, borderTop: `1px solid ${theme.border}` }}>
       <span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Changes not saved'}</span>
       <button onClick={() => onTab('plan')} style={{ background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: '9px 14px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Review in Plan'}</button>
     </div>}

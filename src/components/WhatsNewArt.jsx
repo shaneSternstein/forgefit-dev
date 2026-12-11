@@ -10,7 +10,7 @@ const stage = { position: 'relative', height: 280, borderRadius: 16, overflow: '
 export function WhatsNewArt({ art }) {
   const tape = React.useMemo(() => art === 'tape' ? tapeFor('m', 'arm') : null, [art]);
   if (art === 'settings') return <div aria-hidden="true" style={{ ...stage, display: 'flex', alignItems: 'center', padding: '0 18px' }}>
-    <div style={{ width: '100%', background: theme.steel, borderRadius: 12, padding: '0 14px', fontSize: 14, color: theme.text }}>
+    <div style={{ width: '100%', background: theme.metal, borderRadius: 12, padding: '0 14px', fontSize: 14, color: theme.text }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '13px 0', fontWeight: 700 }}><span>{'Body measurements'}</span><span style={{ color: theme.sub, fontSize: 12, fontWeight: 400 }}>{'On \u25BE'}</span></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '13px 0', borderTop: '1px solid ' + theme.border }}><span>{'Track body measurements'}</span><span style={{ width: 40, height: 24, borderRadius: 12, background: theme.btn, position: 'relative' }}><span style={{ position: 'absolute', right: 3, top: 3, width: 18, height: 18, borderRadius: 9, background: '#fff' }} /></span></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '13px 0', borderTop: '1px solid ' + theme.border, color: theme.sub }}><span>{'Figure'}</span><span>{'Men\u2019s'}</span></div></div></div>;

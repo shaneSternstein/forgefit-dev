@@ -20,7 +20,7 @@ export function StretchCard({ kind, groups, settings, st, open, onToggle, onPatc
     <StretchIcon kind={kind} size={16} /><span style={{ flex: 1 }}>{NAME[kind] + ' skipped today'}</span>
     {!locked && <button onClick={() => onPatch(x => ({ ...x, skip: false }))} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Undo'}</button>}</div>;
   const swap = it => { const nx = swapFor(it, kind, items.map(x => x.id), cfg); if (nx) onPatch(x => { const sw = { ...(x.swap || {}) }; const orig = Object.keys(sw).find(k => sw[k] === it.id) || it.id; sw[orig] = nx.id; return { ...x, swap: sw }; }); };
-  return <div data-testid={tid + '-card'} style={{ background: theme.steel, borderRadius: 10, marginBottom: 10, overflow: 'hidden' }}>
+  return <div data-testid={tid + '-card'} style={{ background: theme.metal, borderRadius: 10, marginBottom: 10, overflow: 'hidden' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px' }}>
       <button data-testid={tid + '-toggle'} aria-expanded={open} aria-label={NAME[kind]} onClick={onToggle} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}>
         <StretchIcon kind={kind} size={24} />
@@ -72,7 +72,7 @@ export function StretchSettingsSheet({ settings, onSave, onClose, z }) {
   </Sheet>;
 }
 
-const Photo = ({ id, i }) => { const [src, setSrc] = React.useState(imageUrl(id, i)), [bad, setBad] = React.useState(false); if (bad) return null; return <img alt="" src={src} onError={() => src.includes('jsdelivr') ? setSrc(imageUrl(id, i, true)) : setBad(true)} style={{ flex: 1, minWidth: 0, width: '50%', maxHeight: '22vh', objectFit: 'cover', borderRadius: 10, background: theme.steel }} />; };
+const Photo = ({ id, i }) => { const [src, setSrc] = React.useState(imageUrl(id, i)), [bad, setBad] = React.useState(false); if (bad) return null; return <img alt="" src={src} onError={() => src.includes('jsdelivr') ? setSrc(imageUrl(id, i, true)) : setBad(true)} style={{ flex: 1, minWidth: 0, width: '50%', maxHeight: '22vh', objectFit: 'cover', borderRadius: 10, background: theme.metal }} />; };
 const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 // Guided player. Counts each step down; one-sided holds do Left, a short "switch" countdown, then Right.
 export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) {
@@ -103,8 +103,8 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
   return <div role="dialog" aria-label={NAME[kind] + ' player'} data-testid="stretch-player" style={{ position: 'fixed', inset: 0, zIndex: 700, background: theme.black, display: 'flex', flexDirection: 'column', padding: '16px 20px calc(20px + env(safe-area-inset-bottom, 0px))', fontFamily: theme.font }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <StretchIcon kind={kind} size={22} /><span style={{ ...mono, flex: 1, color: theme.sub }}>{NAME[kind] + (fin ? '' : ' · ' + (step.idx + 1) + ' of ' + items.length)}</span>
-      {!fin && <button aria-label="How to" data-testid="player-how" onClick={() => setHow(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, height: 34, padding: '0 12px', color: theme.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>}
-      <button aria-label="Close player" data-testid="player-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={theme.text} /></button>
+      {!fin && <button aria-label="How to" data-testid="player-how" onClick={() => setHow(true)} style={{ background: theme.metal, border: 'none', borderRadius: 8, height: 34, padding: '0 12px', color: theme.text, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'How to'}</button>}
+      <button aria-label="Close player" data-testid="player-close" onClick={onClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 34, height: 34, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={theme.text} /></button>
     </div>
     {fin ? <div data-testid="player-done" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }}>
       <StretchIcon kind={kind} size={64} /><div style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{NAME[kind] + ' done'}</div>
@@ -132,4 +132,4 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
     {how && item && <GuideSheet ex={{ id: 'fe_' + item.id, name: item.n }} z={800} onClose={() => setHow(false)} />}
   </div>;
 }
-const pb = { flex: 1, border: 'none', borderRadius: 10, height: 48, background: theme.steel, color: theme.text, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' };
+const pb = { flex: 1, border: 'none', borderRadius: 10, height: 48, background: theme.metal, color: theme.text, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' };

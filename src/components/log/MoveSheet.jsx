@@ -14,7 +14,7 @@ function Strip({ ctx, mon, title }) {
   return <div style={{ marginBottom: 6 }}>
     <div style={{ ...eyebrow, margin: '0 0 5px' }}>{title}</div>
     <div style={{ display: 'flex', gap: 4 }}>{L.map((l, i) => { const p = dayPlan(addDays(mon, i), { ...ctx, sessions: {} });
-      return <div key={i} style={{ flex: 1, height: 30, borderRadius: 7, background: theme.steel, position: 'relative', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 4, fontSize: 10, fontWeight: 700, color: theme.sub }}>{l}
+      return <div key={i} style={{ flex: 1, height: 30, borderRadius: 7, background: theme.metal, position: 'relative', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 4, fontSize: 10, fontWeight: 700, color: theme.sub }}>{l}
         <i style={{ position: 'absolute', left: 6, right: 6, bottom: 5, height: 3, borderRadius: 2, background: p.day ? (p.color || CATEGORY_COLORS[p.day.type] || theme.sub) : theme.raised }} /></div>; })}</div>
   </div>;
 }
@@ -52,7 +52,7 @@ export function MoveSheet({ mode, date, ctx, sessions, draft, rides, onApply, on
           const hide = pull && !isMe && (c.rest || c.blocked || c.key < me.key); if (hide) return null;
           const right = src ? 'Moving' : isMe ? 'Today' : on ? (pull ? 'Pull to today ✓' : (c.rest ? 'Moving here ✓' : 'Swap ✓')) : c.why ? '' : offTable(c) ? 'Mon–Sat only' : ok ? (pull ? 'Pull to today' : c.rest ? 'Move here' : 'Swap') : '';
           const col = c.plan.day ? (c.plan.color || theme.sub) : 'transparent';
-          return <button key={c.key} data-testid={'move-day-' + WS[c.k].toLowerCase()} disabled={!ok} aria-pressed={on} onClick={() => setPick(c.key)} style={{ display: 'flex', alignItems: 'center', gap: 12, height: scope === 'every' ? 40 : 52, borderRadius: 10, border: 'none', padding: '0 12px', textAlign: 'left', fontFamily: 'inherit', cursor: ok ? 'pointer' : 'default', background: on ? theme.text : theme.steel, color: on ? theme.black : theme.text, opacity: c.blocked || (offTable(c) && !src) ? 0.45 : 1, boxShadow: src || isMe ? `inset 0 0 0 1px ${theme.border}` : 'none' }}>
+          return <button key={c.key} data-testid={'move-day-' + WS[c.k].toLowerCase()} disabled={!ok} aria-pressed={on} onClick={() => setPick(c.key)} style={{ display: 'flex', alignItems: 'center', gap: 12, height: scope === 'every' ? 40 : 52, borderRadius: 10, border: 'none', padding: '0 12px', textAlign: 'left', fontFamily: 'inherit', cursor: ok ? 'pointer' : 'default', background: on ? theme.text : theme.metal, color: on ? theme.black : theme.text, opacity: c.blocked || (offTable(c) && !src) ? 0.45 : 1, boxShadow: src || isMe ? `inset 0 0 0 1px ${theme.border}` : 'none' }}>
             <span style={{ width: 40, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', color: on ? theme.black : theme.sub }}>{WS[c.k]}</span>
             <span style={{ width: 3, height: 26, borderRadius: 2, background: col, flexShrink: 0 }} />
             <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{label(c)}</span>

@@ -375,3 +375,6 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 - `bodyTarget` / `bodyWhy` in `log.js`, `BodyTargetBlock` / `bodyLine` in `TargetBlock.jsx`, wired in LogScreen like the hold target: weakest set reaches the same reps -> +step reps; all sets at the top -> add weight (the jump) or a harder variation and restart at the bottom; "To failure" (no range) -> beat the weakest set; short/missing sets or 3+ weeks away -> repeat. Ghost values prefill the target reps and added weight.
 - Warm-up/cool-down player: no beeps during the 3 s switch countdown (only the hold phase ticks, chimes and 30 s beeps).
 - Settings footer has a Credits block (free-exercise-db, Unlicense; body drawings MIT notice from `CREDIT`).
+
+## Metal look (dev only, v19.10 candidate)
+Cool gunmetal surfaces in place of flat steel: `theme.metal` (1px top highlight + soft sheen + gunmetal) now backs every card, chip and panel that used `theme.steel` as a background (`theme.steel` stays a plain color for SVG strokes). Tokens cooled slightly (black, carbon, steel, raised, border). Orange gradient (`theme.btn`) is for active states only: tab bar (top line + orange icon and label), segmented controls and range pills. Bars in the strength chart are still white; day colors unchanged.

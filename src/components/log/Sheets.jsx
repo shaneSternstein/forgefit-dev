@@ -8,8 +8,8 @@ import { TOTAL, toDisp, startChoices, historyOf, suggestCut, formatName, unitLab
 import * as B from '../../backup.js';
 import { formatShortDate, parseDateKey } from '../../utils.js';
 
-const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub });
-const chip = on => ({ padding: '8px 16px', borderRadius: 7, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.text : 'transparent', color: on ? theme.black : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const seg = on => ({ flex: 1, padding: '10px 4px', borderRadius: 9, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub });
+const chip = on => ({ padding: '8px 16px', borderRadius: 7, border: `1px solid ${on ? theme.btn : theme.border}`, background: on ? theme.text : 'transparent', color: on ? '#fff' : theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const segWrap = { display: 'flex', gap: 4, background: theme.carbon, border: 'none', borderRadius: 10, padding: 4, marginBottom: 12 };
 
 export function ExerciseMenu({ ex, skipped, jump, unit, canMoveUp, canMoveDown, canSetAll, inProgram, onClose, onGuide, onEdit, onSwap, onSkip, onHistory, onJump, onMove, onSetAll, onRemoveToday, onRemoveProgram, wfmt, onFormat, onPlates }) {
@@ -174,7 +174,7 @@ export function WeightFormatSheet({ ex, unit, F, sessions, onClose, onSave, onCo
       <PrimaryButton onClick={onClose} color={theme.accent} style={{ width: '100%' }}>{'Done'}</PrimaryButton>
     </Sheet>;
     const clue = jumpSide ? 'A clue: your weights jump from ' + hist[sug].best + ' to ' + hist[sug + 1].best + ' after ' + formatShortDate(parseDateKey(hist[sug].dk)) + '. Sessions up to there look per side, later ones already look like totals.' : below ? 'A clue: every weight you logged is under the ' + S + ' start. A total cannot weigh less than the bar, so these were most likely per side.' : 'No clue either way. Every weight is a number that could be a total or one side. Only you know, so the app does not guess.';
-    const hi = jumpSide || below, big = pri => ({ display: 'block', width: '100%', textAlign: 'left', background: pri ? theme.text : theme.raised, color: pri ? theme.black : theme.text, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700 }), small = pri => ({ display: 'block', fontSize: 11.5, fontWeight: 500, color: pri ? '#555' : theme.sub, marginTop: 2 });
+    const hi = jumpSide || below, big = pri => ({ display: 'block', width: '100%', textAlign: 'left', background: pri ? theme.btn : theme.raised, color: pri ? '#fff' : theme.text, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700 }), small = pri => ({ display: 'block', fontSize: 11.5, fontWeight: 500, color: pri ? '#555' : theme.sub, marginTop: 2 });
     return <Sheet eyebrow={'Per side · start ' + S} title="Convert earlier sessions?" onClose={onClose}>
       <div style={{ ...line, marginBottom: 10 }}>{ex.name + ' has ' + hist.length + ' earlier session' + (hist.length === 1 ? '' : 's') + (jumpSide ? ', ' + n + ' of them look per side' : '') + '. Per side saves the total, so they need to be read the right way.'}</div>
       <div data-testid="ask-clue" style={{ background: theme.carbon, borderRadius: 10, padding: '9px 12px', fontSize: 12, lineHeight: 1.45, color: theme.text, marginBottom: 10 }}>{clue}</div>

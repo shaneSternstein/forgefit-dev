@@ -17,7 +17,7 @@ export function BackupNudge({ hasWorkout = true }) {
     if (r.ok) setTimeout(() => setMsg(''), 3500);
   };
   const later = () => { B.setMeta({ nudgeUntil: toDateKey(addDays(getToday(), 1)) }); setMeta(B.getMeta()); };
-  return <div data-testid="backup-nudge" style={{ background: theme.steel, borderRadius: 10, padding: '10px 10px 10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+  return <div data-testid="backup-nudge" style={{ background: theme.metal, borderRadius: 10, padding: '10px 10px 10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
     <div role="status" style={{ flex: 1, fontSize: 12, color: msg ? theme.text : theme.sub, lineHeight: 1.4 }}>{msg || (d === null ? 'No backup yet. Your workouts live only in this browser.' : 'Last backup was ' + d + ' days ago.')}</div>
     {!msg && <><button data-testid="nudge-backup" disabled={busy} onClick={go} style={{ background: theme.btn, border: 'none', borderRadius: 8, padding: '8px 12px', color: theme.white, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{'Back up'}</button>
       <button aria-label="Remind me tomorrow" onClick={later} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', display: 'flex' }}><Icon name="x" size={14} color={theme.muted} /></button></>}

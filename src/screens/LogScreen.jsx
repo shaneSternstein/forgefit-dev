@@ -29,8 +29,8 @@ import { newSet, buildSets, checkValues, dayPlan, defaultJump, estMinutes, exerc
 
 export const DOCK_BOTTOM = 'calc(58px + env(safe-area-inset-bottom, 8px))';
 const NONE = '__none';
-const navBtn = disabled => ({ background: theme.steel, border: 'none', borderRadius: 8, padding: 9, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
-export const chipS = on => ({ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 7, border: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'inherit', cursor: 'pointer', background: on ? theme.text : theme.steel, color: on ? theme.black : theme.text, whiteSpace: 'nowrap' });
+const navBtn = disabled => ({ background: theme.metal, border: 'none', borderRadius: 8, padding: 9, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1, display: 'flex', alignItems: 'center' });
+export const chipS = on => ({ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 7, border: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'inherit', cursor: 'pointer', background: on ? theme.btn : theme.metal, color: on ? '#fff' : theme.text, whiteSpace: 'nowrap' });
 const mono = { fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted };
 
 const pillBtn = { background: 'transparent', border: `1px solid #3A3A3E`, borderRadius: 999, color: theme.text, fontSize: 12, fontWeight: 700, padding: '8px 14px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' };
@@ -230,7 +230,7 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
     <div data-testid="week-strip" style={{ display: 'flex', gap: 4, padding: '10px 16px 4px' }}>
       {WEEK_LETTERS.map((L, i) => {
         const d = addDays(stripMonday, i), k = toDateKey(d), s = sessions[k], sel = k === key, isT = k === toDateKey(today), rd = rides[k];
-        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: sel ? '#1E1E21' : theme.steel, border: 'none', boxShadow: isT ? `inset 0 0 0 1.5px ${theme.phase}` : sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+        return <button key={i} aria-label={'Go to ' + k} onClick={() => setR(Math.round((d - today) / 864e5))} style={{ flex: 1, height: 46, borderRadius: 7, background: sel ? '#1E1E21' : theme.metal, border: 'none', boxShadow: isT ? `inset 0 0 0 1.5px ${theme.phase}` : sel ? `inset 0 0 0 1px ${theme.border}` : 'none', color: sel || isT ? theme.text : theme.sub, fontSize: 10, fontWeight: 700, fontFamily: 'inherit', position: 'relative', cursor: 'pointer', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
           <span style={{ fontSize: 9.5, letterSpacing: '0.06em' }}>{L}</span>
           {s && s.finished ? <Icon name="check" size={13} color={theme.text} /> : <span style={{ height: 13 }} />}
           {(s && s.finished) || (plan0(d)) ? <i style={{ position: 'absolute', left: 7, right: 7, bottom: 5, height: 3, borderRadius: 2, background: (s && s.finished ? (s.color || plan0(d)) : plan0(d)) || theme.sub, opacity: s && s.finished ? 1 : 0.4 }} /> : null}
@@ -252,13 +252,13 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       <BodyNudge settings={settings} onSaveSettings={onSaveSettings} />
       {!plan.day && <RestDay date={date} ctx={ctx} ride={ride} onTrain={canTrain ? () => setMoveUi('pull') : null} lastWorkout={lastWorkout} onLogCardio={() => setCardio(true)} onViewLast={() => lastWorkout && setPage(lastWorkout.key)} />}
 
-      {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.steel, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+      {plan.day && finished && !dr.editing && <div data-testid="saved-banner" style={{ background: theme.metal, borderRadius: 10, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
         <Icon name="check" size={16} color={theme.text} /><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Workout saved'}</span>
         <button onClick={() => setRecap(true)} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Recap'}</button>
         <button onClick={() => patch(d => ({ ...d, editing: true }))} style={{ background: 'none', border: `1px solid ${theme.border}`, borderRadius: 8, padding: '6px 12px', color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button>
       </div>}
 
-      {plan.day && list.length === 0 && <div data-testid="empty-day" style={{ background: theme.steel, borderRadius: 10, padding: '20px 16px', textAlign: 'center', marginBottom: 10 }}>
+      {plan.day && list.length === 0 && <div data-testid="empty-day" style={{ background: theme.metal, borderRadius: 10, padding: '20px 16px', textAlign: 'center', marginBottom: 10 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: theme.text }}>{'Nothing planned for ' + plan.day.label}</div>
         <div style={{ fontSize: 12, color: theme.sub, margin: '6px 0 14px', lineHeight: 1.5 }}>{'Add an exercise for today, or build the whole routine in the Program tab.'}</div>
         <PrimaryButton onClick={() => setPicker(true)}>{'Add exercise'}</PrimaryButton>
@@ -271,13 +271,13 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
         const wdone = workSets(sets), best = wdone.length ? wdone.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, wdone[0]) : null, wn = sets.filter(s => !s.warm);
         const last = lastOf[x.id], jump = jumpOf(x.id), tg = targets[x.id], prog = progOf(settings, x.id), lgh = lastGh[x.id] || [];
         if (!isOpen) { const sub = sk || done || locked || (kind !== 'loaded' && !((kind === 'timed' || kind === 'bodyweight') && tg)) || wdone.length ? null : tg ? { t: tg.hold ? holdLine(tg) : tg.bodyweight ? bodyLine(tg) : targetLine(tg, FO(x.id)), c: targetColor(tg) } : prog.mode !== 'none' && !last ? { t: 'New · no target yet', c: theme.sub } : null;
-          return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.steel, border: 'none', borderRadius: 10, padding: sub ? '11px 14px' : '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
+          return <button key={x.id} aria-label={'Open ' + x.name} onClick={() => setOpen(x.id)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: theme.metal, border: 'none', borderRadius: 10, padding: sub ? '11px 14px' : '13px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit', opacity: sk ? 0.5 : 1, textAlign: 'left' }}>
           <span style={{ minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: theme.text, textDecoration: sk ? 'line-through' : 'none' }}>{done && <Icon name="check" size={15} color={theme.text} />}{x.name}</span>
             {sub && <span data-testid="closed-target" style={{ display: 'block', fontSize: 11.5, color: sub.c, marginTop: 2, fontWeight: 600 }}>{sub.t}</span>}</span>
           <span style={{ fontSize: 11, color: theme.sub, fontFamily: theme.font, whiteSpace: 'nowrap' }}>{sk ? 'Skipped' : wdone.length + '/' + wn.length + (best ? ' · best ' + (kind === 'timed' ? best.weight + 's' : fmtNum(parseFloat(best.weight) || 0) + '×' + (best.reps || '?')) : '')}</span>
         </button>; }
         let n = 0;
-        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.steel, border: 'none', boxShadow: `inset 0 0 0 1px ${theme.accent}99`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
+        return <div key={x.id} data-testid={'ex-' + x.id} style={{ background: theme.metal, border: 'none', boxShadow: `inset 0 0 0 1px ${theme.accent}99`, borderRadius: 10, padding: '13px 12px 10px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div role="button" onClick={() => setOpen(NONE)} style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}>
               <div style={{ fontSize: 17, fontWeight: 700, color: theme.text }}>{x.name}</div>
@@ -320,10 +320,10 @@ export function LogScreen({ settings, sessions, rides, days, overrides, phases, 
       </div>}
 
       {plan.day && <div style={{ marginTop: 14 }}>
-        {ride ? <div style={{ background: theme.steel, borderRadius: 10, padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {ride ? <div style={{ background: theme.metal, borderRadius: 10, padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Icon name="bike" size={16} color={theme.text} /><span style={{ flex: 1, fontSize: 13, color: theme.text, fontWeight: 700 }}>{'Cardio · ' + cardioSummary(ride)}</span>
           <button onClick={() => setCardio(true)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{'Edit'}</button></div>
-          : <div style={{ background: theme.steel, borderRadius: 10, padding: '12px 14px' }}>
+          : <div style={{ background: theme.metal, borderRadius: 10, padding: '12px 14px' }}>
             <div style={{ fontSize: 12, color: theme.sub, marginBottom: 10 }}>{plan.cardio ? activityLabel(plan.cardio.activity) + (plan.cardio.label ? ' · ' + plan.cardio.label : '') : 'Optional cardio, not required today.'}</div>
             <PrimaryButton outline color={theme.text} small onClick={() => setCardio(true)}>{'Log cardio'}</PrimaryButton></div>}
       </div>}

@@ -45,7 +45,7 @@ const ring = { boxShadow: '0 0 0 2px #FF7A2A, 0 0 0 6px rgba(255,122,42,.25)' };
 function InstallFrame({ step, ios }) {
   const page = <div style={{ flex: 1, margin: '0 10px', background: theme.black, borderRadius: 8, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
     <div style={{ fontStyle: 'italic', fontWeight: 900, fontSize: 15, textAlign: 'center', color: theme.text }}>{'TODAY · PUSH A'}</div>
-    <div style={{ height: 34, borderRadius: 7, background: theme.steel }} /><div style={{ height: 60, borderRadius: 7, background: theme.steel }} /><div style={{ height: 34, borderRadius: 7, background: theme.steel }} /></div>;
+    <div style={{ height: 34, borderRadius: 7, background: theme.metal }} /><div style={{ height: 60, borderRadius: 7, background: theme.metal }} /><div style={{ height: 34, borderRadius: 7, background: theme.metal }} /></div>;
   if (step === 2) return <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg,#2b3550,#141826 60%,#0b0d14)', padding: '28px 22px' }}>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '22px 14px', justifyItems: 'center' }}>
       {Array.from({ length: 7 }, (_, i) => <span key={i} style={{ width: 46, height: 46, borderRadius: 11, background: 'rgba(255,255,255,.14)' }} />)}

@@ -83,12 +83,12 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
     <button aria-label="Back to Balance" onClick={() => setGrp(null)} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '4px 0 8px' }}>{'‹ Balance'}</button>
     <div style={{ fontSize: 18, fontWeight: 800, color: theme.text }}>{(trimming ? 'Trim ' : 'Fix ') + grp}</div>
     {row && <div data-testid="fix-now" style={{ fontSize: 12, color: theme.sub, margin: '2px 0 12px' }}>{row.value + ' sets a week now · aim ' + row.aim[0] + '–' + row.aim[1] + (rg.label ? ' · ' + rg.label : '')}</div>}
-    {added.map(c => <div key={'a' + c.name} data-testid="fix-card-added" style={{ background: theme.steel, borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
+    {added.map(c => <div key={'a' + c.name} data-testid="fix-card-added" style={{ background: theme.metal, borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.name}</div>
       <div style={{ fontSize: 12, color: theme.text, marginTop: 3 }}>{(c.kind === 'remove' ? '✓ Removed in your plan draft · ' : c.kind === 'sets' ? '✓ One set fewer in your plan draft · ' : '✓ In your plan draft · ') + c.dayLabel}</div>
     </div>)}
     {shown.length === 0 && !browse && <div style={{ fontSize: 13, color: theme.sub, padding: '8px 0 12px' }}>{trimming ? 'Nothing left to trim here.' : fresh.length === 0 && cards.length ? 'No more suggestions. You can browse every exercise below.' : 'No suggestions for this muscle with your equipment. You can browse every exercise below.'}</div>}
-    {shown.map(c => <div key={c.kind + c.name + c.dayIdx + (c.replaceName || '')} data-testid="fix-card" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
+    {shown.map(c => <div key={c.kind + c.name + c.dayIdx + (c.replaceName || '')} data-testid="fix-card" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{c.name}</div>
@@ -108,7 +108,7 @@ export function BalanceView({ settings, draft, routine, sc, onSc, phases, onAdd,
       {fresh.length > shown.length && <button onClick={() => setCount(n => n + 3)} style={btn(false)}>{'Show more'}</button>}
       {!trimming && <button aria-pressed={browse} onClick={() => setBrowse(b => !b)} style={btn(false)}>{'Browse all ' + grp}</button>}
     </div>
-    {browse && !trimming && <div data-testid="browse-all" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: 10, marginBottom: 10 }}>
+    {browse && !trimming && <div data-testid="browse-all" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: 10, marginBottom: 10 }}>
       <input aria-label="Search exercises" value={q} onChange={e => setQ(e.target.value)} placeholder={'Search ' + grp.toLowerCase()} style={{ ...sel, width: '100%', boxSizing: 'border-box', padding: '10px 8px', fontSize: 14, marginBottom: 8 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: 12, color: theme.sub }}><span>{'Add to'}</span><select aria-label="Browse day" value={bday} onChange={e => setBday(Number(e.target.value))} style={{ ...sel, flex: 1 }}><option value={-1}>{'Best day'}</option>{trainDays.map(y => <option key={y.i} value={y.i}>{y.d.label}</option>)}</select></div>
       {lib.length === 0 && <div style={{ fontSize: 12, color: theme.muted, padding: '6px 0' }}>{'Nothing matches.'}</div>}

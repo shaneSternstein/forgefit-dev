@@ -21,7 +21,7 @@ export function whyText(tg, ex) {
   return i >= 0 ? 'Set ' + (i + 1) + ' got ' + tg.lastSets[i] + ' last time. Hit ' + tg.fromReps + ' on every set before adding a rep.' : 'Repeat last time.';
 }
 
-export const ProgPill = ({ onClick }) => <button type="button" aria-label="Change progression" data-testid="prog-link" onClick={onClick} style={{ fontSize: 10.5, fontWeight: 700, color: theme.sub, border: `1px solid ${theme.border}`, background: theme.steel, borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'Progression ▾'}</button>;
+export const ProgPill = ({ onClick }) => <button type="button" aria-label="Change progression" data-testid="prog-link" onClick={onClick} style={{ fontSize: 10.5, fontWeight: 700, color: theme.sub, border: `1px solid ${theme.border}`, background: theme.metal, borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>{'Progression ▾'}</button>;
 
 // This week: the target in big numbers, the change as small tags on them, the reason in the smallest text.
 export function TargetBlock({ tg, ex, unit, folded, onProg, F = TOTAL }) {

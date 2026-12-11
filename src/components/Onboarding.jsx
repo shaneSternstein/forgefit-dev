@@ -18,7 +18,7 @@ const shell = {
 
 const inputStyle = {
   width: "100%",
-  background: theme.steel,
+  background: theme.metal,
   border: `1px solid ${theme.border}`,
   borderRadius: 10,
   padding: "12px 14px",
@@ -95,7 +95,7 @@ export function Onboarding({
     <Label>Weight unit</Label>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 18 }}>
       {["lbs", "kg"].map(u => <button key={u} onClick={() => setUnit(u)} style={{
-        background: unit === u ? theme.text : theme.steel,
+        background: unit === u ? theme.text : theme.metal,
         border: "none",
         borderRadius: 8,
         padding: "10px",

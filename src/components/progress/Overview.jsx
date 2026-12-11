@@ -36,7 +36,7 @@ export function WeekBalance({ proj, onDrill, onProgram }) {
   </Card>;
 }
 
-const Tile = ({ v, l }) => <div style={{ flex: 1, textAlign: 'center', background: theme.steel, border: 'none', borderRadius: 10, padding: '12px 4px' }}><div style={{ ...disp, fontSize: 24, lineHeight: 1, color: theme.text }}>{v}</div><div style={{ fontSize: 8.5, fontWeight: 700, color: theme.sub, letterSpacing: '0.09em', marginTop: 6 }}>{l}</div></div>;
+const Tile = ({ v, l }) => <div style={{ flex: 1, textAlign: 'center', background: theme.metal, border: 'none', borderRadius: 10, padding: '12px 4px' }}><div style={{ ...disp, fontSize: 24, lineHeight: 1, color: theme.text }}>{v}</div><div style={{ fontSize: 8.5, fontWeight: 700, color: theme.sub, letterSpacing: '0.09em', marginTop: 6 }}>{l}</div></div>;
 const hm = m => m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : '') : m + 'm';
 
 export function PauseSheet({ onPick, onClose }) {

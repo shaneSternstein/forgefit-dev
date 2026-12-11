@@ -21,7 +21,7 @@ export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{FOCUS_PRESETS.map(p => <button key={p.name} aria-pressed={focus.preset === p.name} onClick={() => p.dials && onChange(applyPreset(p.name))} style={chip(focus.preset === p.name)}>{p.name}</button>)}</div>
     <div data-testid="focus-desc" style={{ fontSize: 12, color: theme.sub, lineHeight: 1.5, marginBottom: 10 }}>{preset ? preset.desc : 'Your own dial settings.'}</div>
     <PhaseChips phases={draft.phases} sc={sc} onSc={onSc} routine={routine} />
-    <div data-testid="focus-shape" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 10 }}>
+    <div data-testid="focus-shape" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 10 }}>
       <Radar labels={FOCUS_GROUPS} max={top} series={[{ values: aims.map(a => a[1]), color: theme.sub, dashed: true }, { values: aims.map(a => a[0]), color: theme.sub, dashed: true, faint: true }, ...(rows ? [{ values: FOCUS_GROUPS.map(g => by[g] || 0), color: theme.accent }] : [])]} />
       <div style={{ display: 'flex', gap: 14, fontSize: 10, color: theme.muted, flexWrap: 'wrap' }}><span><span style={{ color: theme.sub }}>{'┅'}</span>{' Aim (low and high)'}</span>{rows && <span><span style={{ color: theme.accent }}>{'■'}</span>{' Your plan, sets a week'}</span>}</div>
       <button aria-pressed={nums} onClick={() => setNums(v => !v)} style={{ marginTop: 8, background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: '4px 0' }}>{nums ? 'Hide numbers' : 'Show numbers'}</button>
@@ -34,7 +34,7 @@ export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims
       {DIAL_LABELS.map((l, i) => <button key={l} aria-label={g + ' ' + l} aria-pressed={dialOf(focus, g) === i} onClick={() => onChange(setDial(focus, g, i))} style={dial(dialOf(focus, g) === i)}>{l}</button>)}
     </div>)}</div>
     <button aria-pressed={edit} onClick={() => setEdit(v => !v)} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '10px 0 4px' }}>{edit ? 'Hide aim ranges' : 'Edit aim ranges'}</button>
-    {edit && <div data-testid="aim-editor" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px' }}>
+    {edit && <div data-testid="aim-editor" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 12px' }}>
       <div style={{ fontSize: 11, color: theme.sub, lineHeight: 1.5, marginBottom: 8 }}>{'Your Normal aim per muscle, in sets a week. Low and High are worked out from it.'}</div>
       {FOCUS_GROUPS.map(g => { const [lo, hi] = normalAim(settings, g), set = (a, b) => onAims({ ...(settings.aims || {}), [g]: [a, b] });
         return <div key={g} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0' }}>

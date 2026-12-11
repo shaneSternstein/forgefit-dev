@@ -7,7 +7,7 @@ import { formatShortDate, parseDateKey } from '../../utils.js';
 
 export function MilestonesPage({ ms, onBack }) {
   return <div role="dialog" aria-label="Milestones" data-testid="milestones" style={{ position: 'fixed', inset: 0, zIndex: 250, background: theme.black, overflowY: 'auto', padding: '16px 16px 40px', fontFamily: theme.font }}>
-    <button onClick={onBack} style={{ background: theme.steel, border: 'none', borderRadius: 7, height: 30, padding: '0 12px', color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevron-left" size={13} color={theme.text} />{'Back'}</button>
+    <button onClick={onBack} style={{ background: theme.metal, border: 'none', borderRadius: 7, height: 30, padding: '0 12px', color: theme.text, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevron-left" size={13} color={theme.text} />{'Back'}</button>
     <Label style={{ marginTop: 14, marginBottom: 2 }}>{'Progress'}</Label>
     <div style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{'Milestones'}</div>
     <div style={{ fontSize: 12, color: theme.sub, margin: '2px 0 12px' }}>{'Quiet goals that arrive on their own. Nothing to collect.'}</div>

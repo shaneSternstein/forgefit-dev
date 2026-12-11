@@ -30,7 +30,7 @@ export function StrengthTab({ ctx, ex, onOpen, passProps }) {
     {ex.length === 0 && <Card><div style={{ fontSize: 13, color: theme.sub }}>{'Log your first workout to see trends and PRs here.'}</div></Card>}
     {ex.length > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '2px 0 6px' }}>
       <Label style={{ marginBottom: 0 }}>{'Exercises'}</Label>
-      <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: theme.steel, border: 'none', borderRadius: 7, color: theme.sub, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', height: 26, padding: '0 10px', cursor: 'pointer', fontFamily: 'inherit' }}>{'What is est. max? ?'}</button></div>}
+      <button data-testid="help-est" aria-label="What is est. max?" onClick={() => setHelp(!help)} style={{ background: theme.metal, border: 'none', borderRadius: 7, color: theme.sub, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', height: 26, padding: '0 10px', cursor: 'pointer', fontFamily: 'inherit' }}>{'What is est. max? ?'}</button></div>}
     {help && <EstHelp />}
     {GROUPS.filter(g => by[g]).map(g => <div key={g}><Label style={{ margin: '12px 0 4px' }}>{g}</Label>
       <Card style={{ padding: '2px 14px' }}>{by[g].map((x, i) => { const t = trend(x, unit), pts = x.hist.slice(-8).map(h => h.best.value);

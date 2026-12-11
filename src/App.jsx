@@ -116,7 +116,7 @@ export function App() {
   return <div style={{ minHeight: '100vh', background: theme.black, fontFamily: theme.font, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(11,11,12,0.94)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '10px 16px', height: 56 }}>
       <InfoButton onClick={() => setInfo(true)} />
-      <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
+      <button aria-label="Settings" onClick={() => setShowSettings(true)} style={{ background: theme.metal, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} color={theme.sub} /></button>
     </div>
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80, paddingTop: 56 }}>
       {tab === 'log' && <LogScreen settings={view} sessions={sessions} rides={rides} days={days} overrides={overrides} phases={phases} draft={draft} setDraft={setDraft} onSaveSession={saveSession} onSaveAllSessions={saveAllSessions} onSaveRide={saveRide} onSaveOverrides={saveOverrides} onSaveDays={saveDays} onSaveSettings={saveSettings} notes={notes} onSaveNotes={saveNotes} startRest={startRest} skipRest={skipRest} restActive={!!rest} beep={beep} dockBottom={dockBottom} onOpenProgress={() => setTab('progress')} />}
@@ -125,10 +125,11 @@ export function App() {
       {rest && tab !== 'log' && <div style={{ height: 190 }} />}
     </div>
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
-    <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: theme.black, borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
+    <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: 'linear-gradient(180deg,#14161A,#0C0D0F)', borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
       {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
-        <Icon name={t.icon} size={22} color={on ? theme.text : theme.muted} />
-        <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
+        {on && <i aria-hidden="true" style={{ position: 'absolute', top: -1, left: '28%', right: '28%', height: 2, borderRadius: 2, background: theme.btn }} />}
+        <Icon name={t.icon} size={22} color={on ? '#FF8A3D' : theme.muted} />
+        <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? '#FF8A3D' : theme.muted }}>{t.label}</span>
       </button>; })}
     </div>
     {showSettings && <SettingsModal settings={view} data={{ days, phases, sessions, rides }} onSave={saveSettings} onClose={() => setShowSettings(false)} onReplayIntro={() => { setShowSettings(false); setIntro(true); }} onHistory={() => { setShowSettings(false); setHist(true); }} />}

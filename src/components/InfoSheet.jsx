@@ -9,7 +9,7 @@ import { SPLIT, SIZES } from '../helpSplit.js';
 const HOLD = 3300; // 2.6 s hold + 0.7 s dissolve
 
 export function InfoButton({ onClick }) {
-  return <button aria-label="How this screen works" data-testid="info-btn" onClick={onClick} style={{ background: theme.steel, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+  return <button aria-label="How this screen works" data-testid="info-btn" onClick={onClick} style={{ background: theme.metal, border: 'none', borderRadius: 8, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke={theme.sub} strokeWidth="2" strokeLinecap="round" style={{ display: 'block' }}><circle cx="12" cy="12" r="9" /><line x1="12" y1="7.8" x2="12" y2="8.2" /><line x1="12" y1="11" x2="12" y2="16" /></svg>
   </button>;
 }
@@ -55,7 +55,7 @@ export function InfoSheet({ tab, onClose }) {
   return <div role="dialog" aria-label={HELP_TITLES[tab] || 'Help'} data-testid="info-sheet" style={{ position: 'fixed', inset: 0, zIndex: 900, background: theme.black, display: 'flex', flexDirection: 'column', fontFamily: theme.font, color: theme.text }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'calc(10px + env(safe-area-inset-top, 0px)) 16px 0 20px', height: 'calc(52px + env(safe-area-inset-top, 0px))' }}>
       <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.muted }}>{HELP_TITLES[tab] || 'Help'}</span>
-      <button aria-label="Close" data-testid="info-close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>
+      <button aria-label="Close" data-testid="info-close" onClick={onClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>
     </div>
     <div ref={deck} onScroll={onScroll} data-testid="info-deck" style={{ flex: 1, display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
       {slides.map((s, k) => <section key={s.id} data-testid={'info-slide-' + s.id} aria-hidden={k !== cur} style={{ flex: '0 0 100%', minWidth: 0, scrollSnapAlign: 'start', padding: '8px 20px 0', display: 'flex', flexDirection: 'column' }}>

@@ -27,7 +27,7 @@ export function Welcome({ settings, plan, today, cons, onDone }) {
     <div style={{ fontSize: 11, fontFamily: theme.font, letterSpacing: '0.18em', color: theme.accent, textTransform: 'uppercase', fontWeight: 700 }}>{'ForgeFit'}</div>
     <h1 style={{ ...dispTitle, fontSize: 36, lineHeight: 1.02, margin: '8px 0 4px', color: theme.text }}>{greet() + (settings.name ? ', ' + settings.name : '') + '.'}</h1>
     <div style={{ fontSize: 13, color: theme.sub, marginBottom: 18 }}>{formatWeekdayLong(new Date())}</div>
-    <div data-testid="welcome-plan" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '14px 16px' }}>
+    <div data-testid="welcome-plan" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '14px 16px' }}>
       <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{'Today'}</div>
       {day ? <><div style={{ ...dispTitle, fontSize: 26, color: theme.text }}>{day.label}</div>
         <div style={{ fontSize: 12, color: theme.sub, marginTop: 4, lineHeight: 1.5 }}>{ex.length ? ex.slice(0, 4).map(x => x.name).join(', ') + (ex.length > 4 ? ' +' + (ex.length - 4) + ' more' : '') : 'No exercises planned yet. Add some in Program.'}</div></>

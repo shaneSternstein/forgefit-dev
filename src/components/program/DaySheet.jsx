@@ -34,9 +34,9 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
   const setLabel = t => { setCardio(c => ({ activity: (c && c.activity) || 'bike', label: t })); setCc(true); };
   const done = () => dirty ? onDone({ list: lc ? list : null, cardio, cardioChanged: cc }) : onClose();
   return <Sheet eyebrow={formatWeekdayLong(card.date)} title={card.label} onClose={onClose} full>
-    {ro && <div style={{ fontSize: 12, color: theme.sub, background: theme.steel, borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
+    {ro && <div style={{ fontSize: 12, color: theme.sub, background: theme.metal, borderRadius: 10, padding: '9px 12px', marginBottom: 10 }}>{'Logged. A finished workout keeps the exercises it was done with; change it from Log.'}</div>}
     {!ro && ribbon && balance && !balance.empty && <div style={{ marginBottom: 10 }}><BalanceRibbon rows={ribbon} caption={balance.line} onOpen={onFix} /></div>}
-    {onReset && !ro && card.hasOverride && !dirty && <div data-testid="day-override" style={{ display: 'flex', alignItems: 'center', gap: 10, background: theme.steel, borderRadius: 10, padding: '10px 12px', marginBottom: 10 }}>
+    {onReset && !ro && card.hasOverride && !dirty && <div data-testid="day-override" style={{ display: 'flex', alignItems: 'center', gap: 10, background: theme.metal, borderRadius: 10, padding: '10px 12px', marginBottom: 10 }}>
       <span style={{ flex: 1, fontSize: 12, color: theme.sub, lineHeight: 1.4 }}>{'This day was changed for this week only, so it is not following your plan.'}</span>
       <button data-testid="day-reset" onClick={onReset} style={{ ...ghost, whiteSpace: 'nowrap' }}>{'Reset to plan'}</button></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
@@ -66,7 +66,7 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
     </>}
     {onMove && !ro && !card.rest && !card.rode && card.date >= getToday() && !dirty && <button data-testid="day-move" onClick={onMove} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: theme.raised, border: 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 10, color: theme.text, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
       <span><span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{'Move session'}</span><span style={{ display: 'block', fontSize: 11, color: theme.sub, marginTop: 2 }}>{'This week or every week'}</span></span><Icon name="swap" size={18} color={theme.sub} /></button>}
-    <div style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
+    <div style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ flex: 1, fontSize: 13, color: cardio ? theme.pelo : theme.sub }}>{cardio ? 'Cardio · ' + activityLabel(cardio.activity) + (cardio.label ? ' · ' + cardio.label : '') : 'No cardio planned'}</div>
         {!ro && <button aria-label="Edit cardio" onClick={() => { if (!cardio) { setCardio({ activity: 'bike', label: '' }); setCc(true); } setCEdit(v => !v); }} style={ghost}>{cardio ? (cEdit ? 'Close' : 'Edit') : '+ Cardio'}</button>}

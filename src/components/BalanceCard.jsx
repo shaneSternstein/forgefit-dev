@@ -43,6 +43,6 @@ export function BalanceCard({ data, period, setPeriod, off, setOff, onOpen }) {
       {approx > 0 && <div style={{ fontSize: 10, color: theme.phase, marginTop: 4 }}>{approx + ' set' + (approx === 1 ? '' : 's') + ' use approximate muscle weights (custom exercises).'}</div>}
       {un > 0 && <div style={{ fontSize: 10, color: theme.phase, marginTop: 4 }}>{un + ' set' + (un === 1 ? '' : 's') + ' are not counted (exercise has no muscle mapping).'}</div>}
     </>}
-    <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>{['1W', '1M', '3M', '1Y', 'All'].map(p => <button key={p} onClick={() => setPeriod(p)} style={{ border: 'none', cursor: 'pointer', fontFamily: theme.font, fontSize: 11, fontWeight: 700, padding: '6px 11px', borderRadius: 7, background: p === period ? theme.text : 'transparent', color: p === period ? theme.black : theme.muted }}>{p}</button>)}</div>
+    <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>{['1W', '1M', '3M', '1Y', 'All'].map(p => <button key={p} onClick={() => setPeriod(p)} style={{ border: 'none', cursor: 'pointer', fontFamily: theme.font, fontSize: 11, fontWeight: 700, padding: '6px 11px', borderRadius: 7, background: p === period ? theme.btn : 'transparent', color: p === period ? '#fff' : theme.muted }}>{p}</button>)}</div>
   </Card>;
 }

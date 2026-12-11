@@ -29,7 +29,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
   return <Sheet title="Backup & export" onClose={onClose} z={320} full showClose>
     <div data-testid="backup-status" style={note}>{'Last file backup: ' + when(meta.lastFileBackup) + (meta.lastBackupVia ? ' (' + B.where(meta.lastBackupVia, meta) + ')' : '') + '. Your data lives only in this browser, so a backup file is what protects it if the phone is lost or its data is cleared.'}</div>
     {!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) && <div data-testid="install-tip" style={{ ...note, marginTop: 10 }}>{'Tip: add ForgeFit to your home screen (browser menu, then Add to Home screen or Install app). Installed apps are far less likely to have their data cleared.'}</div>}
-    {msg && <div data-testid="backup-msg" role="status" style={{ ...note, color: theme.text, background: theme.steel, border: 'none', borderRadius: 10, padding: '9px 12px', marginTop: 10 }}>{msg}</div>}
+    {msg && <div data-testid="backup-msg" role="status" style={{ ...note, color: theme.text, background: theme.metal, border: 'none', borderRadius: 10, padding: '9px 12px', marginTop: 10 }}>{msg}</div>}
     <button data-testid="backup-now" onClick={backupNow} style={btn(true)}>{ios ? 'Back up now (share sheet)' : 'Back up now'}</button>
 
     <div style={lbl}>{'Where backups go'}</div>
@@ -44,7 +44,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
     <div style={lbl}>{'Restore'}</div>
     <div style={note}>{'Importing replaces everything in the app with the backup. A copy of what is there now is kept so you can undo it once.'}</div>
     <label style={{ ...btn(false), cursor: 'pointer' }}>{'Import a backup file'}<input data-testid="backup-file" aria-label="Backup file" type="file" accept=".json,.txt,application/json,text/plain" onChange={onFile} style={{ display: 'none' }} /></label>
-    {pending && <div data-testid="import-confirm" style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '12px 14px', marginTop: 10 }}>
+    {pending && <div data-testid="import-confirm" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '12px 14px', marginTop: 10 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: theme.text }}>{(pending.info.name ? pending.info.name + "'s backup" : 'Backup') + ' found'}</div>
       <div data-testid="import-summary" style={{ ...note, marginTop: 4 }}>{summary(pending.info)}</div>
       <button data-testid="import-go" onClick={doImport} style={btn(true)}>{'Replace everything with this backup'}</button>
@@ -63,7 +63,7 @@ export function BackupSheet({ settings, days, phases, sessions, rides, onClose }
 
     <div style={lbl}>{'Diagnostics'}</div>
     <button data-testid="diag-toggle" onClick={() => setDiag(!diag)} style={btn(false)}>{diag ? 'Hide the step log' : 'Show the step log'}</button>
-    {diag && <div><pre data-testid="diag-log" style={{ whiteSpace: 'pre-wrap', fontSize: 10, color: theme.sub, background: theme.steel, border: 'none', borderRadius: 10, padding: 10, marginTop: 8 }}>{B.logText()}</pre>
+    {diag && <div><pre data-testid="diag-log" style={{ whiteSpace: 'pre-wrap', fontSize: 10, color: theme.sub, background: theme.metal, border: 'none', borderRadius: 10, padding: 10, marginTop: 8 }}>{B.logText()}</pre>
       <button onClick={() => { B.clearLog(); setDiag(false); }} style={btn(false)}>{'Clear the log'}</button></div>}
 
     <div style={lbl}>{'Export programs'}</div>

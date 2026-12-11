@@ -93,7 +93,7 @@ export const Bar = ({ pct, color = 'linear-gradient(90deg,#C98A1A,#F4BF3F,#FFE7A
 // A small chip for the Log header.
 export function StreakChip({ cons, onClick }) {
   if (!cons || (!cons.weekStreak && !cons.dayStreak)) return null;
-  return <button data-testid="streak-chip" aria-label={cons.weekStreak + ' week streak, ' + cons.dayStreak + ' day streak'} onClick={onClick} style={{ background: theme.steel, border: 'none', borderRadius: 7, padding: '5px 10px', color: theme.text, fontSize: 12, fontWeight: 700, cursor: onClick ? 'pointer' : 'default', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>{cons.weekStreak + ' wk · ' + cons.dayStreak + ' d'}</button>;
+  return <button data-testid="streak-chip" aria-label={cons.weekStreak + ' week streak, ' + cons.dayStreak + ' day streak'} onClick={onClick} style={{ background: theme.metal, border: 'none', borderRadius: 7, padding: '5px 10px', color: theme.text, fontSize: 12, fontWeight: 700, cursor: onClick ? 'pointer' : 'default', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>{cons.weekStreak + ' wk · ' + cons.dayStreak + ' d'}</button>;
 }
 
 // One line for Welcome and the finish recap.

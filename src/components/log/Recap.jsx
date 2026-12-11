@@ -51,14 +51,14 @@ export function coveredLine(names) { return names.length ? toSentence(names).rep
 export function WorkoutPage({ dateKey, session, list, stats, next, covered, unit, notes, onBack }) {
   const ex = session.exercises || {};
   return <div role="dialog" aria-label="Workout" style={{ position: 'fixed', inset: 0, zIndex: 250, background: theme.black, overflowY: 'auto', padding: '16px 16px 40px', fontFamily: theme.font }}>
-    <button onClick={onBack} style={{ background: theme.steel, border: 'none', borderRadius: 9, padding: '8px 14px', color: theme.text, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{'‹ Back'}</button>
+    <button onClick={onBack} style={{ background: theme.metal, border: 'none', borderRadius: 9, padding: '8px 14px', color: theme.text, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{'‹ Back'}</button>
     <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginTop: 14 }}>{formatWeekdayLong(parseDateKey(dateKey))}</div>
     <div style={{ fontSize: 22, fontWeight: 800, color: theme.text, marginBottom: 14 }}>{session.label + (session.dur ? ' · ' + session.dur + ' min' : '')}</div>
     <RecapBody session={session} stats={stats} next={next} covered={covered} unit={unit} />
     <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '20px 0 6px' }}>{'Sets'}</div>
     {list.map(x => {
       const sets = ex[x.id] || [], done = sets.filter(s => s.done), timed = exerciseKind(x) === 'timed';
-      return <div key={x.id} style={{ background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 14px', marginBottom: 8, opacity: done.length ? 1 : 0.55 }}>
+      return <div key={x.id} style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 14px', marginBottom: 8, opacity: done.length ? 1 : 0.55 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{x.name}</span><span style={{ fontSize: 11, color: theme.sub }}>{done.length ? workSets(sets).length + ' sets' : (session.skipped && session.skipped[x.id] ? 'Skipped' : 'Not logged')}</span></div>
         {done.length > 0 && <div style={{ fontSize: 13, fontFamily: theme.font, color: theme.sub, marginTop: 4, lineHeight: 1.7 }}>{done.map((s, i) => <span key={i} style={{ marginRight: 12, color: s.warm ? theme.text : theme.sub }}>{(s.warm ? 'W ' : '') + (timed ? s.weight + ' s' : (s.weight ? fmtNum(parseFloat(s.weight)) : 'BW') + '×' + (s.reps || '?'))}</span>)}</div>}
         {notes && notes[x.id] && <div style={{ fontSize: 11, color: theme.sub, marginTop: 4, fontStyle: 'italic' }}>{notes[x.id]}</div>}

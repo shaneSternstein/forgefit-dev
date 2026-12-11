@@ -9,7 +9,7 @@ import { sessionsOf, scheduleOf, itemsOfCurrent, cycleItems, weekItems, defaultW
 const Pri = ({ disabled, style, children, ...r }) => <button disabled={disabled} {...r} style={{ width: '100%', background: disabled ? theme.raised : theme.btn, color: disabled ? theme.muted : theme.white, border: 'none', borderRadius: 8, padding: '14px 16px', fontWeight: 700, fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '0.09em', fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}>{children}</button>;
 const WS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], WL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const eyebrow = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '12px 0 6px' };
-const chip = on => ({ height: 34, padding: '0 13px', borderRadius: 7, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', background: on ? theme.text : theme.steel, color: on ? theme.black : theme.text });
+const chip = on => ({ height: 34, padding: '0 13px', borderRadius: 7, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', background: on ? theme.text : theme.metal, color: on ? theme.black : theme.text });
 const mini = { background: 'none', border: `1px solid ${theme.border}`, borderRadius: 6, minWidth: 30, height: 30, color: theme.text, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' };
 const fmt = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const patOf = items => items.map(x => x.rest ? '-' : 'S').join('');
@@ -63,14 +63,14 @@ export function ScheduleSheet({ ctx, sessions, draft, onApply, onClose }) {
         <div style={{ display: 'flex', gap: 6 }}>{WL.map((l, k) => <button key={k} data-testid={'sched-wd-' + k} aria-pressed={wd.includes(k)} onClick={() => toggleWd(k)} style={{ ...chip(wd.includes(k)), flex: 1, padding: 0 }}>{l}</button>)}</div>
       </>}
       <div style={eyebrow}>{type === 'cycle' ? (keepPlace ? 'Takes effect' : 'Day 1 is') : 'Starts'}</div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: theme.steel, borderRadius: 10, padding: '6px 10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: theme.metal, borderRadius: 10, padding: '6px 10px' }}>
         <button data-testid="sched-start-prev" aria-label="Earlier day" disabled={off <= minOff} onClick={() => setOff(off - 1)} style={{ ...mini, opacity: off <= minOff ? 0.35 : 1 }}>{'‹'}</button>
         <div data-testid="sched-start" style={{ flex: 1, textAlign: 'center', fontSize: 14, fontWeight: 700 }}>{(off === 0 ? 'Today · ' : off === 1 ? 'Tomorrow · ' : '') + fmt(from)}</div>
         <button data-testid="sched-start-next" aria-label="Later day" disabled={off >= 13} onClick={() => setOff(off + 1)} style={{ ...mini, opacity: off >= 13 ? 0.35 : 1 }}>{'›'}</button>
       </div>
       <div style={eyebrow}>{title}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        {items.map((it, i) => <div key={i} data-testid={'sched-row-' + i} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: 10, background: theme.steel, padding: '0 10px 0 12px' }}>
+        {items.map((it, i) => <div key={i} data-testid={'sched-row-' + i} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: 10, background: theme.metal, padding: '0 10px 0 12px' }}>
           <span style={{ width: 40, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', color: theme.sub }}>{type === 'cycle' ? 'DAY ' + (i + 1) : WS[i]}</span>
           <span style={{ width: 3, height: 24, borderRadius: 2, background: it.rest ? 'transparent' : col(it), flexShrink: 0 }} />
           <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: it.rest ? theme.muted : theme.text }}>{it.rest ? 'Rest' : it.s.label + (it.s.exercises.length === 0 && !(it.s.exercises && Object.keys(it.s.exercises).length) ? ' (empty)' : '')}</span>

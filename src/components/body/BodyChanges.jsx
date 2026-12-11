@@ -15,7 +15,7 @@ const Spark = ({ pts }) => {
 export function BodyChanges({ M, entries, sys }) {
   const n = M.states.length, top = topChanges(M.sex, M.states), since = n ? formatShortDate(parseDateKey(M.states[0].date)) : '';
   if (n === 0) return null;
-  return <div data-testid="body-card" style={{ background: theme.steel, borderRadius: 12, padding: 14, marginTop: 14 }}>
+  return <div data-testid="body-card" style={{ background: theme.metal, borderRadius: 12, padding: 14, marginTop: 14 }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}><span style={{ fontSize: 13, fontWeight: 800, color: theme.text }}>{'Biggest changes'}</span><span style={{ fontSize: 11, color: theme.sub }}>{n > 1 ? 'since ' + since : ''}</span></div>
     {top.length ? <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>{top.map((c, i) => <div key={c.id}><div data-testid="body-top" style={i === 0 ? { ...disp, fontSize: 28, lineHeight: 1, backgroundImage: theme.btn, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent', paddingRight: 2 } : { ...disp, fontSize: 28, lineHeight: 1, color: theme.text }}>{fmtDelta(c.d, sys)}</div><div style={{ fontSize: 11.5, color: theme.sub }}>{c.name}</div></div>)}</div>
       : <div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5 }}>{n === 1 ? 'Your first measurements are in. Measure again in about 4 weeks to see what changed.' : 'No big changes yet.'}</div>}

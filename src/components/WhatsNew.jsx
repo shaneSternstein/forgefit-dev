@@ -15,7 +15,7 @@ export function WhatsNew({ releases, onDone, onSettings, history }) {
       {releases.map((r, k) => <div key={r.version} data-testid={'release-' + r.version} style={{ marginTop: k ? 26 : 8 }}>
         {releases.length > 1 && <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{'v' + r.version + ' · ' + r.title}</div>}
         {releases.length === 1 && <div style={{ fontSize: 14, color: theme.sub, marginBottom: 10 }}>{r.title}</div>}
-        {r.items.map((it, i) => <div key={i} style={{ background: theme.steel, borderRadius: 10, padding: '13px 14px', marginBottom: 8 }}>
+        {r.items.map((it, i) => <div key={i} style={{ background: theme.metal, borderRadius: 10, padding: '13px 14px', marginBottom: 8 }}>
           <div style={{ fontSize: 14.5, fontWeight: 700, color: theme.text }}>{it.h}</div>
           <div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginTop: 4 }}>{it.t}</div></div>)}
       </div>)}
@@ -44,7 +44,7 @@ function WhatsNewCards({ carded, plain, onDone, onSettings }) {
           <h1 style={{ ...dispTitle, fontSize: 30, lineHeight: 1.04, margin: '4px 0 10px', color: theme.text }}>{'Also new'}</h1>
           {c.list.map(r => <div key={r.version} data-testid={'release-' + r.version} style={{ marginBottom: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 6 }}>{'v' + r.version + ' \u00B7 ' + r.title}</div>
-            {r.items.map((it, j) => <div key={j} style={{ background: theme.steel, borderRadius: 10, padding: '13px 14px', marginBottom: 8 }}><div style={{ fontSize: 14.5, fontWeight: 700, color: theme.text }}>{it.h}</div><div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginTop: 4 }}>{it.t}</div></div>)}</div>)}
+            {r.items.map((it, j) => <div key={j} style={{ background: theme.metal, borderRadius: 10, padding: '13px 14px', marginBottom: 8 }}><div style={{ fontSize: 14.5, fontWeight: 700, color: theme.text }}>{it.h}</div><div style={{ fontSize: 12.5, color: theme.sub, lineHeight: 1.5, marginTop: 4 }}>{it.t}</div></div>)}</div>)}
         </> : <>
           <WhatsNewArt art={c.art} />
           <h1 style={{ ...dispTitle, fontSize: 30, lineHeight: 1.04, margin: '18px 0 8px', color: theme.text }}>{c.h}</h1>

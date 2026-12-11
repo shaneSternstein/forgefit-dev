@@ -2,8 +2,8 @@ import React from 'react';
 import { theme, disp } from '../../theme.js';
 import { fmtClock } from '../../log.js';
 
-const dockBase = bottom => ({ position: 'fixed', left: 0, right: 0, bottom, zIndex: 45, background: theme.steel, borderTop: 'none', boxShadow: '0 -8px 24px rgba(0,0,0,0.5)', padding: '10px 16px 12px', fontFamily: theme.font });
-const btn = (extra = {}) => ({ background: theme.steel, border: 'none', borderRadius: 10, padding: '11px 4px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
+const dockBase = bottom => ({ position: 'fixed', left: 0, right: 0, bottom, zIndex: 45, background: theme.metal, borderTop: 'none', boxShadow: '0 -8px 24px rgba(0,0,0,0.5)', padding: '10px 16px 12px', fontFamily: theme.font });
+const btn = (extra = {}) => ({ background: theme.metal, border: 'none', borderRadius: 10, padding: '11px 4px', color: theme.text, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
 
 // Rest timer dock: full width, above the tab bar, only while resting.
 export function RestDock({ bottom, remaining, total, paused, next, onAdjust, onPause, onSkip }) {

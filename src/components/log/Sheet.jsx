@@ -10,7 +10,7 @@ export function Sheet({ title, eyebrow, onClose, children, z = 300, full = false
       <div style={{ width: 36, height: 4, borderRadius: 2, background: '#3A3A3E', margin: '0 auto 14px' }} />
       {(onBack || showClose) && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '-6px 0 6px' }}>
         {onBack ? <button aria-label={'Back to ' + (backLabel || 'previous')} onClick={onBack} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '8px 4px 8px 0' }}><span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="chevron-left" size={15} color={theme.text} />{backLabel || 'Back'}</span></button> : <span />}
-        {showClose && <button aria-label="Close" onClick={onClose} style={{ background: theme.steel, border: 'none', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>}
+        {showClose && <button aria-label="Close" onClick={onClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={15} color={theme.sub} /></button>}
       </div>}
       {eyebrow && <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, marginBottom: 4 }}>{eyebrow}</div>}
       {title && <div style={{ ...dispTitle, fontSize: 24, color: theme.text, marginBottom: 12, lineHeight: 1.1 }}>{title}</div>}

@@ -5,7 +5,7 @@ import { PrimaryButton, Label } from '../ui.jsx';
 import { CARDIO_ACTIVITIES } from '../../constants.js';
 import { cardioItems } from '../../utils.js';
 
-const inp = { width: '100%', background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 8px', fontSize: 14, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box' };
+const inp = { width: '100%', background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 8px', fontSize: 14, color: theme.text, fontFamily: theme.font, boxSizing: 'border-box' };
 
 // Log cardio: one or more activities for the day (run, then swim, ...), each with minutes and an optional distance.
 // Saved in the rides shape: the first activity on the entry, any extras in `more`.

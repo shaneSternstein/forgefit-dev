@@ -16,7 +16,7 @@ export function HistoryTab({ ctx, onOpenWorkout }) {
   const entries = []; Object.keys(sessions || {}).forEach(k => { if (inMonth(k) && hasWork(sessions[k])) entries.push({ k, kind: 'lift' }); }); Object.keys(rides || {}).forEach(k => { if (inMonth(k)) entries.push({ k, kind: 'cardio' }); });
   entries.sort((a, b) => a.k < b.k ? 1 : a.k > b.k ? -1 : a.kind === 'lift' ? -1 : 1);
   const open = (k, kind) => kind === 'lift' ? onOpenWorkout(k) : setCday(cday === k ? null : k);
-  const nav = d => ({ background: theme.steel, border: 'none', borderRadius: 9, padding: '6px 11px', cursor: d ? 'pointer' : 'default', opacity: d ? 1 : 0.3 });
+  const nav = d => ({ background: theme.metal, border: 'none', borderRadius: 9, padding: '6px 11px', cursor: d ? 'pointer' : 'default', opacity: d ? 1 : 0.3 });
   return <>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '2px 0 8px' }}>
       <button aria-label="Previous month" onClick={() => setMo(mo - 1)} style={nav(true)}><Icon name="chevron-left" size={14} color={theme.sub} /></button>
@@ -32,7 +32,7 @@ export function HistoryTab({ ctx, onOpenWorkout }) {
     </Card>
     {entries.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '8px 2px' }}>{'Your workouts will appear here.'}</div>}
     {entries.map(e => { const k = e.k, d = parseDateKey(k), s = sessions[k];
-      return <div key={k + e.kind}><button data-testid="hist-row" onClick={() => open(k, e.kind)} style={{ display: 'block', width: '100%', textAlign: 'left', background: theme.steel, border: 'none', borderRadius: 10, padding: '10px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
+      return <div key={k + e.kind}><button data-testid="hist-row" onClick={() => open(k, e.kind)} style={{ display: 'block', width: '100%', textAlign: 'left', background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 14px', marginBottom: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 62, fontSize: 11, color: theme.sub }}>{formatShortDate(d)}</span>
           {e.kind === 'lift' ? <><b style={{ flex: 1, fontSize: 14, color: theme.text }}>{s.label || 'Workout'}</b><span style={{ fontSize: 11, color: theme.sub }}>{setsOf(s) + ' sets' + (s.dur ? ' · ' + s.dur + ' min' : '')}</span></>
             : <><b style={{ flex: 1, fontSize: 14, color: theme.text }}>{'Cardio'}</b><span style={{ fontSize: 11, color: theme.sub, textAlign: 'right' }}>{cardioSummary(rides[k])}</span></>}</div>
