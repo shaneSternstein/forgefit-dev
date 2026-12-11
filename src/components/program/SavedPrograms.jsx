@@ -8,7 +8,7 @@ import { summary } from '../../saved.js';
 import { resolveExercises, phaseKey, formatShortDate, getToday } from '../../utils.js';
 import { normalizeFocus } from '../../focus.js';
 
-const btn = (primary, extra) => ({ background: primary ? theme.btn : theme.raised, border: 'none', borderRadius: 10, padding: '10px 14px', color: primary ? '#fff' : theme.text, fontSize: 13, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
+const btn = (primary, extra) => ({ background: primary ? theme.btn : theme.raised, border: 'none', borderRadius: 10, padding: '10px 14px', color: primary ? theme.black : theme.text, fontSize: 13, fontWeight: primary ? 800 : 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
 const field = { flex: 1, minWidth: 0, background: theme.carbon, border: 'none', borderRadius: 9, padding: '10px 10px', fontSize: 14, color: theme.text, fontFamily: 'inherit', boxSizing: 'border-box' };
 const when = t => formatShortDate(new Date(t));
 const label = s => s.starred ? (s.name || 'My program') : (s.reason || 'Automatic copy');

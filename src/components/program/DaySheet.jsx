@@ -40,7 +40,7 @@ export function DaySheet({ card, settings, balance, ribbon, onClose, onDone, onF
       <span style={{ flex: 1, fontSize: 12, color: theme.sub, lineHeight: 1.4 }}>{'This day was changed for this week only, so it is not following your plan.'}</span>
       <button data-testid="day-reset" onClick={onReset} style={{ ...ghost, whiteSpace: 'nowrap' }}>{'Reset to plan'}</button></div>}
     {card.rest ? <div style={{ fontSize: 13, color: theme.sub, margin: '4px 0 12px' }}>{'Rest day. You can plan cardio for it below.'}</div> : <>
-      {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.btn : 'none', color: reorder ? '#fff' : theme.text, borderColor: reorder ? theme.text : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
+      {!ro && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}><button aria-pressed={reorder} onClick={() => setReorder(v => !v)} style={{ ...ghost, background: reorder ? theme.cta : 'none', color: reorder ? '#fff' : theme.text, borderColor: reorder ? theme.text : theme.border, fontWeight: 700 }}>{reorder ? 'Done reordering' : 'Reorder'}</button></div>}
       {list.length === 0 && <div style={{ fontSize: 13, color: theme.sub, padding: '10px 0 14px' }}>{'No exercises yet. Add one below.'}</div>}
       {list.map((x, i) => <SwipeRow key={x.id} label={x.name} disabled={ro || reorder} onDelete={() => del(x.id)}>
         <div style={{ border: `1px solid ${open === x.id ? card.color || theme.border : theme.border}`, borderRadius: 10, padding: '10px 12px' }}>

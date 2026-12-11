@@ -34,7 +34,7 @@ export function StatsCard({
       padding: "5px 10px",
       borderRadius: 7,
       background: p === period ? theme.btn : "transparent",
-      color: p === period ? '#fff' : theme.muted
+      color: p === period ? theme.black : theme.muted
     }}>{p}</button>)}</div>}</div>}{<div style={{
       fontSize: 11,
       color: theme.muted,

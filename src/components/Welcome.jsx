@@ -5,7 +5,7 @@ import * as B from '../backup.js';
 import { StreakBlock } from './progress/Consistency.jsx';
 
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const btn = primary => ({ display: 'block', width: '100%', background: primary ? theme.btn : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${theme.border}`, borderRadius: 8, padding: '16px 14px', marginTop: 10, color: theme.white, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const btn = primary => ({ display: 'block', width: '100%', background: primary ? theme.cta : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${theme.border}`, borderRadius: 8, padding: '16px 14px', marginTop: 10, color: theme.white, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 
 // First open of the day: today's plan, and the weekly backup. Android: Start saves the backup (a tap is what the browser needs). iPhone: Back up now (share sheet) or Skip.
 export function Welcome({ settings, plan, today, cons, onDone }) {

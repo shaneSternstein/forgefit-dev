@@ -12,7 +12,7 @@ import { statusColor } from './BalanceRibbon.jsx';
 
 const ORDER = { [STATUS.behind]: 0, [STATUS.above]: 1, [STATUS.on]: 2 };
 export const sortRows = rows => rows.slice().sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.gap - b.gap);
-const btn = (primary, extra) => ({ background: primary ? theme.btn : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 8, padding: '9px 14px', color: primary ? theme.white : theme.text, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
+const btn = (primary, extra) => ({ background: primary ? theme.cta : 'transparent', border: primary ? 'none' : `1px solid ${theme.border}`, borderRadius: 8, padding: '9px 14px', color: primary ? theme.white : theme.text, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...extra });
 const sel = { background: theme.black, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '7px 6px', color: theme.text, fontSize: 12, fontFamily: 'inherit', maxWidth: '100%' };
 const sgn = d => (d > 0 ? '+' : '') + d;
 

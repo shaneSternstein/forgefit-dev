@@ -21,7 +21,7 @@ export function WhatsNew({ releases, onDone, onSettings, history }) {
       </div>)}
     </div>
     <div style={{ padding: '10px 22px calc(18px + env(safe-area-inset-bottom, 0px))' }}>
-      <button data-testid="whats-new-done" onClick={onDone} style={{ display: 'block', width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: '15px 4px', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{history ? 'Close' : 'Got it'}</button>
+      <button data-testid="whats-new-done" onClick={onDone} style={{ display: 'block', width: '100%', background: theme.cta, border: 'none', borderRadius: 10, padding: '15px 4px', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{history ? 'Close' : 'Got it'}</button>
     </div>
   </div>;
 }
@@ -53,7 +53,7 @@ function WhatsNewCards({ carded, plain, onDone, onSettings }) {
     </div>
     <div aria-hidden="true" style={{ display: 'flex', gap: 6, justifyContent: 'center', padding: '12px 0 4px' }}>{pages.map((_, k) => <i key={k} style={{ width: k === i ? 18 : 6, height: 6, borderRadius: 3, background: k === i ? theme.btn : '#3a3a40', transition: 'width .2s' }} />)}</div>
     <div style={{ padding: '6px 22px calc(18px + env(safe-area-inset-bottom, 0px))', display: 'grid', gap: 6 }}>
-      <button data-testid="whats-new-next" onClick={primary} style={{ display: 'block', width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: '15px 4px', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.02em' }}>{cta ? pg.cta || 'Open' : !last ? 'Next' : 'Got it'}</button>
+      <button data-testid="whats-new-next" onClick={primary} style={{ display: 'block', width: '100%', background: theme.cta, border: 'none', borderRadius: 10, padding: '15px 4px', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.02em' }}>{cta ? pg.cta || 'Open' : !last ? 'Next' : 'Got it'}</button>
       {cta ? <button data-testid={last ? 'whats-new-later' : 'whats-new-after'} onClick={last ? onDone : () => go(i + 1)} style={{ background: 'none', border: 'none', color: theme.sub, fontSize: 13, fontFamily: 'inherit', padding: 8, cursor: 'pointer' }}>{last ? 'Maybe later' : 'Next'}</button> : <div style={{ height: 33 }} />}
     </div>
   </div>;

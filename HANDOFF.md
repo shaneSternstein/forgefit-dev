@@ -378,3 +378,6 @@ Start a new program sheet (testids start-guided / start-own / start-restart / st
 
 ## Metal look (dev only, v19.10 candidate)
 Cool gunmetal surfaces in place of flat steel: `theme.metal` (1px top highlight + soft sheen + gunmetal) now backs every card, chip and panel that used `theme.steel` as a background (`theme.steel` stays a plain color for SVG strokes). Tokens cooled slightly (black, carbon, steel, raised, border). Orange gradient (`theme.btn`) is for active states only: tab bar (top line + orange icon and label), segmented controls and range pills. Bars in the strength chart are still white; day colors unchanged.
+
+## Color roles (dev only)
+`theme.cta` (orange gradient) = primary action, top tab bars (Progress, Shape program, Body modes), bottom tab line (4px), rest-timer progress, chart bars, today's ring, brand. `theme.btn` (soft steel gradient, dark text) = selected chips, segments, toggles that are on (dark knob), sliders. `theme.done` (green gradient) = checked sets and warm-up checks. Gold stays for records and streaks. Danger text is a lighter red, never the gradient. The Focus default "Normal" dial is a steel outline when selected.

@@ -15,7 +15,7 @@ export function RestDock({ bottom, remaining, total, paused, next, onAdjust, onP
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '2px 0 10px' }}>
       <span data-testid="rest-clock" style={{ ...disp, fontSize: 48, color: paused ? theme.muted : theme.text, lineHeight: 1 }}>{fmtClock(remaining)}</span>
-      <div style={{ flex: 1, height: 8, borderRadius: 4, background: theme.raised, overflow: 'hidden' }}><div style={{ width: pct + '%', height: '100%', background: theme.btn, borderRadius: 4 }} /></div>
+      <div style={{ flex: 1, height: 8, borderRadius: 4, background: theme.raised, overflow: 'hidden' }}><div style={{ width: pct + '%', height: '100%', background: theme.cta, borderRadius: 4 }} /></div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8 }}>
       <button onClick={() => onAdjust(-15)} style={btn()}>{'−15'}</button>
@@ -43,7 +43,7 @@ export function HoldDock({ bottom, elapsed, band, setNum, onStop, onCancel }) {
       </div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 8 }}>
-      <button onClick={onStop} style={btn({ background: theme.btn, border: 'none', color: theme.white, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase' })}>{'Stop & log'}</button>
+      <button onClick={onStop} style={btn({ background: theme.cta, border: 'none', color: theme.white, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase' })}>{'Stop & log'}</button>
       <button onClick={onCancel} style={btn()}>{'Cancel'}</button>
     </div>
   </div>;

@@ -33,7 +33,7 @@ export function StretchCard({ kind, groups, settings, st, open, onToggle, onPatc
     {open && <div style={{ padding: '0 12px 8px' }}>
       {items.map(it => { const on = !!done[it.id];
         return <div key={it.id} data-testid={'stretch-' + it.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: `1px solid ${theme.border}` }}>
-          <button aria-label={(on ? 'Uncheck ' : 'Check ') + it.n} aria-pressed={on} disabled={locked} onClick={() => onPatch(x => ({ ...x, done: { ...(x.done || {}), [it.id]: on ? undefined : 1 } }))} style={{ width: 26, height: 26, borderRadius: 7, border: on ? 'none' : `1.5px solid ${theme.border}`, background: on ? theme.btn : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0 }}>{on && <Icon name="check" size={15} color="#fff" />}</button>
+          <button aria-label={(on ? 'Uncheck ' : 'Check ') + it.n} aria-pressed={on} disabled={locked} onClick={() => onPatch(x => ({ ...x, done: { ...(x.done || {}), [it.id]: on ? undefined : 1 } }))} style={{ width: 26, height: 26, borderRadius: 7, border: on ? 'none' : `1.5px solid ${theme.border}`, background: on ? theme.done : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0 }}>{on && <Icon name="check" size={15} color="#fff" />}</button>
           <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: on ? theme.sub : theme.text }}>{it.n}</span>
             <span style={{ display: 'block', fontSize: 11, color: theme.muted, marginTop: 1 }}>{doseText(it, kind, cfg) + (it.eq ? ' · needs a bar or support' : '')}</span></span>
           <button aria-label={'How to ' + it.n} onClick={() => setHow(it)} style={{ background: theme.carbon, border: 'none', borderRadius: 8, width: 28, height: 28, color: theme.sub, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'?'}</button>
@@ -54,8 +54,8 @@ export function StretchCard({ kind, groups, settings, st, open, onToggle, onPatc
 }
 const foot = { background: 'none', border: 'none', color: theme.sub, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: '6px 0' };
 
-const GToggle = ({ on, onClick, label, tid }) => <button role="switch" data-testid={tid} aria-checked={on} aria-label={label} onClick={onClick} style={{ width: 40, height: 24, borderRadius: 12, border: 'none', cursor: 'pointer', background: on ? theme.btn : theme.raised, position: 'relative', flexShrink: 0, padding: 0 }}><i style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 18, height: 18, borderRadius: '50%', background: on ? '#fff' : '#6E6E73', transition: 'left 0.15s' }} /></button>;
-const Opts = ({ tid, opts, value, unit, onPick }) => <div style={{ display: 'flex', gap: 2, background: theme.carbon, borderRadius: 7, padding: 2 }}>{opts.map(o => <button key={o} data-testid={tid + '-' + o} aria-pressed={value === o} onClick={() => onPick(o)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', borderRadius: 5, padding: '7px 11px', fontSize: 11, fontWeight: 700, background: value === o ? theme.btn : 'transparent', color: value === o ? '#fff' : theme.sub }}>{o + (unit || '')}</button>)}</div>;
+const GToggle = ({ on, onClick, label, tid }) => <button role="switch" data-testid={tid} aria-checked={on} aria-label={label} onClick={onClick} style={{ width: 40, height: 24, borderRadius: 12, border: 'none', cursor: 'pointer', background: on ? theme.btn : theme.raised, position: 'relative', flexShrink: 0, padding: 0 }}><i style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 18, height: 18, borderRadius: '50%', background: on ? '#1B1D21' : '#6E6E73', transition: 'left 0.15s' }} /></button>;
+const Opts = ({ tid, opts, value, unit, onPick }) => <div style={{ display: 'flex', gap: 2, background: theme.carbon, borderRadius: 7, padding: 2 }}>{opts.map(o => <button key={o} data-testid={tid + '-' + o} aria-pressed={value === o} onClick={() => onPick(o)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', borderRadius: 5, padding: '7px 11px', fontSize: 11, fontWeight: 700, background: value === o ? theme.btn : 'transparent', color: value === o ? theme.black : theme.sub }}>{o + (unit || '')}</button>)}</div>;
 const Line = ({ title, sub, children, first }) => <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: first ? 'none' : `1px solid ${theme.border}` }}><div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{title}</div>{sub && <div style={{ fontSize: 11, color: theme.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}</div>{children}</div>;
 
 export function StretchSettingsSheet({ settings, onSave, onClose, z }) {
@@ -108,7 +108,7 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
     </div>
     {fin ? <div data-testid="player-done" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }}>
       <StretchIcon kind={kind} size={64} /><div style={{ ...dispTitle, fontSize: 30, color: theme.text }}>{NAME[kind] + ' done'}</div>
-      <button onClick={onClose} style={{ background: theme.btn, border: 'none', borderRadius: 10, padding: '14px 36px', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Close'}</button></div>
+      <button onClick={onClose} style={{ background: theme.cta, border: 'none', borderRadius: 10, padding: '14px 36px', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Close'}</button></div>
     : <>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, minHeight: 0 }}>
         <div data-testid="player-photos" style={{ display: 'flex', gap: 8, width: '100%', maxWidth: 340 }}>{[0, 1].map(n => <Photo key={item.id + n} id={item.id} i={n} />)}</div>
@@ -124,7 +124,7 @@ export function StretchPlayer({ kind, items, settings, beep, onDone, onClose }) 
       </div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
         <button data-testid="player-back" aria-label="Back" onClick={() => go(i - 1)} disabled={i === 0} style={{ ...pb, opacity: i === 0 ? 0.35 : 1 }}>{'Back'}</button>
-        <button data-testid="player-pause" onClick={() => setPaused(p => !p)} style={{ ...pb, flex: 1.4, background: theme.btn, color: '#fff' }}>{paused ? 'Resume' : 'Pause'}</button>
+        <button data-testid="player-pause" onClick={() => setPaused(p => !p)} style={{ ...pb, flex: 1.4, background: theme.cta, color: '#fff' }}>{paused ? 'Resume' : 'Pause'}</button>
         <button data-testid="player-next" aria-label="Next" onClick={advance} style={pb}>{'Next'}</button>
       </div>
       <div style={{ textAlign: 'center', fontSize: 10.5, color: theme.muted, marginTop: 10 }}>{'Screen stays on while this is open'}</div>

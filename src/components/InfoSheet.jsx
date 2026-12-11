@@ -67,7 +67,7 @@ export function InfoSheet({ tab, onClose }) {
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px calc(18px + env(safe-area-inset-bottom, 0px))' }}>
       <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', maxWidth: '70%' }}>{slides.map((s, k) => <button key={s.id} aria-label={'Slide ' + (k + 1)} onClick={() => go(k)} style={{ width: k === cur ? 20 : 7, height: 7, borderRadius: 4, border: 'none', padding: 0, cursor: 'pointer', background: k === cur ? theme.accent : '#3a3a3e' }} />)}</div>
-      <button data-testid="info-next" onClick={() => last ? onClose() : go(cur + 1)} style={{ background: theme.btn, border: 'none', borderRadius: 999, padding: '11px 22px', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{last ? 'Done' : 'Next'}</button>
+      <button data-testid="info-next" onClick={() => last ? onClose() : go(cur + 1)} style={{ background: theme.cta, border: 'none', borderRadius: 999, padding: '11px 22px', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{last ? 'Done' : 'Next'}</button>
     </div>
   </div>;
 }

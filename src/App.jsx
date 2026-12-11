@@ -127,7 +127,7 @@ export function App() {
     {rest && <RestDock bottom={dockBottom} remaining={remaining} total={rest.total} paused={rest.paused} next={rest.next} onAdjust={adjustRest} onPause={pauseRest} onSkip={skipRest} />}
     <div ref={tabRef} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: 'linear-gradient(180deg,#14161A,#0C0D0F)', borderTop: `1px solid ${theme.border}`, display: 'flex', paddingBottom: 'env(safe-area-inset-bottom,8px)' }}>
       {TABS.map(t => { const on = tab === t.id; return <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '10px 4px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, position: 'relative' }}>
-        {on && <i aria-hidden="true" style={{ position: 'absolute', top: -1, left: '28%', right: '28%', height: 2, borderRadius: 2, background: theme.btn }} />}
+        {on && <i aria-hidden="true" style={{ position: 'absolute', top: -1, left: '22%', right: '22%', height: 4, borderRadius: '0 0 3px 3px', background: theme.cta }} />}
         <Icon name={t.icon} size={22} color={on ? theme.text : theme.muted} />
         <span style={{ fontSize: 9, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: on ? theme.text : theme.muted }}>{t.label}</span>
       </button>; })}

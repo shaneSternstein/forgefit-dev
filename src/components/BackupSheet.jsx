@@ -4,7 +4,7 @@ import { Sheet } from './log/Sheet.jsx';
 import { loadFromStorage } from '../utils.js';
 import * as B from '../backup.js';
 
-const btn = (primary, danger) => ({ display: 'block', width: '100%', textAlign: 'center', background: primary ? theme.btn : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${danger ? theme.accent + '88' : theme.border}`, borderRadius: 8, padding: '13px 14px', marginTop: 8, color: primary ? theme.white : danger ? theme.accent : theme.text, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' });
+const btn = (primary, danger) => ({ display: 'block', width: '100%', textAlign: 'center', background: primary ? theme.cta : 'transparent', border: 'none', boxShadow: primary ? 'none' : `inset 0 0 0 1px ${danger ? theme.accent + '88' : theme.border}`, borderRadius: 8, padding: '13px 14px', marginTop: 8, color: primary ? theme.white : danger ? theme.accent : theme.text, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' });
 const lbl = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '18px 0 4px' };
 const note = { fontSize: 12, color: theme.sub, lineHeight: 1.5 };
 const when = iso => { const d = B.daysSince(iso); return d === null ? 'never' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };

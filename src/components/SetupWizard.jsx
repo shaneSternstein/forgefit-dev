@@ -13,7 +13,7 @@ import { EQUIPMENT_TYPES } from '../constants.js';
 const STEPS = ['What equipment do you have?', 'What are you training for?', 'What do you want to emphasize?', 'How many days can you train?', 'Do you want cardio?', 'Your starting plan'];
 const LAST = STEPS.length - 1;
 const opt = on => ({ display: 'block', width: '100%', textAlign: 'left', background: theme.metal, border: 'none', boxShadow: on ? `inset 0 0 0 1.5px ${theme.text}` : 'none', borderRadius: 10, padding: '12px 14px', marginBottom: 8, color: theme.text, fontFamily: 'inherit', cursor: 'pointer' });
-const chip = on => ({ padding: '9px 14px', borderRadius: 7, border: 'none', boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const chip = on => ({ padding: '9px 14px', borderRadius: 7, border: 'none', boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, background: on ? theme.btn : 'transparent', color: on ? theme.black : theme.sub, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const lbl = { fontSize: 9.5, fontWeight: 700, fontFamily: theme.font, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.muted, margin: '14px 0 6px' };
 const Opt = ({ on, title, sub, rec, onClick, id }) => <button data-testid={id} aria-pressed={on} onClick={onClick} style={opt(on)}>
   <div style={{ fontSize: 15, fontWeight: 700 }}>{title}{rec && <span style={{ marginLeft: 8, fontSize: 9, fontFamily: theme.font, letterSpacing: '0.1em', background: theme.btn, color: theme.white, borderRadius: 4, padding: '1px 5px', verticalAlign: 'middle' }}>{'SUGGESTED'}</span>}</div>
@@ -92,7 +92,7 @@ export function SetupWizard({ onDone, onSkip, onCancel, skipLabel = 'Use the def
         <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>{isRest ? 'Rest' : d.label}</span><span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.sub }}>{me ? 'Moving' : isRest ? 'Move here' : 'Swap'}</span></button>; })}
     </Sheet>}
     <div style={{ padding: '12px 18px 18px', borderTop: `1px solid ${theme.border}`, background: theme.carbon }}>
-      <button data-testid="wizard-go" onClick={() => step < LAST ? (own && step === 3 ? onDone(blankPlan(a), { ...a, own: true }) : setStep(step + 1)) : onDone(plan, a)} style={{ width: '100%', background: theme.btn, border: 'none', borderRadius: 10, padding: 14, fontSize: 15, fontWeight: 800, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{own && step === 3 ? 'Build my plan' : step < LAST ? 'Continue' : startLabel}</button>
+      <button data-testid="wizard-go" onClick={() => step < LAST ? (own && step === 3 ? onDone(blankPlan(a), { ...a, own: true }) : setStep(step + 1)) : onDone(plan, a)} style={{ width: '100%', background: theme.cta, border: 'none', borderRadius: 10, padding: 14, fontSize: 15, fontWeight: 800, color: theme.white, cursor: 'pointer', fontFamily: 'inherit' }}>{own && step === 3 ? 'Build my plan' : step < LAST ? 'Continue' : startLabel}</button>
     </div>
   </div>;
 }

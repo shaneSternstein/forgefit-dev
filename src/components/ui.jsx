@@ -113,7 +113,7 @@ export const PrimaryButton = ({
     disabled: a = false,
     small: o = false
   }) => <button onClick={e} disabled={a} style={{
-      background: i ? "transparent" : a ? theme.raised : t === theme.accent ? theme.btn : t,
+      background: i ? "transparent" : a ? theme.raised : t === theme.accent ? theme.cta : t,
       color: i ? t : a ? theme.muted : theme.white,
       border: i ? `1.5px solid ${t}` : "none",
       borderRadius: 8,

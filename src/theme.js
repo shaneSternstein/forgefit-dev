@@ -24,7 +24,9 @@ export const theme = {
     // Cool metal surface: a 1px top highlight, a soft sheen from the top-left, then gunmetal. Use anywhere a card or panel sets background.
     metal: "linear-gradient(180deg,rgba(255,255,255,.09) 0,rgba(255,255,255,0) 1px),linear-gradient(115deg,rgba(255,255,255,.05),rgba(255,255,255,0) 38%),linear-gradient(180deg,#202328,#16181C)",
     metalWell: "linear-gradient(180deg,#0D0E10,#111215)",
-    btn: "linear-gradient(135deg,#D61F35,#F0402F 50%,#F5622A)",
+    btn: "linear-gradient(180deg,#B7C2D1,#8794A8)",   // selected / on: light steel
+    cta: "linear-gradient(135deg,#D61F35,#F0402F 50%,#F5622A)",   // the one primary action, today, brand
+    done: "linear-gradient(135deg,#1C8548,#2FB763)",   // finished
     font: "FF,system-ui,-apple-system,sans-serif",
     fontDisplay: "FD,FF,system-ui,sans-serif"
   };

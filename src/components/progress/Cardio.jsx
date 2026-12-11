@@ -6,7 +6,7 @@ import { formatShortDate, parseDateKey } from '../../utils.js';
 
 const RANGES = [['4W', 4], ['8W', 8], ['3M', 13], ['6M', 26]];
 const hm = m => m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min';
-const chip = on => ({ border: 'none', boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, height: 28, padding: '0 12px', borderRadius: 7, background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub });
+const chip = on => ({ border: 'none', boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, cursor: 'pointer', fontFamily: 'inherit', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, height: 28, padding: '0 12px', borderRadius: 7, background: on ? theme.btn : 'transparent', color: on ? theme.black : theme.sub });
 
 export function CardioTab({ ctx, onSaveSettings }) {
   const { settings, rides } = ctx, unit = settings.unit === 'kg' ? 'km' : 'mi';

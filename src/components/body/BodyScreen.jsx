@@ -13,7 +13,7 @@ import { BodyChanges } from './BodyChanges.jsx';
 import { HowSheet } from './HowSheet.jsx';
 
 const dshort = k => formatShortDate(parseDateKey(k));
-const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.muted });
+const mode = on => ({ flex: 1, border: 'none', borderRadius: 6, padding: '10px 0', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', background: on ? theme.cta : 'transparent', color: on ? '#fff' : theme.muted });
 
 // The Body page: front and back figure, timeline, color mode, start shape. Everything fits on one phone screen. Tap a muscle for its numbers.
 export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
@@ -43,7 +43,7 @@ export function BodyScreen({ settings, ctx, onSaveSettings, onOpenSettings }) {
         </div>
         <div data-testid="body-hint" style={{ fontSize: 11.5, color: theme.sub, textAlign: 'center', margin: '8px 0 6px', lineHeight: 1.4 }}>{hint}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: theme.sub, marginBottom: 2 }}><span>{'Timeline'}</span><span data-testid="body-when">{whenTxt}</span></div>
-        {n > 1 ? <input aria-label="Timeline" data-testid="body-time" type="range" min={0} max={n - 1} step={0.01} value={t} onChange={e => slide(+e.target.value)} style={{ width: '100%', accentColor: '#F5622A', margin: '0 0 6px' }} />
+        {n > 1 ? <input aria-label="Timeline" data-testid="body-time" type="range" min={0} max={n - 1} step={0.01} value={t} onChange={e => slide(+e.target.value)} style={{ width: '100%', accentColor: '#A3B0C3', margin: '0 0 6px' }} />
           : <div style={{ fontSize: 11.5, color: theme.muted, margin: '2px 0 8px' }}>{'One set of measurements so far. Add another to see change over time.'}</div>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
           <div role="group" aria-label="Color" style={{ flex: 1, display: 'flex', gap: 2, background: theme.metal, borderRadius: 8, padding: 3 }}>

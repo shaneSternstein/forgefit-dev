@@ -27,7 +27,7 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
       <button aria-label="Close" onClick={tryClose} style={{ background: theme.metal, border: 'none', borderRadius: 8, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="x" size={16} color={theme.sub} /></button>
     </div>
     <div role="tablist" style={{ display: 'flex', gap: 4, margin: '6px 16px 8px', background: theme.metal, border: 'none', borderRadius: 8, padding: 3, flexShrink: 0 }}>
-      {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 6, background: tab === k ? theme.btn : 'transparent', color: tab === k ? '#fff' : theme.muted, fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{l}{k === 'plan' && dirty ? ' •' : ''}</button>)}
+      {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)} style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 6, background: tab === k ? theme.cta : 'transparent', color: tab === k ? '#fff' : theme.muted, fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'inherit' }}>{l}{k === 'plan' && dirty ? ' •' : ''}</button>)}
     </div>
     {tab === 'plan' && rows && <div data-testid="plan-ribbon" style={{ padding: '2px 16px 8px', flexShrink: 0, borderBottom: 'none' }}><BalanceRibbon rows={rows} caption={line} onOpen={() => { setGrp(null); onTab('balance'); }} testId="balance-ribbon-plan" /></div>}
     <div style={{ flex: 1, minHeight: 0, display: tab === 'plan' ? 'flex' : 'none', flexDirection: 'column' }}>
@@ -47,7 +47,7 @@ export function ShapeProgram({ tab, onTab, onClose, editorProps, planKey, settin
       <div style={{ fontSize: 13, color: theme.sub, lineHeight: 1.5, marginBottom: 14 }}>{'Close without saving your Plan changes?'}</div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={() => { setConfirm(false); onClose(); }} style={{ flex: 1, background: 'transparent', border: `1px solid ${theme.border}`, borderRadius: 10, padding: '13px 4px', color: theme.text, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{'Discard'}</button>
-        <button aria-label="Save and close" onClick={() => { setConfirm(false); save.current && save.current(); onClose(); }} style={{ flex: 1, background: theme.btn, border: 'none', borderRadius: 10, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Save and close'}</button>
+        <button aria-label="Save and close" onClick={() => { setConfirm(false); save.current && save.current(); onClose(); }} style={{ flex: 1, background: theme.cta, border: 'none', borderRadius: 10, padding: '13px 4px', color: theme.white, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>{'Save and close'}</button>
       </div>
     </Sheet>}
   </div>;

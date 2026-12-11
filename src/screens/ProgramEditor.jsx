@@ -518,7 +518,7 @@ export function ProgramEditor({
       background: ap === Pi ? theme.btn : theme.metal,
       border: "none",
       boxShadow: ap === Pi ? "none" : "inset 0 0 0 1px rgba(175,190,215,.2)",
-      color: ap === Pi ? '#fff' : theme.sub,
+      color: ap === Pi ? theme.black : theme.sub,
       borderRadius: 8,
       padding: "6px 12px",
       fontSize: 11,
