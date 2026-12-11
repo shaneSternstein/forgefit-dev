@@ -95,11 +95,11 @@ export function Onboarding({
     <Label>Weight unit</Label>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 18 }}>
       {["lbs", "kg"].map(u => <button key={u} onClick={() => setUnit(u)} style={{
-        background: unit === u ? theme.text : theme.metal,
+        background: unit === u ? theme.btn : theme.metal,
         border: "none",
         borderRadius: 8,
         padding: "10px",
-        color: unit === u ? theme.black : theme.sub,
+        color: unit === u ? "#fff" : theme.sub,
         fontWeight: 700,
         fontSize: 14,
         cursor: "pointer",

@@ -17,6 +17,7 @@ with sync_playwright() as p:
     ls = lambda k: pg.evaluate("k => JSON.parse(localStorage.getItem('forgefit:' + k))", k)
     def open_saved():
         pg.get_by_test_id('saved-star').click(); pg.wait_for_timeout(300)
+        if pg.get_by_test_id('autos-toggle').count() and pg.get_by_test_id('autos-toggle').get_attribute('aria-expanded') == 'false': pg.get_by_test_id('autos-toggle').click(); pg.wait_for_timeout(150)
     pg.get_by_text('Program', exact=True).last.click(); pg.wait_for_timeout(300)
     open_saved()
     d = pg.get_by_role('dialog').last

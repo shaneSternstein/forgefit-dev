@@ -6,9 +6,9 @@ import { scopeRange, routineOverrides } from '../../program.js';
 import { FOCUS_GROUPS, FOCUS_PRESETS, DIAL_LABELS, applyPreset, setDial, dialOf, presetByName, normalizeFocus } from '../../focus.js';
 import { PhaseChips } from './PhaseChips.jsx';
 
-const chip = on => ({ padding: '8px 14px', borderRadius: 7, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const chip = on => ({ padding: '8px 14px', borderRadius: 7, border: `1px solid ${on ? 'transparent' : theme.border}`, background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 const stepper = { width: 30, height: 30, borderRadius: 8, border: `1px solid ${theme.border}`, background: theme.black, color: theme.text, fontSize: 16, cursor: 'pointer', fontFamily: 'inherit', padding: 0 };
-const dial = on => ({ padding: '5px 10px', borderRadius: 8, border: `1px solid ${on ? theme.text : theme.border}`, background: on ? theme.btn : 'transparent', color: on ? '#fff' : theme.sub, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
+const dial = (on, normal) => ({ padding: '5px 10px', borderRadius: 8, border: `1px solid ${on ? (normal ? 'rgba(245,98,42,.7)' : 'transparent') : theme.border}`, background: on ? (normal ? theme.metal : theme.btn) : 'transparent', color: on ? (normal ? theme.text : '#fff') : theme.sub, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' });
 
 // Focus: pick what you are aiming for. The radar is shown by default: dashed band = your aim, solid = your plan.
 export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims }) {
@@ -31,7 +31,7 @@ export function FocusView({ settings, draft, routine, sc, onSc, onChange, onAims
     <div style={{ padding: '2px 2px' }}>{FOCUS_GROUPS.map(g => <div key={g} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 0' }}>
       <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: theme.text }}>{g}</span>
       <span style={{ fontSize: 10, fontFamily: theme.font, color: theme.muted, marginRight: 4 }}>{aimOf(settings, focus, g)[0] + '–' + aimOf(settings, focus, g)[1]}</span>
-      {DIAL_LABELS.map((l, i) => <button key={l} aria-label={g + ' ' + l} aria-pressed={dialOf(focus, g) === i} onClick={() => onChange(setDial(focus, g, i))} style={dial(dialOf(focus, g) === i)}>{l}</button>)}
+      {DIAL_LABELS.map((l, i) => <button key={l} aria-label={g + ' ' + l} aria-pressed={dialOf(focus, g) === i} onClick={() => onChange(setDial(focus, g, i))} style={dial(dialOf(focus, g) === i, i === 1)}>{l}</button>)}
     </div>)}</div>
     <button aria-pressed={edit} onClick={() => setEdit(v => !v)} style={{ background: 'none', border: 'none', color: theme.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', padding: '10px 0 4px' }}>{edit ? 'Hide aim ranges' : 'Edit aim ranges'}</button>
     {edit && <div data-testid="aim-editor" style={{ background: theme.metal, border: 'none', borderRadius: 10, padding: '10px 12px' }}>

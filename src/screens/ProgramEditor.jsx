@@ -376,12 +376,12 @@ export function ProgramEditor({
       fontSize: 19,
       color: theme.text
     }}>{a ? "Edit Routine" : "Edit Program"}</div>}{<button onClick={ma} style={{
-      background: p ? theme.text : theme.metal,
+      background: p ? theme.btn : theme.metal,
       border: "none",
       borderRadius: 8,
       padding: "6px 14px",
       cursor: "pointer",
-      color: p ? theme.black : theme.sub,
+      color: p ? "#fff" : theme.sub,
       fontSize: 12,
       fontWeight: 700,
       fontFamily: "inherit"
@@ -488,7 +488,7 @@ export function ProgramEditor({
       border: "none"
     }}>{(a ? [["template", "Routine"]] : [["template", "Template"], ["weeks", "Week overrides"]]).map(([B, U]) => <button key={B} onClick={() => z(B)} style={{
       flex: 1,
-      background: O === B ? theme.text : "transparent",
+      background: O === B ? theme.btn : "transparent",
       border: "none",
       borderRadius: 7,
       padding: "6px 8px",
@@ -498,7 +498,7 @@ export function ProgramEditor({
       fontFamily: theme.font,
       letterSpacing: "0.04em",
       textTransform: "uppercase",
-      color: O === B ? theme.black : theme.sub,
+      color: O === B ? "#fff" : theme.sub,
       transition: "all 0.15s"
     }}>{U}</button>)}</div>}{<div style={{
       fontSize: 10,
@@ -515,9 +515,9 @@ export function ProgramEditor({
       marginBottom: 14,
       flexWrap: "wrap"
     }}>{lp.map((P, Pi) => <button key={P.id} onClick={() => sap(Pi)} style={{
-      background: ap === Pi ? theme.text : "transparent",
+      background: ap === Pi ? theme.btn : "transparent",
       border: "none",
-      color: ap === Pi ? theme.black : theme.sub,
+      color: ap === Pi ? '#fff' : theme.sub,
       borderRadius: 8,
       padding: "6px 12px",
       fontSize: 11,

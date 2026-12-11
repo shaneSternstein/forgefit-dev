@@ -54,12 +54,12 @@ export function DayEditorModal({
       gap: 5,
       marginBottom: 14
     }}>{WEEKDAY_NAMES.map(y => <button key={y} onClick={() => f(y)} style={{
-      background: c === y ? theme.text : theme.metal,
+      background: c === y ? theme.btn : theme.metal,
       border: "none",
       borderRadius: 7,
       padding: "7px 4px",
       cursor: "pointer",
-      color: c === y ? theme.black : theme.sub,
+      color: c === y ? "#fff" : theme.sub,
       fontSize: 10,
       fontFamily: "inherit",
       fontWeight: c === y ? 700 : 400

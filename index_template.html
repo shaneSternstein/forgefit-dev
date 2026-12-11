@@ -26,6 +26,9 @@
   input[type=checkbox],input[type=range]{accent-color:#E0263A}
   input::placeholder,textarea::placeholder{color:#6E6E73;opacity:1}
   #root{min-height:100vh;width:100%}
+  /* Orange gradient controls get a machined edge: a light bevel on top, a dark one underneath, a fine inner rim and a soft warm glow. Matches by the gradient's first color, skips the ring tiles that use it as a border. */
+  button[style*="rgb(214, 31, 53)"]:not([style*="padding-box"]){box-shadow:inset 0 1px 0 rgba(255,226,196,.55),inset 0 -1px 0 rgba(104,8,22,.6),inset 0 0 0 1px rgba(255,150,100,.16),0 1px 2px rgba(0,0,0,.6),0 6px 16px -6px rgba(240,64,47,.45)!important}
+  button[style*="rgb(214, 31, 53)"][role="switch"]{box-shadow:inset 0 1px 0 rgba(255,226,196,.45),inset 0 -1px 0 rgba(104,8,22,.5)!important}
 </style>
 </head>
 <body>

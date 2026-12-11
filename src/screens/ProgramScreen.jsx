@@ -154,7 +154,7 @@ export function ProgramScreen({ settings, sessions, rides, days, overrides, onSa
         {toast.kind === 'rec' ? <span>{toast.label}</span> : <span>{'Saved for '}<b>{sl[toast.scope].toLowerCase()}</b></span>}
         <button aria-label="Undo" onClick={undo} style={{ background: 'none', border: 'none', color: theme.text, fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>{'Undo'}</button>
       </div>
-      {toast.kind !== 'rec' && <div style={{ display: 'flex', gap: 6 }}>{Object.entries(sl).map(([k, label]) => <button key={k} aria-pressed={toast.scope === k} onClick={() => k !== toast.scope && rescope(k)} style={{ flex: 1, background: toast.scope === k ? theme.text : 'transparent', border: `1px solid ${toast.scope === k ? theme.text : theme.border}`, borderRadius: 9, padding: '8px 2px', color: toast.scope === k ? theme.black : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{label}</button>)}</div>}
+      {toast.kind !== 'rec' && <div style={{ display: 'flex', gap: 6 }}>{Object.entries(sl).map(([k, label]) => <button key={k} aria-pressed={toast.scope === k} onClick={() => k !== toast.scope && rescope(k)} style={{ flex: 1, background: toast.scope === k ? theme.btn : 'transparent', border: `1px solid ${toast.scope === k ? theme.text : theme.border}`, borderRadius: 9, padding: '8px 2px', color: toast.scope === k ? '#fff' : theme.sub, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{label}</button>)}</div>}
     </div>}
   </div>;
 }
